@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2f3fd0">
+<title>Vocabulario</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Literata:opsz,wght@7..72,500;7..72,700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: tranquila y precisa, una herramienta de estudio diaria.
+IDEA: una ficha de vocabulario de papel que se gira.
+PICTURE: la tarjeta de repaso, grande, en el centro.
+COLOUR and TYPE: blanco, tinta, añil como color principal; Literata para las palabras, Inter para la interfaz.
+LAYOUT: una columna de móvil, barra de pestañas abajo.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f5fa,#0e1016);--card:light-dark(#fff,#181b24);--ink:light-dark(#14161c,#eef0f6);
+--mute:light-dark(#5b6170,#9aa1b2);--line:light-dark(#e2e5ee,#2a2f3c);--pri:light-dark(#2f3fd0,#8592ff);
+--pri-soft:light-dark(#e8eafd,#232846);--on-pri:light-dark(#fff,#0e1016);
+--g0:#d9363e;--g1:#c27c00;--g2:light-dark(#2f3fd0,#8592ff);--g3:#0f8a84;--hl:light-dark(#fff1a8,#5a4d00)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 4px}
+h1{font:700 22px/1.1 Inter,sans-serif;margin:0}
+h2{font:600 18px/1.2 Inter,sans-serif;margin:22px 0 10px}
+.status{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px;background:none;border:0;padding:6px 0;cursor:pointer}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mute)}.dot.ok{background:var(--g3)}.dot.err{background:var(--g0)}.dot.busy{background:var(--g1)}
+.view{display:none}.view.on{display:block}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav a{flex:1;max-width:140px;text-align:center;padding:10px 4px 12px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:500}
+nav a svg{display:block;margin:0 auto 3px;width:24px;height:24px}
+nav a.on{color:var(--pri)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center}
+.stat b{display:block;font:700 24px/1.1 Inter,sans-serif}.stat span{font-size:12px;color:var(--mute)}
+.stat.main{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}.stat.main span{color:inherit;opacity:.85}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1 1 140px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:14px 0 6px}
+input,select,textarea{width:100%;font:16px/1.4 Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;min-height:46px}
+textarea{min-height:76px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+.field{position:relative}.field input,.field textarea{padding-right:52px}
+.mic{position:absolute;right:4px;top:4px;width:40px;height:38px;border:0;border-radius:10px;background:transparent;color:var(--mute);cursor:pointer;display:grid;place-items:center}
+.mic.rec{background:var(--g0);color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.6}}
+button{font:600 16px/1 Inter,sans-serif;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:46px;padding:0 16px;cursor:pointer}
+button.pri{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
+button.ghost{background:transparent}
+button.sm{min-height:36px;font-size:14px;padding:0 12px}
+button:disabled{opacity:.5}
+.big{width:100%;min-height:54px;font-size:17px;margin-top:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 20px;box-shadow:0 10px 30px -18px rgba(20,30,90,.35);min-height:320px;display:flex;flex-direction:column}
+.card .kind{font-size:12px;font-weight:600;color:var(--pri);text-transform:none}
+.word{font:700 clamp(30px,9vw,42px)/1.1 Literata,Georgia,serif;margin:10px 0 4px;overflow-wrap:anywhere}
+.ph{color:var(--mute);font-size:15px}
+.prompt{font:500 21px/1.4 Literata,Georgia,serif;margin:14px 0}
+.blank{display:inline-block;min-width:4.5em;border-bottom:2px solid var(--pri)}
+.ans{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px}
+.tr{font:600 20px/1.3 Inter,sans-serif}
+.def{margin:8px 0 0;color:var(--ink)}.def i{color:var(--mute);font-style:normal;font-size:13px;margin-right:4px}
+.ex{margin:10px 0 0;font:italic 500 17px/1.45 Literata,Georgia,serif}
+.ex mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 2px}
+.meta{font-size:13px;color:var(--mute);margin-top:10px}
+.tag{display:inline-block;font-size:12px;background:var(--pri-soft);color:var(--pri);border-radius:999px;padding:3px 9px;margin:2px 4px 2px 0}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:16px}
+.tools button,.tools a{min-height:40px;font-size:14px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);text-decoration:none;font-weight:600}
+.grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.grades button{min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#fff;border:0;font-size:15px}
+.grades small{font-weight:500;font-size:12px;opacity:.9}
+.grades .g0{background:var(--g0)}.grades .g1{background:var(--g1)}.grades .g2{background:var(--g2);color:var(--on-pri)}.grades .g3{background:var(--g3)}
+.progress{height:4px;background:var(--line);border-radius:4px;margin:0 0 12px;overflow:hidden}.progress div{height:100%;background:var(--pri);transition:width .3s}
+.empty{text-align:center;color:var(--mute);padding:36px 12px}
+.empty b{display:block;color:var(--ink);font:700 20px/1.3 Literata,Georgia,serif;margin-bottom:6px}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
+.item .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.item .w{font:700 18px/1.25 Literata,Georgia,serif;overflow-wrap:anywhere}
+.item .t{color:var(--mute);font-size:14px}
+.badge{font-size:12px;white-space:nowrap;color:var(--mute)}.badge.due{color:var(--g0);font-weight:600}.badge.m{color:var(--g3);font-weight:600}
+.item .more{display:none;margin-top:10px}.item.open .more{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{min-height:36px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:500}
+.chip.on{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
+.dict{background:var(--pri-soft);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:15px}
+.dict .d{margin:6px 0;cursor:pointer}.dict .d:hover{text-decoration:underline}
+.note{font-size:14px;color:var(--mute)}
+.copy{display:flex;gap:6px}.copy input{font-size:14px}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;z-index:9}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.flip{animation:flip .35s ease}
+@keyframes flip{from{transform:rotateX(12deg) translateY(6px);opacity:.4}}
+@media (prefers-reduced-motion:reduce){.flip,.mic.rec{animation:none}}
+details summary{cursor:pointer;font-weight:600;padding:8px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Repasar</h1>
+  <button class="status" id="status" type="button" title="Sincronizar"><span class="dot" id="dot"></span><span id="stxt">Modo local</span></button>
+</header>
+<main>
+<!-- REPASAR -->
+<section class="view" id="v-repasar">
+  <div id="home">
+    <div class="stats">
+      <div class="stat main"><b id="s-due">0</b><span>para hoy</span></div>
+      <div class="stat"><b id="s-new">0</b><span>nuevas</span></div>
+      <div class="stat"><b id="s-total">0</b><span>total</span></div>
+      <div class="stat"><b id="s-m">0</b><span>dominadas</span></div>
+    </div>
+    <div class="row">
+      <div><label for="r-src">Fuente</label><select id="r-src"></select></div>
+      <div><label for="r-tag">Etiqueta</label><select id="r-tag"></select></div>
+    </div>
+    <label for="r-mode">Tipo de tarjeta</label>
+    <select id="r-mode">
+      <option value="mix">Mezcla</option>
+      <option value="en">Inglés → español</option>
+      <option value="es">Español → inglés</option>
+      <option value="cloze">Frase con hueco</option>
+    </select>
+    <button class="pri big" id="start" type="button" style="margin-top:18px">Empezar repaso</button>
+    <button class="ghost big" id="practice" type="button">Practicar todas (sin programar)</button>
+  </div>
+  <div id="session" hidden>
+    <div class="progress"><div id="bar" style="width:0"></div></div>
+    <div id="cardbox"></div>
+    <button class="ghost big" id="stop" type="button">Terminar</button>
+  </div>
+</section>
+
+<!-- AÑADIR -->
+<section class="view" id="v-anadir">
+  <form id="addform" autocomplete="off">
+    <div id="chipsbox" hidden><label>Toca la palabra que quieres guardar</label><div class="chips" id="sharechips"></div></div>
+    <label for="f-w">Palabra o expresión (inglés)</label>
+    <div class="field"><input id="f-w" required autocapitalize="none" spellcheck="false" placeholder="p. ej. ephemeral, give up"><button class="mic" type="button" data-mic="f-w" data-lang="en-GB" aria-label="Dictar palabra"></button></div>
+    <div id="dupe" class="note" hidden></div>
+    <div id="dictbox"></div>
+    <label for="f-tr">Traducción</label>
+    <div class="field"><input id="f-tr" placeholder="efímero"><button class="mic" type="button" data-mic="f-tr" data-lang="es-ES" aria-label="Dictar traducción"></button></div>
+    <label for="f-def">Definición (inglés)</label>
+    <textarea id="f-def" placeholder="Toca una definición del diccionario o escríbela"></textarea>
+    <label for="f-ex">Frase donde la encontraste</label>
+    <div class="field"><textarea id="f-ex" placeholder="&quot;It was an ephemeral moment.&quot;"></textarea><button class="mic" type="button" data-mic="f-ex" data-lang="en-GB" aria-label="Dictar frase"></button></div>
+    <label for="f-src">Fuente</label>
+    <input id="f-src" list="srclist" placeholder="Novela, p. 34 · EF B2.2 File 2A">
+    <datalist id="srclist"></datalist>
+    <label>Etiquetas</label>
+    <div class="chips" id="tagchips"></div>
+    <input id="f-tag" placeholder="Otra etiqueta y Enter" style="margin-top:8px">
+    <button class="pri big" type="submit" id="save" style="margin-top:20px">Guardar palabra</button>
+    <button class="ghost big" type="button" id="cancel-edit" hidden>Cancelar edición</button>
+  </form>
+</section>
+
+<!-- PALABRAS -->
+<section class="view" id="v-palabras">
+  <div class="row">
+    <div style="flex:2 1 200px"><input id="q" type="search" placeholder="Buscar palabra, traducción…"></div>
+    <div><select id="l-src"></select></div>
+  </div>
+  <p class="note" id="l-count"></p>
+  <div class="list" id="list"></div>
+</section>
+
+<!-- AJUSTES -->
+<section class="view" id="v-ajustes">
+  <h2 style="margin-top:6px">OneDrive</h2>
+  <p class="note" id="conn-state">Sin conectar. La app funciona en el móvil y sube las palabras cuando conectes.</p>
+  <div class="row"><button class="pri" id="connect" type="button">Conectar OneDrive</button><button id="syncnow" type="button">Sincronizar ahora</button></div>
+  <label for="c-id">ID de la aplicación (cliente) de Azure</label>
+  <input id="c-id" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" spellcheck="false" autocapitalize="none">
+  <label for="c-path">Archivo de vocabulario en OneDrive</label>
+  <input id="c-path" spellcheck="false" autocapitalize="none">
+  <p class="note">El progreso de repaso se guarda junto a él, en <span id="c-prog"></span>.</p>
+  <label>URI de redirección (pégala en Azure)</label>
+  <div class="copy"><input id="c-redir" readonly><button class="sm" type="button" id="copyredir">Copiar</button></div>
+  <h2>Repaso</h2>
+  <label for="c-new">Palabras nuevas por día</label>
+  <input id="c-new" type="number" min="0" max="200" inputmode="numeric">
+  <label for="c-voice">Voz</label>
+  <select id="c-voice"></select>
+  <button class="sm" type="button" id="testvoice" style="margin-top:8px">Probar voz</button>
+  <button class="pri big" id="savecfg" type="button" style="margin-top:20px">Guardar ajustes</button>
+  <details style="margin-top:18px"><summary>Formato del archivo .md</summary>
+    <p class="note">Una línea por palabra. Puedes escribirlas también a mano en Obsidian:</p>
+    <p class="note"><code>- ephemeral :: efímero :: lasting a very short time :: It was an ephemeral moment. :: The Great Gatsby p. 12 :: #adjective</code></p>
+    <p class="note">Solo la palabra y la traducción son obligatorias; los campos del final se pueden omitir.</p>
+  </details>
+  <button class="ghost big" id="logout" type="button">Desconectar OneDrive</button>
+</section>
+</main>
+
+<nav id="nav">
+  <a href="#repasar" data-v="repasar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="6" width="14" height="14" rx="2.5"/><path d="M7 3h11.5A2.5 2.5 0 0 1 21 5.5V17"/></svg>Repasar</a>
+  <a href="#anadir" data-v="anadir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Añadir</a>
+  <a href="#palabras" data-v="palabras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>Palabras</a>
+  <a href="#ajustes" data-v="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Ajustes</a>
+</nav>
+<div id="toast" role="status"></div>
+
+<script>
+{
+/* ---------- utilidades ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const key=w=>String(w||'').toLowerCase().replace(/\s+/g,' ').trim();
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const addDays=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);return ymd(d)};
+const TODAY=()=>ymd(new Date());
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2800)}
+const MIC='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const SPK='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+
+/* ---------- estado ---------- */
+const DEF_PATH='Vocabulario/Vocabulario.md';
+let cfg=Object.assign({clientId:'',mdPath:DEF_PATH,newPerDay:15,voice:'',mode:'mix'},LS.get('cfg',{}));
+let words=LS.get('words',[]);
+let prog=LS.get('prog',{});
+let pending=LS.get('pending',[]);
+let dict=LS.get('dict',{});
+const REDIRECT=location.origin+location.pathname.replace(/index\.html$/,'');
+const progPath=()=>cfg.mdPath.replace(/[^/]*$/,'')+'vocabulario-progreso.json';
+const save=()=>{LS.set('words',words);LS.set('prog',prog);LS.set('pending',pending)};
+const BASE_TAGS=['phrasal verb','collocation','idiom','false friend','noun','verb','adjective','adverb'];
+
+/* ---------- formato .md ---------- */
+const HEADER='# Vocabulario\n\nUna línea por palabra: `- palabra :: traducción :: definición :: frase :: fuente :: #etiquetas`\nSe pueden añadir o editar líneas a mano. Los campos del final se pueden omitir.\n\n## Palabras\n';
+const clean=s=>String(s||'').replace(/::/g,':').replace(/\s*\n\s*/g,' ').trim();
+function toLine(e){const f=[e.w,e.tr,e.def,e.ex,e.src,(e.tags||[]).map(t=>'#'+t.trim().replace(/\s+/g,'-')).join(' ')].map(clean);while(f.length>2&&!f[f.length-1])f.pop();return '- '+f.join(' :: ')}
+function parseLine(l){const m=l.match(/^\s*[-*+]\s+(.*::.*)$/);if(!m)return null;const f=m[1].split('::').map(s=>s.trim());const w=(f[0]||'').replace(/\*\*/g,'').trim();if(!w||w.startsWith('`'))return null;
+  return {w,tr:f[1]||'',def:f[2]||'',ex:(f[3]||'').replace(/^["“]|["”]$/g,''),src:f[4]||'',tags:(f[5]||'').split(/\s+/).filter(t=>t.startsWith('#')&&t.length>1).map(t=>t.slice(1).replace(/-/g,' '))}}
+function parseMd(t){const out=[],seen=new Set();for(const l of String(t||'').split(/\r?\n/)){const e=parseLine(l);if(e&&!seen.has(key(e.w))){seen.add(key(e.w));out.push(e)}}return out}
+function applyOps(text,ops){let lines=(text==null?HEADER:text).replace(/\s+$/,'').split(/\r?\n/);
+  const idx=k=>lines.findIndex(l=>{const e=parseLine(l);return e&&key(e.w)===k});
+  for(const op of ops){
+    if(op.op==='add'){if(idx(key(op.e.w))<0)lines.push(toLine(op.e))}
+    else if(op.op==='edit'){const i=idx(op.k);if(i>=0)lines[i]=toLine(op.e);else lines.push(toLine(op.e))}
+    else if(op.op==='del'){const i=idx(op.k);if(i>=0)lines.splice(i,1)}}
+  return lines.join('\n')+'\n'}
+function applyOpsLocal(op){
+  if(op.op==='add'){if(!words.some(e=>key(e.w)===key(op.e.w)))words.push(op.e)}
+  else if(op.op==='edit'){const i=words.findIndex(e=>key(e.w)===op.k);if(i>=0)words[i]=op.e;else words.push(op.e);if(op.k!==key(op.e.w)&&prog[op.k]){prog[key(op.e.w)]=prog[op.k];delete prog[op.k]}}
+  else if(op.op==='del'){words=words.filter(e=>key(e.w)!==op.k)}}
+function doOp(op){applyOpsLocal(op);pending.push(op);save();renderAll();sync(true)}
+
+/* ---------- inicio de sesión Microsoft (PKCE) ---------- */
+const AUTH='https://login.microsoftonline.com/consumers/oauth2/v2.0/';
+const SCOPES='offline_access User.Read Files.ReadWrite';
+const b64url=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function login(){
+  if(!cfg.clientId){location.hash='ajustes';toast('Primero pega el ID de la aplicación de Azure');return}
+  const ver=b64url(crypto.getRandomValues(new Uint8Array(32)));
+  const ch=b64url(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver)));
+  const st=b64url(crypto.getRandomValues(new Uint8Array(16)));
+  LS.set('pkce',{ver,st});
+  const p=new URLSearchParams({client_id:cfg.clientId,response_type:'code',redirect_uri:REDIRECT,scope:SCOPES,code_challenge:ch,code_challenge_method:'S256',state:st,response_mode:'query'});
+  location.href=AUTH+'authorize?'+p}
+async function tokenReq(body){
+  const r=await fetch(AUTH+'token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(Object.assign({client_id:cfg.clientId,scope:SCOPES},body))});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error_description||j.error||('HTTP '+r.status));
+  const t={at:j.access_token,rt:j.refresh_token||body.refresh_token,exp:Date.now()+((j.expires_in||3600)-120)*1000};LS.set('tok',t);return t}
+async function handleRedirect(){
+  const q=new URLSearchParams(location.search);
+  if(q.get('code')){const p=LS.get('pkce',null);history.replaceState(null,'',REDIRECT+location.hash);
+    if(!p||p.st!==q.get('state')){toast('Error de inicio de sesión. Inténtalo otra vez.');return}
+    try{await tokenReq({grant_type:'authorization_code',code:q.get('code'),redirect_uri:REDIRECT,code_verifier:p.ver});toast('Conectado a OneDrive')}
+    catch(e){toast('No se pudo conectar: '+String(e.message).split('\n')[0].slice(0,140))}
+    localStorage.removeItem('pkce')}
+  else if(q.get('error')){history.replaceState(null,'',REDIRECT+location.hash);toast('Inicio de sesión cancelado: '+(q.get('error_description')||q.get('error')).slice(0,140))}}
+async function token(){let t=LS.get('tok',null);if(!t||!t.at)return null;if(Date.now()<t.exp)return t.at;if(!t.rt)return null;
+  try{t=await tokenReq({grant_type:'refresh_token',refresh_token:t.rt});return t.at}catch(e){LS.set('tok',null);return null}}
+const connected=()=>!!LS.get('tok',null);
+
+/* ---------- OneDrive (Microsoft Graph) ---------- */
+const GR='https://graph.microsoft.com/v1.0/me/drive/root:/';
+const enc=p=>p.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+async function gfetch(url,opt={}){const at=await token();if(!at){const e=new Error('auth');e.auth=true;throw e}
+  opt.headers=Object.assign({Authorization:'Bearer '+at},opt.headers||{});const r=await fetch(url,opt);
+  if(r.status===401){LS.set('tok',null);const e=new Error('auth');e.auth=true;throw e}return r}
+async function readFile(path){
+  const r=await gfetch(GR+enc(path));
+  if(r.status===404)return {text:null,etag:null};if(!r.ok)throw new Error('OneDrive '+r.status);
+  const it=await r.json();const c=await fetch(it['@microsoft.graph.downloadUrl'],{cache:'no-store'});
+  if(!c.ok)throw new Error('Descarga '+c.status);return {text:await c.text(),etag:it.eTag}}
+async function writeFile(path,text,etag,type){
+  const h={'Content-Type':type||'text/plain; charset=utf-8'};if(etag)h['If-Match']=etag;
+  const url=GR+enc(path)+':/content'+(etag?'':'?@microsoft.graph.conflictBehavior=fail');
+  const r=await gfetch(url,{method:'PUT',headers:h,body:text});
+  if(r.status===412||r.status===409)return {conflict:true};if(!r.ok)throw new Error('OneDrive '+r.status);
+  return {etag:(await r.json()).eTag}}
+const mergeProg=(a,b)=>{const o=Object.assign({},a);for(const k in b)if(!o[k]||(b[k].last||0)>(o[k].last||0))o[k]=b[k];return o};
+
+let syncing=false,again=false;
+function setStatus(cls,txt){$('#dot').className='dot '+(cls||'');$('#stxt').textContent=txt}
+async function sync(silent){
+  if(!connected()){setStatus('',pending.length?pending.length+' sin subir':'Modo local');return}
+  if(!navigator.onLine){setStatus('err','Sin conexión');return}
+  if(syncing){again=true;return}
+  syncing=true;setStatus('busy','Sincronizando…');
+  try{
+    let {text,etag}=await readFile(cfg.mdPath);
+    for(let i=0;i<4&&pending.length;i++){
+      const ops=pending.slice();const out=applyOps(text,ops);
+      const r=await writeFile(cfg.mdPath,out,etag);
+      if(r.conflict){({text,etag}=await readFile(cfg.mdPath));continue}
+      text=out;etag=r.etag;pending=pending.slice(ops.length);LS.set('pending',pending)}
+    if(text!=null)words=parseMd(text);
+    await syncProg();
+    save();LS.set('lastSync',Date.now());setStatus('ok','Sincronizado');renderAll()
+  }catch(e){
+    if(e.auth){setStatus('err','Vuelve a conectar');if(!silent)toast('La sesión ha caducado: conecta OneDrive en Ajustes')}
+    else{setStatus('err','Error al sincronizar');if(!silent)toast('Error: '+e.message)}
+  }finally{syncing=false;if(again){again=false;sync(true)}}}
+async function syncProg(){
+  for(let i=0;i<4;i++){
+    const pr=await readFile(progPath());let remote={};
+    try{remote=pr.text?(JSON.parse(pr.text).cards||{}):{}}catch(e){}
+    const merged=mergeProg(remote,prog);prog=merged;LS.set('prog',prog);
+    if(pr.text&&JSON.stringify(merged)===JSON.stringify(remote))return;
+    const r=await writeFile(progPath(),JSON.stringify({version:1,updated:new Date().toISOString(),cards:merged}),pr.etag,'application/json');
+    if(!r.conflict)return}}
+let progT;function queueProg(){LS.set('prog',prog);clearTimeout(progT);progT=setTimeout(()=>{if(connected()&&navigator.onLine)syncProg().catch(()=>{})},5000)}
+
+/* ---------- diccionario ---------- */
+async function lookup(w){
+  w=key(w);if(!w)return null;if(dict[w])return dict[w];
+  try{const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w));if(!r.ok)return null;
+    const j=await r.json();const e=j[0]||{};const phs=e.phonetics||[];
+    const audio=(phs.find(p=>p.audio&&/-uk\.mp3$/.test(p.audio))||phs.find(p=>p.audio)||{}).audio||'';
+    const defs=[];for(const m of e.meanings||[])for(const d of (m.definitions||[]).slice(0,2))defs.push({pos:m.partOfSpeech||'',def:d.definition||'',ex:d.example||''});
+    const res={ph:e.phonetic||(phs.find(p=>p.text)||{}).text||'',audio:audio.startsWith('//')?'https:'+audio:audio,defs:defs.slice(0,6),
+      syn:[...new Set((e.meanings||[]).flatMap(m=>m.synonyms||[]))].slice(0,6)};
+    dict[w]=res;const ks=Object.keys(dict);if(ks.length>400)delete dict[ks[0]];LS.set('dict',dict);return res}catch(e){return null}}
+const wrUrl=w=>'https://www.wordreference.com/enes/'+encodeURIComponent(w.trim());
+
+/* ---------- voz ---------- */
+const synth=window.speechSynthesis;
+function voices(){return synth?synth.getVoices().filter(v=>/^en[-_]/i.test(v.lang)):[]}
+function speak(text,lang){if(!synth){toast('Este navegador no tiene síntesis de voz');return}
+  synth.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang||'en-GB';
+  const v=voices().find(v=>v.name===cfg.voice)||voices().find(v=>v.lang.replace('_','-')==='en-GB')||voices()[0];
+  if(v&&(!lang||lang.startsWith('en')))u.voice=v;u.rate=.95;synth.speak(u)}
+async function sayWord(w){const d=dict[key(w)]||await lookup(w);if(d&&d.audio){try{await new Audio(d.audio).play();return}catch(e){}}speak(w)}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function listen(lang){return new Promise((res,rej)=>{if(!SR)return rej(new Error('Tu navegador no admite reconocimiento de voz'));
+  const r=new SR();r.lang=lang;r.interimResults=false;r.maxAlternatives=4;let done=false;
+  r.onresult=e=>{done=true;res([...e.results[0]].map(a=>a.transcript.trim()))};
+  r.onerror=e=>{if(!done){done=true;rej(new Error(e.error==='not-allowed'?'Permiso de micrófono denegado':'No se oyó nada'))}};
+  r.onend=()=>{if(!done)rej(new Error('No se oyó nada'))};r.start()})}
+
+/* ---------- repetición espaciada ---------- */
+function nextState(c,g){c=c?Object.assign({},c):{ivl:0,ease:2.5,reps:0,lapses:0};let ivl=c.ivl,ease=c.ease;
+  if(g===0){if(c.reps)c.lapses++;ease=Math.max(1.3,ease-.2);ivl=0}
+  else if(g===1){ease=Math.max(1.3,ease-.15);ivl=c.reps?Math.max(1,Math.round(ivl*1.2)):1}
+  else if(g===2){ivl=c.reps?Math.max(ivl+1,Math.round(ivl*ease)):1}
+  else{ease+=.15;ivl=c.reps?Math.max(ivl+2,Math.round(ivl*ease*1.3)):4}
+  c.ivl=ivl;c.ease=+ease.toFixed(2);if(g)c.reps++;c.due=addDays(ivl);c.last=Date.now();return c}
+const fmtIvl=n=>n<1?'hoy':n<30?n+' d':n<365?Math.round(n/30)+' m':(n/365).toFixed(1)+' a';
+const mastered=k=>(prog[k]?.ivl||0)>=60;
+const isNew=k=>!prog[k]||!prog[k].reps&&!prog[k].due;
+function newLeft(){const nd=LS.get('newDay',{d:'',n:0});return Math.max(0,cfg.newPerDay-(nd.d===TODAY()?nd.n:0))}
+function countNewToday(){const nd=LS.get('newDay',{d:'',n:0});LS.set('newDay',{d:TODAY(),n:(nd.d===TODAY()?nd.n:0)+1})}
+function filtered(src,tag){return words.filter(e=>(!src||e.src===src)&&(!tag||(e.tags||[]).includes(tag)))}
+function dueList(src,tag){const t=TODAY(),f=filtered(src,tag);
+  const rev=f.filter(e=>{const c=prog[key(e.w)];return c&&c.due&&c.due<=t&&!mastered(key(e.w))});
+  const nw=f.filter(e=>isNew(key(e.w))).slice(0,newLeft());return {rev,nw}}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function clozeRe(w){const parts=w.trim().split(/\s+/).map(p=>{let b=reEsc(p);if(p.length>4&&/[ey]$/i.test(p))b=reEsc(p.slice(0,-1));return b+'\\w*'});return new RegExp('\\b'+parts.join('\\s+'),'i')}
+const canCloze=e=>!!e.ex&&clozeRe(e.w).test(e.ex);
+function pickMode(e){const ms=['en'];if(e.tr)ms.push('es');if(canCloze(e))ms.push('cloze','cloze');
+  if(cfg.mode!=='mix')return ms.includes(cfg.mode)?cfg.mode:(canCloze(e)?'cloze':'en');return ms[Math.floor(Math.random()*ms.length)]}
+
+/* ---------- sesión ---------- */
+let S=null;
+function startSession(practice){
+  const src=$('#r-src').value,tag=$('#r-tag').value;let q;
+  if(practice)q=shuffle(filtered(src,tag).map(e=>key(e.w)));
+  else{const {rev,nw}=dueList(src,tag);q=shuffle(rev.map(e=>key(e.w))).concat(nw.map(e=>key(e.w)))}
+  if(!q.length){toast(practice?'No hay palabras con estos filtros':'Nada pendiente hoy. Prueba "Practicar todas".');return}
+  S={q,i:0,total:q.length,practice,done:0,shown:false};$('#home').hidden=true;$('#session').hidden=false;showCard()}
+function endSession(msg){S=null;$('#session').hidden=true;$('#home').hidden=false;renderStats();if(msg)toast(msg)}
+function cardHTML(e,mode,shown){
+  const k=key(e.w),d=dict[k],tags=(e.tags||[]).map(t=>'<span class="tag">'+esc(t)+'</span>').join('');
+  let front='';
+  if(mode==='en')front='<div class="kind">¿Qué significa?</div><div class="word">'+esc(e.w)+'</div>'+(d&&d.ph?'<div class="ph">'+esc(d.ph)+'</div>':'');
+  else if(mode==='es')front='<div class="kind">¿Cómo se dice en inglés?</div><div class="word">'+esc(e.tr||e.def)+'</div>';
+  else{const ex=esc(e.ex.replace(clozeRe(e.w),'\u0000'));front='<div class="kind">Completa la frase</div><div class="prompt">'+ex.replace('\u0000','<span class="blank">&nbsp;</span>')+'</div>'+(e.tr?'<div class="ph">Pista: '+esc(e.tr)+'</div>':'')}
+  let back='';
+  if(shown){
+    const exHL=e.ex?esc(e.ex.replace(clozeRe(e.w),m=>'\u0001'+m+'\u0002')).replace('\u0001','<mark>').replace('\u0002','</mark>'):'';
+    back='<div class="ans flip">'+(mode!=='en'?'<div class="word" style="font-size:32px">'+esc(e.w)+'</div>'+(d&&d.ph?'<div class="ph">'+esc(d.ph)+'</div>':''):'')+
+      (e.tr?'<div class="tr">'+esc(e.tr)+'</div>':'')+(e.def?'<p class="def">'+esc(e.def)+'</p>':'')+
+      (exHL?'<p class="ex">'+exHL+'</p>':'')+((e.src||tags)?'<div class="meta">'+esc(e.src)+(e.src&&tags?' · ':'')+tags+'</div>':'')+'</div>'}
+  const tools='<div class="tools">'+(shown||mode==='en'?'<button type="button" data-act="say">'+SPK+'Palabra</button>':'')+(e.ex&&shown?'<button type="button" data-act="sayex">'+SPK+'Frase</button>':'')+
+    (shown?'<button type="button" data-act="pron">'+MIC+'Pronunciar</button>':'')+(shown||mode==='en'?'<a href="'+esc(wrUrl(e.w))+'" target="_blank" rel="noopener">WordReference</a>':'')+'</div>';
+  return '<div class="card'+(shown?'':' flip')+'">'+front+back+tools+'</div>'}
+function showCard(){
+  if(!S)return;if(S.i>=S.q.length)return endSession(S.practice?'Práctica terminada':'¡Repaso terminado! '+S.done+' tarjetas');
+  const k=S.q[S.i],e=words.find(x=>key(x.w)===k);if(!e){S.i++;return showCard()}
+  if(S.modeAt!==S.i){S.mode=pickMode(e);S.modeAt=S.i}
+  $('#bar').style.width=Math.round(S.done/S.total*100)+'%';
+  let h=cardHTML(e,S.mode,S.shown);
+  if(!S.shown)h+='<button class="pri big" type="button" data-act="show" style="margin-top:12px">Mostrar respuesta</button>';
+  else if(S.practice)h+='<div class="grades" style="grid-template-columns:1fr 1fr"><button class="g0" type="button" data-g="0">No la sabía</button><button class="g3" type="button" data-g="3">La sabía</button></div>';
+  else{const c=prog[k];h+='<div class="grades">'+[['Otra vez',0],['Difícil',1],['Bien',2],['Fácil',3]].map(([l,g])=>'<button class="g'+g+'" type="button" data-g="'+g+'">'+l+'<small>'+fmtIvl(nextState(c,g).ivl)+'</small></button>').join('')+'</div>'}
+  $('#cardbox').innerHTML=h;
+  if(!dict[k])lookup(e.w).then(d=>{if(d&&S&&S.q[S.i]===k&&(S.mode==='en'||S.shown))showCard()})}
+function grade(g){
+  const k=S.q[S.i];
+  if(!S.practice){if(isNew(k)&&!(S.seenNew||(S.seenNew=new Set())).has(k)){S.seenNew.add(k);countNewToday()}prog[k]=nextState(prog[k],g);queueProg()}
+  if(g===0){S.q.splice(Math.min(S.q.length,S.i+4),0,k);S.total++}
+  S.done++;S.i++;S.shown=false;showCard()}
+$('#cardbox').addEventListener('click',async ev=>{
+  const b=ev.target.closest('button');if(!b||!S)return;const k=S.q[S.i],e=words.find(x=>key(x.w)===k);
+  if(b.dataset.g!=null)return grade(+b.dataset.g);
+  const a=b.dataset.act;
+  if(a==='show'){S.shown=true;showCard()}
+  else if(a==='say')sayWord(e.w);
+  else if(a==='sayex')speak(e.ex);
+  else if(a==='pron'){b.classList.add('rec');try{const alts=await listen('en-GB');const ok=alts.some(t=>key(t).replace(/[^a-z' ]/g,'').includes(key(e.w).replace(/[^a-z' ]/g,'')));toast(ok?'✓ Bien pronunciada':'Entendí: "'+alts[0]+'". Prueba otra vez')}catch(err){toast(err.message)}b.classList.remove('rec')}});
+$('#start').onclick=()=>startSession(false);
+$('#practice').onclick=()=>startSession(true);
+$('#stop').onclick=()=>endSession();
+$('#r-mode').onchange=e=>{cfg.mode=e.target.value;LS.set('cfg',cfg)};
+$('#r-src').onchange=$('#r-tag').onchange=renderStats;
+
+/* ---------- añadir / editar ---------- */
+let editing=null,selTags=new Set();
+function allTags(){return [...new Set(BASE_TAGS.concat(words.flatMap(e=>e.tags||[])))]}
+function renderTagChips(){$('#tagchips').innerHTML=allTags().map(t=>'<button type="button" class="chip'+(selTags.has(t)?' on':'')+'" data-t="'+esc(t)+'">'+esc(t)+'</button>').join('')}
+$('#tagchips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;selTags.has(t)?selTags.delete(t):selTags.add(t);renderTagChips()};
+$('#f-tag').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const t=e.target.value.trim().replace(/^#/,'');if(t){selTags.add(t);e.target.value='';renderTagChips()}}};
+let lookT;
+function renderDict(d,w){
+  if(!d){$('#dictbox').innerHTML=w?'<div class="dict note">Sin resultados en el diccionario. <a href="'+esc(wrUrl(w))+'" target="_blank" rel="noopener">Buscar en WordReference</a></div>':'';return}
+  $('#dictbox').innerHTML='<div class="dict"><div class="row" style="justify-content:space-between"><span><b>'+esc(w)+'</b> <span class="ph">'+esc(d.ph)+'</span></span>'+
+    '<span style="flex:0 0 auto"><button type="button" class="sm" data-act="say">'+SPK+'</button> <a class="note" href="'+esc(wrUrl(w))+'" target="_blank" rel="noopener">WordReference</a></span></div>'+
+    d.defs.map((x,i)=>'<div class="d" data-i="'+i+'"><i class="note">'+esc(x.pos)+'</i> '+esc(x.def)+'</div>').join('')+
+    (d.syn.length?'<div class="note">Sinónimos: '+esc(d.syn.join(', '))+'</div>':'')+'<div class="note" style="margin-top:4px">Toca una definición para usarla.</div></div>'}
+async function onWord(){
+  const w=$('#f-w').value.trim();const k=key(w);
+  const ex=words.find(e=>key(e.w)===k);$('#dupe').hidden=!(ex&&(!editing||editing!==k));
+  if(ex&&(!editing||editing!==k))$('#dupe').textContent='Esta palabra ya está guardada ('+(ex.tr||'sin traducción')+'). Al guardar se actualizará.';
+  clearTimeout(lookT);if(!w){renderDict(null,'');return}
+  lookT=setTimeout(async()=>{const d=await lookup(w);if($('#f-w').value.trim()===w){renderDict(d,w);if(d&&!$('#f-def').value&&d.defs[0])$('#f-def').value=d.defs[0].def}},500)}
+$('#f-w').addEventListener('input',onWord);
+$('#dictbox').onclick=e=>{const w=$('#f-w').value.trim();const d=dict[key(w)];if(e.target.closest('[data-act=say]'))return sayWord(w);
+  const r=e.target.closest('.d');if(r&&d){const x=d.defs[+r.dataset.i];$('#f-def').value=x.def;if(!$('#f-ex').value&&x.ex)$('#f-ex').placeholder=x.ex;toast('Definición elegida')}};
+function resetForm(){$('#addform').reset();editing=null;selTags=new Set();$('#f-src').value=LS.get('lastSrc','');$('#dictbox').innerHTML='';$('#dupe').hidden=true;$('#chipsbox').hidden=true;
+  $('#save').textContent='Guardar palabra';$('#cancel-edit').hidden=true;renderTagChips()}
+function openEdit(k){const e=words.find(x=>key(x.w)===k);if(!e)return;location.hash='anadir';resetForm();editing=k;
+  $('#f-w').value=e.w;$('#f-tr').value=e.tr;$('#f-def').value=e.def;$('#f-ex').value=e.ex;$('#f-src').value=e.src;selTags=new Set(e.tags||[]);renderTagChips();
+  $('#save').textContent='Guardar cambios';$('#cancel-edit').hidden=false;lookup(e.w).then(d=>renderDict(d,e.w))}
+$('#cancel-edit').onclick=()=>{resetForm();location.hash='palabras'};
+$('#addform').onsubmit=ev=>{ev.preventDefault();
+  const e={w:clean($('#f-w').value),tr:clean($('#f-tr').value),def:clean($('#f-def').value),ex:clean($('#f-ex').value),src:clean($('#f-src').value),tags:[...selTags]};
+  if(!e.w){toast('Escribe la palabra');return}
+  const k=key(e.w),exists=words.some(x=>key(x.w)===k);
+  if(editing)doOp({op:'edit',k:editing,e});else doOp(exists?{op:'edit',k,e}:{op:'add',e});
+  if(e.src)LS.set('lastSrc',e.src);
+  const wasEdit=!!editing;toast(wasEdit?'Cambios guardados':'«'+e.w+'» guardada');resetForm();if(wasEdit)location.hash='palabras';else $('#f-w').focus()};
+function shareChips(text){const ws=[...new Set(text.match(/[A-Za-z][A-Za-z'’-]*/g)||[])];if(!ws.length)return;
+  $('#chipsbox').hidden=false;$('#sharechips').innerHTML=ws.map(w=>'<button type="button" class="chip" data-w="'+esc(w)+'">'+esc(w)+'</button>').join('')}
+$('#sharechips').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  const on=b.classList.toggle('on');const sel=[...document.querySelectorAll('#sharechips .chip.on')].map(x=>x.dataset.w);
+  $('#f-w').value=sel.join(' ').toLowerCase();onWord();if(!on&&!sel.length)$('#f-w').value=''};
+document.querySelectorAll('.mic').forEach(b=>{b.innerHTML=MIC;b.onclick=async()=>{
+  b.classList.add('rec');try{const alts=await listen(b.dataset.lang);const f=$('#'+b.dataset.mic);
+    f.value=b.dataset.mic==='f-w'?alts[0].toLowerCase():(f.value?f.value+' ':'')+alts[0];if(b.dataset.mic==='f-w')onWord()}
+  catch(e){toast(e.message)}b.classList.remove('rec')}});
+
+/* ---------- lista ---------- */
+function statusOf(k){const c=prog[k];if(!c||!c.reps&&!c.due)return ['nueva',''];if(mastered(k))return ['dominada','m'];
+  if(c.due<=TODAY())return ['para hoy','due'];const d=Math.round((new Date(c.due)-new Date(TODAY()))/864e5);return ['en '+fmtIvl(d),'']}
+function renderList(){
+  const q=key($('#q').value),src=$('#l-src').value;
+  const f=words.filter(e=>(!src||e.src===src)&&(!q||key(e.w).includes(q)||key(e.tr).includes(q)||key(e.def).includes(q))).slice().reverse();
+  $('#l-count').textContent=f.length+' de '+words.length+' palabras'+(pending.length?' · '+pending.length+' cambios sin subir':'');
+  if(!words.length){$('#list').innerHTML='<div class="empty"><b>Aún no hay palabras</b>Añade la primera desde la pestaña Añadir.</div>';return}
+  $('#list').innerHTML=f.slice(0,300).map(e=>{const k=key(e.w),[s,c]=statusOf(k);
+    return '<div class="item" data-k="'+esc(k)+'"><div class="top"><span class="w">'+esc(e.w)+'</span><span class="badge '+c+'">'+s+'</span></div><div class="t">'+esc(e.tr)+'</div>'+
+    '<div class="more">'+(e.def?'<p class="def">'+esc(e.def)+'</p>':'')+(e.ex?'<p class="ex">'+esc(e.ex)+'</p>':'')+
+    '<div class="meta">'+esc(e.src)+' '+(e.tags||[]).map(t=>'<span class="tag">'+esc(t)+'</span>').join('')+'</div>'+
+    '<div class="tools"><button type="button" data-act="say">'+SPK+'</button><a href="'+esc(wrUrl(e.w))+'" target="_blank" rel="noopener">WordReference</a>'+
+    '<button type="button" data-act="edit">Editar</button><button type="button" data-act="reset">Reiniciar</button><button type="button" data-act="del">Borrar</button></div></div></div>'}).join('')}
+$('#list').onclick=e=>{const it=e.target.closest('.item');if(!it)return;const k=it.dataset.k,b=e.target.closest('button'),w=words.find(x=>key(x.w)===k);
+  if(e.target.closest('a'))return;
+  if(!b){it.classList.toggle('open');return}
+  const a=b.dataset.act;
+  if(a==='say')sayWord(w.w);
+  else if(a==='edit')openEdit(k);
+  else if(a==='reset'){delete prog[k];queueProg();renderList();renderStats();toast('Progreso reiniciado')}
+  else if(a==='del'){if(b.dataset.sure){delete prog[k];queueProg();doOp({op:'del',k});toast('Borrada')}else{b.dataset.sure=1;b.textContent='¿Seguro? Toca otra vez';b.style.color='var(--g0)'}}};
+$('#q').oninput=renderList;$('#l-src').onchange=renderList;
+
+/* ---------- ajustes ---------- */
+function renderCfg(){
+  $('#c-id').value=cfg.clientId;$('#c-path').value=cfg.mdPath;$('#c-prog').textContent=progPath();$('#c-redir').value=REDIRECT;$('#c-new').value=cfg.newPerDay;
+  const vs=voices();$('#c-voice').innerHTML='<option value="">Automática (inglés británico)</option>'+vs.map(v=>'<option'+(v.name===cfg.voice?' selected':'')+' value="'+esc(v.name)+'">'+esc(v.name+' · '+v.lang)+'</option>').join('');
+  $('#conn-state').textContent=connected()?'Conectado. Las palabras se guardan en tu OneDrive.':'Sin conectar. La app funciona en el móvil y sube las palabras cuando conectes.';
+  $('#connect').textContent=connected()?'Reconectar':'Conectar OneDrive';$('#logout').hidden=!connected()}
+if(synth)synth.onvoiceschanged=renderCfg;
+$('#savecfg').onclick=()=>{const old=cfg.mdPath;cfg.clientId=$('#c-id').value.trim();cfg.mdPath=$('#c-path').value.trim().replace(/^\/+/,'')||DEF_PATH;
+  cfg.newPerDay=Math.max(0,parseInt($('#c-new').value)||0);cfg.voice=$('#c-voice').value;LS.set('cfg',cfg);renderCfg();toast('Ajustes guardados');
+  if(old!==cfg.mdPath&&connected()){words=[];sync()}};
+$('#connect').onclick=()=>{$('#savecfg').onclick();login()};
+$('#syncnow').onclick=()=>connected()?sync():toast('Primero conecta OneDrive');
+$('#status').onclick=()=>connected()?sync():(location.hash='ajustes');
+$('#logout').onclick=()=>{LS.set('tok',null);renderCfg();setStatus('','Modo local');toast('Desconectado')};
+$('#copyredir').onclick=async()=>{try{await navigator.clipboard.writeText(REDIRECT);toast('Copiada')}catch(e){$('#c-redir').select();toast('Selecciónala y cópiala')}};
+$('#testvoice').onclick=()=>{cfg.voice=$('#c-voice').value;speak('This is how your English voice sounds.')};
+
+/* ---------- render general ---------- */
+function fillSelect(sel,vals,label){const cur=sel.value;sel.innerHTML='<option value="">'+label+'</option>'+vals.map(v=>'<option'+(v===cur?' selected':'')+'>'+esc(v)+'</option>').join('')}
+function renderStats(){const src=$('#r-src').value,tag=$('#r-tag').value;const {rev,nw}=dueList(src,tag);const f=filtered(src,tag);
+  $('#s-due').textContent=rev.length+nw.length;$('#s-new').textContent=f.filter(e=>isNew(key(e.w))).length;$('#s-total').textContent=f.length;$('#s-m').textContent=f.filter(e=>mastered(key(e.w))).length}
+function renderAll(){const srcs=[...new Set(words.map(e=>e.src).filter(Boolean))].sort();
+  fillSelect($('#r-src'),srcs,'Todas');fillSelect($('#l-src'),srcs,'Todas las fuentes');fillSelect($('#r-tag'),allTags().filter(t=>words.some(e=>(e.tags||[]).includes(t))),'Todas');
+  $('#srclist').innerHTML=srcs.map(s=>'<option value="'+esc(s)+'">').join('');renderStats();renderList();if(!editing)renderTagChips()}
+const TITLES={repasar:'Repasar',anadir:'Añadir palabra',palabras:'Mis palabras',ajustes:'Ajustes'};
+function route(){const v=(location.hash||'#repasar').slice(1);const name=TITLES[v]?v:'repasar';
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+name));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===name));
+  $('#title').textContent=TITLES[name];if(name==='ajustes')renderCfg();if(name==='palabras')renderList();window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+addEventListener('online',()=>sync(true));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-(LS.get('lastSync',0))>120000)sync(true);
+  if(document.visibilityState==='hidden'&&connected()&&navigator.onLine){clearTimeout(progT);syncProg().catch(()=>{})}});
+
+/* ---------- arranque ---------- */
+(async()=>{
+  $('#r-mode').value=cfg.mode;resetForm();
+  const q=new URLSearchParams(location.search);const shared=[q.get('title'),q.get('text')].filter(Boolean).join(' ').trim();
+  await handleRedirect();
+  if(shared&&!q.get('code')){history.replaceState(null,'',REDIRECT);location.hash='anadir';
+    if(shared.split(/\s+/).length<=3){$('#f-w').value=shared.toLowerCase().replace(/[^\w\s'’-]/g,'');onWord()}else{$('#f-ex').value=shared;shareChips(shared)}}
+  route();renderAll();renderCfg();sync(true);
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+}
+</script>
+</body>
+</html>
+
+{
+  "name": "Vocabulario",
+  "short_name": "Vocabulario",
+  "description": "Tarjetas de vocabulario de inglés sincronizadas con OneDrive",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f5fa",
+  "theme_color": "#2f3fd0",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "share_target": {
+    "action": "./",
+    "method": "GET",
+    "params": { "title": "title", "text": "text", "url": "url" }
+  }
+}
+
+const C = 'vocabulario-v1';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(C).then(c => c.addAll(ASSETS)));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))));
+  self.clients.claim();
+});
+
+// Red primero para la propia app; caché si no hay conexión.
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  e.respondWith(
+    fetch(e.request).then(r => {
+      if (r.ok && !u.search) { const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); }
+      return r;
+    }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('./index.html')))
+  );
+});
