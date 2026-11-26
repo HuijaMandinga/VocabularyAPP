@@ -252,6 +252,14 @@ nav{box-shadow:0 -6px 18px -12px rgba(20,30,90,.35)}
     </div>
   </div>
 
+  <div id="folderbox" hidden>
+    <h2>Carpeta</h2>
+    <label for="a-folder">Carpeta en tu OneDrive</label>
+    <input id="a-folder" spellcheck="false" autocapitalize="none" placeholder="INGLES/Vocabulario">
+    <button class="big" id="a-folder-go" type="button" style="margin-top:8px">Cambiar carpeta y copiar archivos</button>
+    <p class="note">Copia tus vocabularios, el progreso y los usuarios a la nueva carpeta. La antigua no se borra. Después hay que volver a crear las invitaciones.</p>
+  </div>
+
   <h2>Repaso</h2>
   <label for="c-new">Palabras nuevas por día</label>
   <input id="c-new" type="number" min="0" max="200" inputmode="numeric">
@@ -630,8 +638,7 @@ function renderInicio(){
   $('#picklist').innerHTML=profiles.map(p=>'<button type="button" data-id="'+esc(p.id)+'"><span class="avatar">'+esc(p.name.slice(0,1).toUpperCase())+'</span>'+esc(p.name)+'</button>').join('');
   $('#setupbox').open=!profiles.length;$('#setupbox').hidden=waiting;
   const old=LS.get('cfg',{});if(old.clientId&&!$('#o-cid').value)$('#o-cid').value=old.clientId;
-  if(old.mdPath&&!profiles.some(p=>p.role==='owner')){$('#o-migrate').hidden=false;$('#o-migrate').textContent='Se copiará tu vocabulario actual ('+old.mdPath+') a la nueva carpeta. El archivo antiguo no se borra.';
-    if(!$('#o-folder').value)$('#o-folder').value=old.mdPath.replace(/\/[^/]*$/,'')+'/Vocabulario'}}
+  if(old.mdPath&&!profiles.some(p=>p.role==='owner')){$('#o-migrate').hidden=false;$('#o-migrate').textContent='Se copiará tu vocabulario actual ('+old.mdPath+') a la nueva carpeta. El archivo antiguo no se borra.';}}
 $('#picklist').onclick=e=>{const b=e.target.closest('button');if(!b)return;selectProfile(b.dataset.id);SS.set('chosen','1');afterSelect()};
 $('#welcome-connect').onclick=()=>login(false);
 $('#o-save').onclick=()=>{
@@ -662,7 +669,7 @@ function renderCfg(){
   $('#conn-state').textContent=hasTok()?'Conectado. Tu vocabulario es '+P.file+'.':'Sin conectar. Pulsa Conectar e inicia sesión con tu cuenta de Microsoft.';
   $('#connect').textContent=hasTok()?'Reconectar':'Conectar';
   $('#a-where').textContent=P.role==='owner'?'Propietario de la carpeta "'+P.folder+'" en tu OneDrive.':'Usas una carpeta compartida contigo por su propietario.';
-  $('#c-redir').value=REDIRECT;$('#c-new').value=cfg.newPerDay;$('#invitebox').hidden=P.role!=='owner';
+  $('#c-redir').value=REDIRECT;$('#folderbox').hidden=P.role!=='owner';if(P.role==='owner'&&document.activeElement!==$('#a-folder'))$('#a-folder').value=P.folder;$('#c-new').value=cfg.newPerDay;$('#invitebox').hidden=P.role!=='owner';
   const me=(D.users||[]).find(u=>u.name===P.name);$('#a-share').checked=!!(me&&me.shared);
   const others=(D.users||[]).filter(u=>u.name!==P.name);
   $('#a-others').textContent=others.length?'Usuarios: '+others.map(u=>u.name+(u.shared?' (comparte su vocabulario)':' (no comparte)')).join(', ')+'.':'Todavía no hay más usuarios en la carpeta.';
@@ -697,12 +704,30 @@ $('#i-go').onclick=async()=>{
     let note='';
     if(mail){const ir=await gfetch(G+'/me/drive/items/'+it.id+'/invite',{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({recipients:[{email:mail}],roles:['write'],requireSignIn:true,sendInvitation:true,message:'Te invito a la app de vocabulario de inglés.'})});
-      note=ir.ok?'Le he dado permiso de edición sobre la carpeta y OneDrive le enviará un email.':'No pude darle permiso automáticamente (error '+ir.status+'). Compártele la carpeta "'+P.folder+'" desde OneDrive con permiso de edición.'}
+      let why='';if(!ir.ok){try{why=((await ir.json()).error||{}).message||''}catch(e){}}
+      note=ir.ok?'Le he dado permiso de edición sobre la carpeta y OneDrive le enviará un email.':'No pude darle permiso automáticamente (error '+ir.status+(why?': '+why:'')+'). Comprueba que ese email ya es una cuenta de Microsoft, o compártele la carpeta "'+P.folder+'" desde OneDrive con permiso de edición.'}
     else note='No has puesto email: compártele la carpeta "'+P.folder+'" desde OneDrive con permiso de edición.';
     const link=REDIRECT+'?invite='+b64u(JSON.stringify({n:name,c:P.cid,d:driveId,f:it.id}));
     $('#i-link').value=link;$('#i-note').textContent=note+' Debe iniciar sesión con la cuenta de ese email.';$('#i-result').hidden=false;renderCfg()
   }catch(err){toast('Error: '+err.message)}
   btn.disabled=false;btn.textContent='Crear invitación'};
+$('#a-folder-go').onclick=async()=>{
+  const nf=$('#a-folder').value.trim().replace(/^\/+|\/+$/g,'');const of=P.folder;
+  if(!nf||nf===of){toast('Escribe una carpeta distinta');return}
+  if(!hasTok()){toast('Primero conecta tu cuenta');return}
+  const btn=$('#a-folder-go');btn.disabled=true;btn.textContent='Copiando…';
+  try{
+    const r=await gfetch(G+'/me/drive/root:/'+enc(of)+':/children?$top=200');
+    const items=r.ok?((await r.json()).value||[]):[];let n=0;
+    for(const it of items){const nm=it.name||'';if(!it.file||!(nm==='usuarios.json'||/Vocabulary\.md$/.test(nm)||/^progreso-.*\.json$/.test(nm)))continue;
+      const dst=await readUrl(G+'/me/drive/root:/'+enc(nf+'/'+nm));if(dst.text!=null)continue;
+      const c=await fetch(it['@microsoft.graph.downloadUrl'],{cache:'no-store'});if(!c.ok)continue;
+      const w=await gfetch(G+'/me/drive/root:/'+enc(nf+'/'+nm)+':/content?@microsoft.graph.conflictBehavior=fail',{method:'PUT',headers:{'Content-Type':nm.endsWith('.json')?'application/json':'text/plain; charset=utf-8'},body:await c.text()});
+      if(w.ok)n++}
+    P.folder=nf;saveProfiles();D.lists={};saveD();$('#i-result').hidden=true;
+    toast('Carpeta cambiada. '+n+' archivos copiados.');await sync(true);renderCfg()
+  }catch(err){toast('Error: '+err.message)}
+  btn.disabled=false;btn.textContent='Cambiar carpeta y copiar archivos'};
 $('#i-copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#i-link').value);toast('Enlace copiado')}catch(e){$('#i-link').select();toast('Selecciónalo y cópialo')}};
 $('#i-share').onclick=async()=>{const url=$('#i-link').value;try{if(navigator.share)await navigator.share({title:'Vocabulario',text:'Tu acceso a la app de vocabulario:',url});else{await navigator.clipboard.writeText(url);toast('Enlace copiado')}}catch(e){}};
 
