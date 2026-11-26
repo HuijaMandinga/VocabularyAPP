@@ -100,17 +100,63 @@ button:disabled{opacity:.5}
 @keyframes flip{from{transform:rotateX(12deg) translateY(6px);opacity:.4}}
 @media (prefers-reduced-motion:reduce){.flip,.mic.rec{animation:none}}
 details summary{cursor:pointer;font-weight:600;padding:8px 0}
+.quickadd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.quickadd button{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--pri-soft);border-color:transparent;color:var(--pri);min-height:58px}
+#fab{position:fixed;right:max(16px,calc(50vw - 264px));bottom:calc(78px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;padding:0;background:var(--pri);border:0;color:var(--on-pri);display:grid;place-items:center;box-shadow:0 8px 22px -8px rgba(30,40,140,.6);z-index:6}
+#fab[hidden]{display:none}
+nav{box-shadow:0 -6px 18px -12px rgba(20,30,90,.35)}
+.who{display:flex;align-items:center;gap:6px;font:600 14px/1 Inter,sans-serif;background:var(--pri-soft);color:var(--pri);border:0;border-radius:999px;min-height:34px;padding:0 12px}
+.hright{display:flex;align-items:center;gap:10px}
+.who[hidden],nav[hidden]{display:none}
+.pick{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.pick button{min-height:64px;font-size:19px;justify-content:flex-start;display:flex;align-items:center;gap:14px;padding:0 18px;text-align:left}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--pri);color:var(--on-pri);display:grid;place-items:center;font:700 17px/1 Inter,sans-serif;flex:none}
+.hero{font:700 30px/1.15 Literata,Georgia,serif;margin:8px 0 6px}
+.listsel{margin:0 0 12px}
+.listsel select{font-weight:600}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:10px}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.switch input{width:26px;height:26px;min-height:0;flex:none}
 </style>
 </head>
 <body>
 <header>
   <h1 id="title">Repasar</h1>
-  <button class="status" id="status" type="button" title="Sincronizar"><span class="dot" id="dot"></span><span id="stxt">Modo local</span></button>
+  <div class="hright">
+    <button class="who" id="who" type="button" hidden></button>
+    <button class="status" id="status" type="button" title="Sincronizar"><span class="dot" id="dot"></span><span id="stxt"></span></button>
+  </div>
 </header>
 <main>
+<!-- INICIO: elegir usuario / configurar -->
+<section class="view" id="v-inicio">
+  <div id="pickbox">
+    <p class="hero">¿Quién eres?</p>
+    <div class="pick" id="picklist"></div>
+  </div>
+  <div id="welcomebox" hidden>
+    <p class="hero" id="welcome-title"></p>
+    <p>Inicia sesión una sola vez con tu cuenta de Microsoft. Después solo tendrás que elegir tu usuario.</p>
+    <button class="pri big" id="welcome-connect" type="button">Conectar con Microsoft</button>
+  </div>
+  <details id="setupbox" style="margin-top:26px">
+    <summary>Configurar como propietario de la carpeta</summary>
+    <p class="note">Solo para quien tiene la carpeta de vocabulario en su OneDrive. Si te han invitado, abre el enlace de invitación.</p>
+    <label for="o-name">Tu nombre</label>
+    <input id="o-name" placeholder="Martin" autocapitalize="words">
+    <label for="o-cid">ID de la aplicación (cliente) de Azure</label>
+    <input id="o-cid" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" spellcheck="false" autocapitalize="none">
+    <label for="o-folder">Carpeta en tu OneDrive</label>
+    <input id="o-folder" placeholder="INGLES/Vocabulario" spellcheck="false" autocapitalize="none">
+    <p class="note" id="o-migrate" hidden></p>
+    <button class="pri big" id="o-save" type="button" style="margin-top:16px">Guardar y conectar</button>
+  </details>
+</section>
+
 <!-- REPASAR -->
 <section class="view" id="v-repasar">
   <div id="home">
+    <div class="listsel"><select id="list-a" class="listpick" aria-label="Lista"></select></div>
     <div class="stats">
       <div class="stat main"><b id="s-due">0</b><span>para hoy</span></div>
       <div class="stat"><b id="s-new">0</b><span>nuevas</span></div>
@@ -130,6 +176,11 @@ details summary{cursor:pointer;font-weight:600;padding:8px 0}
     </select>
     <button class="pri big" id="start" type="button" style="margin-top:18px">Empezar repaso</button>
     <button class="ghost big" id="practice" type="button">Practicar todas (sin programar)</button>
+    <label style="margin-top:22px">Añadir palabra nueva</label>
+    <div class="quickadd">
+      <button class="big" id="qa-write" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Escribir</button>
+      <button class="big" id="qa-speak" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Dictar</button>
+    </div>
   </div>
   <div id="session" hidden>
     <div class="progress"><div id="bar" style="width:0"></div></div>
@@ -141,6 +192,7 @@ details summary{cursor:pointer;font-weight:600;padding:8px 0}
 <!-- AÑADIR -->
 <section class="view" id="v-anadir">
   <form id="addform" autocomplete="off">
+    <p class="note" id="add-target"></p>
     <div id="chipsbox" hidden><label>Toca la palabra que quieres guardar</label><div class="chips" id="sharechips"></div></div>
     <label for="f-w">Palabra o expresión (inglés)</label>
     <div class="field"><input id="f-w" required autocapitalize="none" spellcheck="false" placeholder="p. ej. ephemeral, give up"><button class="mic" type="button" data-mic="f-w" data-lang="en-GB" aria-label="Dictar palabra"></button></div>
@@ -165,6 +217,7 @@ details summary{cursor:pointer;font-weight:600;padding:8px 0}
 
 <!-- PALABRAS -->
 <section class="view" id="v-palabras">
+  <div class="listsel"><select id="list-b" class="listpick" aria-label="Lista"></select></div>
   <div class="row">
     <div style="flex:2 1 200px"><input id="q" type="search" placeholder="Buscar palabra, traducción…"></div>
     <div><select id="l-src"></select></div>
@@ -175,29 +228,48 @@ details summary{cursor:pointer;font-weight:600;padding:8px 0}
 
 <!-- AJUSTES -->
 <section class="view" id="v-ajustes">
-  <h2 style="margin-top:6px">OneDrive</h2>
-  <p class="note" id="conn-state">Sin conectar. La app funciona en el móvil y sube las palabras cuando conectes.</p>
-  <div class="row"><button class="pri" id="connect" type="button">Conectar OneDrive</button><button id="syncnow" type="button">Sincronizar ahora</button></div>
-  <label for="c-id">ID de la aplicación (cliente) de Azure</label>
-  <input id="c-id" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" spellcheck="false" autocapitalize="none">
-  <label for="c-path">Archivo de vocabulario en OneDrive</label>
-  <input id="c-path" spellcheck="false" autocapitalize="none">
-  <p class="note">El progreso de repaso se guarda junto a él, en <span id="c-prog"></span>.</p>
-  <label>URI de redirección (pégala en Azure)</label>
-  <div class="copy"><input id="c-redir" readonly><button class="sm" type="button" id="copyredir">Copiar</button></div>
+  <h2 style="margin-top:6px" id="a-user"></h2>
+  <p class="note" id="conn-state"></p>
+  <div class="row"><button class="pri" id="connect" type="button">Conectar</button><button id="syncnow" type="button">Sincronizar ahora</button></div>
+
+  <h2>Compartir</h2>
+  <div class="box switch"><span>Compartir mi vocabulario con los demás usuarios. Podrán verlo, repasarlo y añadir palabras.</span><input type="checkbox" id="a-share"></div>
+  <p class="note" id="a-others"></p>
+
+  <div id="invitebox" hidden>
+    <h2>Invitar a otra persona</h2>
+    <p class="note">Tendrá su propio vocabulario en tu carpeta y acceso solo a esa carpeta.</p>
+    <label for="i-name">Nombre</label>
+    <input id="i-name" placeholder="Gabriela" autocapitalize="words">
+    <label for="i-mail">Email de su cuenta de Microsoft</label>
+    <input id="i-mail" type="email" placeholder="nombre@outlook.com" autocapitalize="none">
+    <button class="pri big" id="i-go" type="button" style="margin-top:14px">Crear invitación</button>
+    <div id="i-result" class="box" hidden>
+      <p style="margin-top:0"><b>Envíale este enlace</b> (por WhatsApp, por ejemplo). Al abrirlo en su móvil quedará configurada.</p>
+      <div class="copy"><input id="i-link" readonly><button class="sm" type="button" id="i-copy">Copiar</button></div>
+      <button class="big" type="button" id="i-share" style="margin-top:8px">Enviar…</button>
+      <p class="note" id="i-note"></p>
+    </div>
+  </div>
+
   <h2>Repaso</h2>
   <label for="c-new">Palabras nuevas por día</label>
   <input id="c-new" type="number" min="0" max="200" inputmode="numeric">
   <label for="c-voice">Voz</label>
   <select id="c-voice"></select>
-  <button class="sm" type="button" id="testvoice" style="margin-top:8px">Probar voz</button>
-  <button class="pri big" id="savecfg" type="button" style="margin-top:20px">Guardar ajustes</button>
-  <details style="margin-top:18px"><summary>Formato del archivo .md</summary>
+  <div class="row" style="margin-top:8px"><button class="sm" type="button" id="testvoice">Probar voz</button><button class="sm pri" id="savecfg" type="button">Guardar</button></div>
+
+  <h2>Cuenta</h2>
+  <p class="note" id="a-where"></p>
+  <label>URI de redirección (para Azure)</label>
+  <div class="copy"><input id="c-redir" readonly><button class="sm" type="button" id="copyredir">Copiar</button></div>
+  <details style="margin-top:14px"><summary>Formato del archivo .md</summary>
     <p class="note">Una línea por palabra. Puedes escribirlas también a mano en Obsidian:</p>
     <p class="note"><code>- ephemeral :: efímero :: lasting a very short time :: It was an ephemeral moment. :: The Great Gatsby p. 12 :: #adjective</code></p>
-    <p class="note">Solo la palabra y la traducción son obligatorias; los campos del final se pueden omitir.</p>
   </details>
-  <button class="ghost big" id="logout" type="button">Desconectar OneDrive</button>
+  <button class="big" id="switchuser" type="button" style="margin-top:14px">Cambiar de usuario</button>
+  <button class="ghost big" id="logout" type="button">Desconectar esta cuenta</button>
+  <button class="ghost big" id="removeprof" type="button" style="color:var(--g0)">Quitar este usuario del dispositivo</button>
 </section>
 </main>
 
@@ -207,33 +279,47 @@ details summary{cursor:pointer;font-weight:600;padding:8px 0}
   <a href="#palabras" data-v="palabras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>Palabras</a>
   <a href="#ajustes" data-v="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Ajustes</a>
 </nav>
+<button id="fab" type="button" aria-label="Añadir palabra" hidden><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="toast" role="status"></div>
 
 <script>
 {
 /* ---------- utilidades ---------- */
 const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const SS={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
 const key=w=>String(w||'').toLowerCase().replace(/\s+/g,' ').trim();
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const addDays=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);return ymd(d)};
 const TODAY=()=>ymd(new Date());
-let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2800)}
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200)}
 const MIC='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 const SPK='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+const b64u=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64u=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
+const rid=()=>Math.random().toString(36).slice(2,10);
+const cleanName=n=>String(n||'').trim().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9_-]/g,'');
 
 /* ---------- estado ---------- */
-const DEF_PATH='Vocabulario/Vocabulario.md';
-let cfg=Object.assign({clientId:'',mdPath:DEF_PATH,newPerDay:15,voice:'',mode:'mix'},LS.get('cfg',{}));
-let words=LS.get('words',[]);
-let prog=LS.get('prog',{});
-let pending=LS.get('pending',[]);
-let dict=LS.get('dict',{});
+let cfg=Object.assign({newPerDay:15,voice:'',mode:'mix'},LS.get('cfg',{}));
 const REDIRECT=location.origin+location.pathname.replace(/index\.html$/,'');
-const progPath=()=>cfg.mdPath.replace(/[^/]*$/,'')+'vocabulario-progreso.json';
-const save=()=>{LS.set('words',words);LS.set('prog',prog);LS.set('pending',pending)};
+let profiles=LS.get('profiles',[]);
+let P=null,D=null;
+const saveProfiles=()=>LS.set('profiles',profiles);
+function selectProfile(id){P=profiles.find(p=>p.id===id)||null;if(!P){D=null;LS.del('activeProfile');return}
+  LS.set('activeProfile',P.id);
+  D=Object.assign({lists:{},prog:{},pending:[],users:[],active:P.file},LS.get('data:'+P.id,{}));if(!D.active)D.active=P.file}
+const saveD=()=>{if(P)LS.set('data:'+P.id,D)};
+const words=()=>(D&&D.lists[D.active]&&D.lists[D.active].words)||[];
+const setWords=(f,w)=>{D.lists[f]=Object.assign({},D.lists[f],{words:w})};
+const pk=k=>D.active+'|'+k;
+const getC=k=>D.prog[pk(k)];
 const BASE_TAGS=['phrasal verb','collocation','idiom','false friend','noun','verb','adjective','adverb'];
+function availableLists(){if(!P)return [];const out=[{file:P.file,label:'Mi vocabulario ('+P.name+')'}];
+  for(const u of D.users||[])if(u.shared&&u.file!==P.file)out.push({file:u.file,label:'Vocabulario de '+u.name});return out}
+const listLabel=f=>(availableLists().find(l=>l.file===f)||{label:f}).label;
 
 /* ---------- formato .md ---------- */
 const HEADER='# Vocabulario\n\nUna línea por palabra: `- palabra :: traducción :: definición :: frase :: fuente :: #etiquetas`\nSe pueden añadir o editar líneas a mano. Los campos del final se pueden omitir.\n\n## Palabras\n';
@@ -249,91 +335,116 @@ function applyOps(text,ops){let lines=(text==null?HEADER:text).replace(/\s+$/,''
     else if(op.op==='edit'){const i=idx(op.k);if(i>=0)lines[i]=toLine(op.e);else lines.push(toLine(op.e))}
     else if(op.op==='del'){const i=idx(op.k);if(i>=0)lines.splice(i,1)}}
   return lines.join('\n')+'\n'}
-function applyOpsLocal(op){
-  if(op.op==='add'){if(!words.some(e=>key(e.w)===key(op.e.w)))words.push(op.e)}
-  else if(op.op==='edit'){const i=words.findIndex(e=>key(e.w)===op.k);if(i>=0)words[i]=op.e;else words.push(op.e);if(op.k!==key(op.e.w)&&prog[op.k]){prog[key(op.e.w)]=prog[op.k];delete prog[op.k]}}
-  else if(op.op==='del'){words=words.filter(e=>key(e.w)!==op.k)}}
-function doOp(op){applyOpsLocal(op);pending.push(op);save();renderAll();sync(true)}
+function applyOpLocal(op){let w=(D.lists[op.file]&&D.lists[op.file].words||[]).slice();
+  if(op.op==='add'){if(!w.some(e=>key(e.w)===key(op.e.w)))w.push(op.e)}
+  else if(op.op==='edit'){const i=w.findIndex(e=>key(e.w)===op.k);if(i>=0)w[i]=op.e;else w.push(op.e);
+    const a=op.file+'|'+op.k,b=op.file+'|'+key(op.e.w);if(a!==b&&D.prog[a]){D.prog[b]=D.prog[a];delete D.prog[a]}}
+  else if(op.op==='del'){w=w.filter(e=>key(e.w)!==op.k)}
+  setWords(op.file,w)}
+function doOp(op){op.file=D.active;applyOpLocal(op);D.pending.push(op);saveD();renderAll();sync(true)}
 
 /* ---------- inicio de sesión Microsoft (PKCE) ---------- */
 const AUTH='https://login.microsoftonline.com/consumers/oauth2/v2.0/';
-const SCOPES='offline_access User.Read Files.ReadWrite';
-const b64url=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-async function login(){
-  if(!cfg.clientId){location.hash='ajustes';toast('Primero pega el ID de la aplicación de Azure');return}
-  const ver=b64url(crypto.getRandomValues(new Uint8Array(32)));
-  const ch=b64url(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver)));
-  const st=b64url(crypto.getRandomValues(new Uint8Array(16)));
-  LS.set('pkce',{ver,st});
-  const p=new URLSearchParams({client_id:cfg.clientId,response_type:'code',redirect_uri:REDIRECT,scope:SCOPES,code_challenge:ch,code_challenge_method:'S256',state:st,response_mode:'query'});
-  location.href=AUTH+'authorize?'+p}
-async function tokenReq(body){
-  const r=await fetch(AUTH+'token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(Object.assign({client_id:cfg.clientId,scope:SCOPES},body))});
+const scopesFor=p=>'offline_access User.Read '+(p.role==='owner'?'Files.ReadWrite':'Files.ReadWrite.All');
+const b64buf=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function login(silent){
+  if(!P||!P.cid){toast('Falta el ID de la aplicación');return}
+  const ver=b64buf(crypto.getRandomValues(new Uint8Array(32)));
+  const ch=b64buf(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver)));
+  const st=b64buf(crypto.getRandomValues(new Uint8Array(16)));
+  LS.set('pkce',{ver,st,pid:P.id,silent:!!silent});
+  const q={client_id:P.cid,response_type:'code',redirect_uri:REDIRECT,scope:scopesFor(P),code_challenge:ch,code_challenge_method:'S256',state:st,response_mode:'query'};
+  if(silent)q.prompt='none';if(P.hint)q.login_hint=P.hint;
+  location.href=AUTH+'authorize?'+new URLSearchParams(q)}
+async function tokenReq(p,body){
+  const r=await fetch(AUTH+'token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(Object.assign({client_id:p.cid,scope:scopesFor(p)},body))});
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error_description||j.error||('HTTP '+r.status));
-  const t={at:j.access_token,rt:j.refresh_token||body.refresh_token,exp:Date.now()+((j.expires_in||3600)-120)*1000};LS.set('tok',t);return t}
+  const t={at:j.access_token,rt:j.refresh_token||body.refresh_token,exp:Date.now()+((j.expires_in||3600)-120)*1000};LS.set('tok:'+p.id,t);return t}
 async function handleRedirect(){
-  const q=new URLSearchParams(location.search);
-  if(q.get('code')){const p=LS.get('pkce',null);history.replaceState(null,'',REDIRECT+location.hash);
-    if(!p||p.st!==q.get('state')){toast('Error de inicio de sesión. Inténtalo otra vez.');return}
-    try{await tokenReq({grant_type:'authorization_code',code:q.get('code'),redirect_uri:REDIRECT,code_verifier:p.ver});toast('Conectado a OneDrive')}
-    catch(e){toast('No se pudo conectar: '+String(e.message).split('\n')[0].slice(0,140))}
-    localStorage.removeItem('pkce')}
-  else if(q.get('error')){history.replaceState(null,'',REDIRECT+location.hash);toast('Inicio de sesión cancelado: '+(q.get('error_description')||q.get('error')).slice(0,140))}}
-async function token(){let t=LS.get('tok',null);if(!t||!t.at)return null;if(Date.now()<t.exp)return t.at;if(!t.rt)return null;
-  try{t=await tokenReq({grant_type:'refresh_token',refresh_token:t.rt});return t.at}catch(e){LS.set('tok',null);return null}}
-const connected=()=>!!LS.get('tok',null);
+  const q=new URLSearchParams(location.search);const pk_=LS.get('pkce',null);
+  if(!q.get('code')&&!q.get('error'))return;
+  history.replaceState(null,'',REDIRECT);LS.del('pkce');
+  const p=pk_&&profiles.find(x=>x.id===pk_.pid);
+  if(!p||pk_.st!==q.get('state')){toast('Error de inicio de sesión. Inténtalo otra vez.');return}
+  selectProfile(p.id);SS.set('chosen','1');
+  if(q.get('error')){if(!pk_.silent)toast('Inicio de sesión cancelado: '+String(q.get('error_description')||q.get('error')).slice(0,120));return}
+  try{await tokenReq(p,{grant_type:'authorization_code',code:q.get('code'),redirect_uri:REDIRECT,code_verifier:pk_.ver});SS.del('silent:'+p.id);if(!pk_.silent)toast('Conectado, '+p.name)}
+  catch(e){toast('No se pudo conectar: '+String(e.message).split('\n')[0].slice(0,140))}}
+async function token(){if(!P)return null;let t=LS.get('tok:'+P.id,null);if(!t||!t.at)return null;if(Date.now()<t.exp)return t.at;if(!t.rt)return null;
+  try{t=await tokenReq(P,{grant_type:'refresh_token',refresh_token:t.rt});return t.at}catch(e){LS.set('tok:'+P.id,Object.assign(t,{rt:null,exp:0}));return null}}
+const hasTok=()=>!!(P&&LS.get('tok:'+P.id,null));
 
 /* ---------- OneDrive (Microsoft Graph) ---------- */
-const GR='https://graph.microsoft.com/v1.0/me/drive/root:/';
+const G='https://graph.microsoft.com/v1.0';
 const enc=p=>p.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+const metaUrl=n=>P.role==='owner'?G+'/me/drive/root:/'+enc(P.folder+'/'+n):G+'/drives/'+P.driveId+'/items/'+P.folderId+':/'+encodeURIComponent(n);
+const putUrl=n=>metaUrl(n)+':/content';
 async function gfetch(url,opt={}){const at=await token();if(!at){const e=new Error('auth');e.auth=true;throw e}
   opt.headers=Object.assign({Authorization:'Bearer '+at},opt.headers||{});const r=await fetch(url,opt);
-  if(r.status===401){LS.set('tok',null);const e=new Error('auth');e.auth=true;throw e}return r}
-async function readFile(path){
-  const r=await gfetch(GR+enc(path));
-  if(r.status===404)return {text:null,etag:null};if(!r.ok)throw new Error('OneDrive '+r.status);
-  const it=await r.json();const c=await fetch(it['@microsoft.graph.downloadUrl'],{cache:'no-store'});
-  if(!c.ok)throw new Error('Descarga '+c.status);return {text:await c.text(),etag:it.eTag}}
-async function writeFile(path,text,etag,type){
+  if(r.status===401){const t=LS.get('tok:'+P.id,null);if(t)LS.set('tok:'+P.id,Object.assign(t,{exp:0}));const e=new Error('auth');e.auth=true;throw e}
+  if(r.status===403){const e=new Error('Sin permiso para acceder a la carpeta compartida');e.forbidden=true;throw e}
+  return r}
+async function readUrl(url){const r=await gfetch(url);if(r.status===404)return {text:null,etag:null};if(!r.ok)throw new Error('OneDrive '+r.status);
+  const it=await r.json();const c=await fetch(it['@microsoft.graph.downloadUrl'],{cache:'no-store'});if(!c.ok)throw new Error('Descarga '+c.status);
+  return {text:await c.text(),etag:it.eTag}}
+const readFile=n=>readUrl(metaUrl(n));
+async function writeFile(n,text,etag,type){
   const h={'Content-Type':type||'text/plain; charset=utf-8'};if(etag)h['If-Match']=etag;
-  const url=GR+enc(path)+':/content'+(etag?'':'?@microsoft.graph.conflictBehavior=fail');
-  const r=await gfetch(url,{method:'PUT',headers:h,body:text});
-  if(r.status===412||r.status===409)return {conflict:true};if(!r.ok)throw new Error('OneDrive '+r.status);
-  return {etag:(await r.json()).eTag}}
+  const r=await gfetch(putUrl(n)+(etag?'':'?@microsoft.graph.conflictBehavior=fail'),{method:'PUT',headers:h,body:text});
+  if(r.status===412||r.status===409)return {conflict:true};if(!r.ok)throw new Error('OneDrive '+r.status);return {etag:(await r.json()).eTag}}
 const mergeProg=(a,b)=>{const o=Object.assign({},a);for(const k in b)if(!o[k]||(b[k].last||0)>(o[k].last||0))o[k]=b[k];return o};
+async function readUsers(){const r=await readFile('usuarios.json');let u=[];try{u=r.text?(JSON.parse(r.text).users||[]):[]}catch(e){}return {u,etag:r.etag}}
+async function updateUsers(fn){for(let i=0;i<4;i++){const {u,etag}=await readUsers();const nu=fn(u.map(x=>Object.assign({},x)));
+  const res=await writeFile('usuarios.json',JSON.stringify({version:1,users:nu},null,1),etag,'application/json');if(!res.conflict){D.users=nu;saveD();return nu}}
+  throw new Error('No se pudo guardar la lista de usuarios')}
+const progName=()=>'progreso-'+P.name+'.json';
 
 let syncing=false,again=false;
 function setStatus(cls,txt){$('#dot').className='dot '+(cls||'');$('#stxt').textContent=txt}
+async function migrateV1(){
+  const old=P.migrateFrom;const r=await readUrl(G+'/me/drive/root:/'+enc(old));
+  if(r.text){for(const e of parseMd(r.text))if(!D.pending.some(o=>o.file===P.file&&o.op==='add'&&key(o.e.w)===key(e.w)))D.pending.push({op:'add',file:P.file,e})}
+  const pr=await readUrl(G+'/me/drive/root:/'+enc(old.replace(/[^/]*$/,'')+'vocabulario-progreso.json'));
+  if(pr.text){try{const c=JSON.parse(pr.text).cards||{};const pre={};for(const k in c)pre[P.file+'|'+k]=c[k];D.prog=mergeProg(pre,D.prog)}catch(e){}}
+  P.migrated=true;saveProfiles();saveD()}
 async function sync(silent){
-  if(!connected()){setStatus('',pending.length?pending.length+' sin subir':'Modo local');return}
+  if(!P)return;
+  if(!hasTok()){setStatus('',D.pending.length?D.pending.length+' sin subir':'Sin conectar');return}
   if(!navigator.onLine){setStatus('err','Sin conexión');return}
   if(syncing){again=true;return}
   syncing=true;setStatus('busy','Sincronizando…');
   try{
-    let {text,etag}=await readFile(cfg.mdPath);
-    for(let i=0;i<4&&pending.length;i++){
-      const ops=pending.slice();const out=applyOps(text,ops);
-      const r=await writeFile(cfg.mdPath,out,etag);
-      if(r.conflict){({text,etag}=await readFile(cfg.mdPath));continue}
-      text=out;etag=r.etag;pending=pending.slice(ops.length);LS.set('pending',pending)}
-    if(text!=null)words=parseMd(text);
+    if(P.role==='owner'&&P.migrateFrom&&!P.migrated)await migrateV1();
+    let {u}=await readUsers();D.users=u;
+    if(!u.some(x=>x.name===P.name))await updateUsers(us=>{if(!us.some(x=>x.name===P.name))us.push({name:P.name,file:P.file,shared:false});return us});
+    for(const f of [...new Set(D.pending.map(o=>o.file))]){
+      let {text,etag}=await readFile(f);
+      for(let i=0;i<4;i++){const ops=D.pending.filter(o=>o.file===f);if(!ops.length)break;
+        const out=applyOps(text,ops);const r=await writeFile(f,out,etag);
+        if(r.conflict){({text,etag}=await readFile(f));continue}
+        text=out;etag=r.etag;D.pending=D.pending.filter(o=>!ops.includes(o));saveD();setWords(f,parseMd(text))}}
+    if(!availableLists().some(l=>l.file===D.active))D.active=P.file;
+    const cur=await readFile(D.active);
+    if(cur.text!=null)setWords(D.active,parseMd(cur.text));
+    else if(D.active===P.file){await writeFile(P.file,HEADER,null);setWords(P.file,[])}
     await syncProg();
-    save();LS.set('lastSync',Date.now());setStatus('ok','Sincronizado');renderAll()
+    saveD();LS.set('lastSync',Date.now());setStatus('ok','Sincronizado');renderAll()
   }catch(e){
-    if(e.auth){setStatus('err','Vuelve a conectar');if(!silent)toast('La sesión ha caducado: conecta OneDrive en Ajustes')}
-    else{setStatus('err','Error al sincronizar');if(!silent)toast('Error: '+e.message)}
+    if(e.auth){setStatus('err','Vuelve a conectar');if(!silent)toast('La sesión ha caducado: pulsa Conectar en Ajustes')}
+    else{setStatus('err',e.forbidden?'Sin acceso':'Error');if(!silent)toast('Error: '+e.message)}
   }finally{syncing=false;if(again){again=false;sync(true)}}}
 async function syncProg(){
   for(let i=0;i<4;i++){
-    const pr=await readFile(progPath());let remote={};
+    const pr=await readFile(progName());let remote={};
     try{remote=pr.text?(JSON.parse(pr.text).cards||{}):{}}catch(e){}
-    const merged=mergeProg(remote,prog);prog=merged;LS.set('prog',prog);
+    const merged=mergeProg(remote,D.prog);D.prog=merged;saveD();
     if(pr.text&&JSON.stringify(merged)===JSON.stringify(remote))return;
-    const r=await writeFile(progPath(),JSON.stringify({version:1,updated:new Date().toISOString(),cards:merged}),pr.etag,'application/json');
+    const r=await writeFile(progName(),JSON.stringify({version:2,user:P.name,updated:new Date().toISOString(),cards:merged}),pr.etag,'application/json');
     if(!r.conflict)return}}
-let progT;function queueProg(){LS.set('prog',prog);clearTimeout(progT);progT=setTimeout(()=>{if(connected()&&navigator.onLine)syncProg().catch(()=>{})},5000)}
+let progT;function queueProg(){saveD();clearTimeout(progT);progT=setTimeout(()=>{if(hasTok()&&navigator.onLine)syncProg().catch(()=>{})},5000)}
 
 /* ---------- diccionario ---------- */
+let dict=LS.get('dict',{});
 async function lookup(w){
   w=key(w);if(!w)return null;if(dict[w])return dict[w];
   try{const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w));if(!r.ok)return null;
@@ -368,13 +479,13 @@ function nextState(c,g){c=c?Object.assign({},c):{ivl:0,ease:2.5,reps:0,lapses:0}
   else{ease+=.15;ivl=c.reps?Math.max(ivl+2,Math.round(ivl*ease*1.3)):4}
   c.ivl=ivl;c.ease=+ease.toFixed(2);if(g)c.reps++;c.due=addDays(ivl);c.last=Date.now();return c}
 const fmtIvl=n=>n<1?'hoy':n<30?n+' d':n<365?Math.round(n/30)+' m':(n/365).toFixed(1)+' a';
-const mastered=k=>(prog[k]?.ivl||0)>=60;
-const isNew=k=>!prog[k]||!prog[k].reps&&!prog[k].due;
-function newLeft(){const nd=LS.get('newDay',{d:'',n:0});return Math.max(0,cfg.newPerDay-(nd.d===TODAY()?nd.n:0))}
-function countNewToday(){const nd=LS.get('newDay',{d:'',n:0});LS.set('newDay',{d:TODAY(),n:(nd.d===TODAY()?nd.n:0)+1})}
-function filtered(src,tag){return words.filter(e=>(!src||e.src===src)&&(!tag||(e.tags||[]).includes(tag)))}
+const mastered=k=>((getC(k)||{}).ivl||0)>=60;
+const isNew=k=>{const c=getC(k);return !c||!c.reps&&!c.due};
+function newLeft(){const nd=LS.get('newDay:'+P.id,{d:'',n:0});return Math.max(0,cfg.newPerDay-(nd.d===TODAY()?nd.n:0))}
+function countNewToday(){const nd=LS.get('newDay:'+P.id,{d:'',n:0});LS.set('newDay:'+P.id,{d:TODAY(),n:(nd.d===TODAY()?nd.n:0)+1})}
+function filtered(src,tag){return words().filter(e=>(!src||e.src===src)&&(!tag||(e.tags||[]).includes(tag)))}
 function dueList(src,tag){const t=TODAY(),f=filtered(src,tag);
-  const rev=f.filter(e=>{const c=prog[key(e.w)];return c&&c.due&&c.due<=t&&!mastered(key(e.w))});
+  const rev=f.filter(e=>{const c=getC(key(e.w));return c&&c.due&&c.due<=t&&!mastered(key(e.w))});
   const nw=f.filter(e=>isNew(key(e.w))).slice(0,newLeft());return {rev,nw}}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -383,7 +494,7 @@ const canCloze=e=>!!e.ex&&clozeRe(e.w).test(e.ex);
 function pickMode(e){const ms=['en'];if(e.tr)ms.push('es');if(canCloze(e))ms.push('cloze','cloze');
   if(cfg.mode!=='mix')return ms.includes(cfg.mode)?cfg.mode:(canCloze(e)?'cloze':'en');return ms[Math.floor(Math.random()*ms.length)]}
 
-/* ---------- sesión ---------- */
+/* ---------- sesión de repaso ---------- */
 let S=null;
 function startSession(practice){
   const src=$('#r-src').value,tag=$('#r-tag').value;let q;
@@ -409,22 +520,22 @@ function cardHTML(e,mode,shown){
   return '<div class="card'+(shown?'':' flip')+'">'+front+back+tools+'</div>'}
 function showCard(){
   if(!S)return;if(S.i>=S.q.length)return endSession(S.practice?'Práctica terminada':'¡Repaso terminado! '+S.done+' tarjetas');
-  const k=S.q[S.i],e=words.find(x=>key(x.w)===k);if(!e){S.i++;return showCard()}
+  const k=S.q[S.i],e=words().find(x=>key(x.w)===k);if(!e){S.i++;return showCard()}
   if(S.modeAt!==S.i){S.mode=pickMode(e);S.modeAt=S.i}
   $('#bar').style.width=Math.round(S.done/S.total*100)+'%';
   let h=cardHTML(e,S.mode,S.shown);
   if(!S.shown)h+='<button class="pri big" type="button" data-act="show" style="margin-top:12px">Mostrar respuesta</button>';
   else if(S.practice)h+='<div class="grades" style="grid-template-columns:1fr 1fr"><button class="g0" type="button" data-g="0">No la sabía</button><button class="g3" type="button" data-g="3">La sabía</button></div>';
-  else{const c=prog[k];h+='<div class="grades">'+[['Otra vez',0],['Difícil',1],['Bien',2],['Fácil',3]].map(([l,g])=>'<button class="g'+g+'" type="button" data-g="'+g+'">'+l+'<small>'+fmtIvl(nextState(c,g).ivl)+'</small></button>').join('')+'</div>'}
+  else{const c=getC(k);h+='<div class="grades">'+[['Otra vez',0],['Difícil',1],['Bien',2],['Fácil',3]].map(([l,g])=>'<button class="g'+g+'" type="button" data-g="'+g+'">'+l+'<small>'+fmtIvl(nextState(c,g).ivl)+'</small></button>').join('')+'</div>'}
   $('#cardbox').innerHTML=h;
   if(!dict[k])lookup(e.w).then(d=>{if(d&&S&&S.q[S.i]===k&&(S.mode==='en'||S.shown))showCard()})}
 function grade(g){
   const k=S.q[S.i];
-  if(!S.practice){if(isNew(k)&&!(S.seenNew||(S.seenNew=new Set())).has(k)){S.seenNew.add(k);countNewToday()}prog[k]=nextState(prog[k],g);queueProg()}
+  if(!S.practice){if(isNew(k)&&!(S.seenNew||(S.seenNew=new Set())).has(k)){S.seenNew.add(k);countNewToday()}D.prog[pk(k)]=nextState(getC(k),g);queueProg()}
   if(g===0){S.q.splice(Math.min(S.q.length,S.i+4),0,k);S.total++}
   S.done++;S.i++;S.shown=false;showCard()}
 $('#cardbox').addEventListener('click',async ev=>{
-  const b=ev.target.closest('button');if(!b||!S)return;const k=S.q[S.i],e=words.find(x=>key(x.w)===k);
+  const b=ev.target.closest('button');if(!b||!S)return;const k=S.q[S.i],e=words().find(x=>key(x.w)===k);
   if(b.dataset.g!=null)return grade(+b.dataset.g);
   const a=b.dataset.act;
   if(a==='show'){S.shown=true;showCard()}
@@ -436,10 +547,15 @@ $('#practice').onclick=()=>startSession(true);
 $('#stop').onclick=()=>endSession();
 $('#r-mode').onchange=e=>{cfg.mode=e.target.value;LS.set('cfg',cfg)};
 $('#r-src').onchange=$('#r-tag').onchange=renderStats;
+function goAdd(speak){resetForm();location.hash='anadir';setTimeout(()=>{if(speak)document.querySelector('.mic[data-mic="f-w"]').click();else $('#f-w').focus()},250)}
+$('#qa-write').onclick=()=>goAdd(false);
+$('#qa-speak').onclick=()=>goAdd(true);
+$('#fab').onclick=()=>goAdd(false);
+$$('.listpick').forEach(s=>s.onchange=e=>{D.active=e.target.value;saveD();renderAll();sync(true)});
 
 /* ---------- añadir / editar ---------- */
 let editing=null,selTags=new Set();
-function allTags(){return [...new Set(BASE_TAGS.concat(words.flatMap(e=>e.tags||[])))]}
+function allTags(){return [...new Set(BASE_TAGS.concat(words().flatMap(e=>e.tags||[])))]}
 function renderTagChips(){$('#tagchips').innerHTML=allTags().map(t=>'<button type="button" class="chip'+(selTags.has(t)?' on':'')+'" data-t="'+esc(t)+'">'+esc(t)+'</button>').join('')}
 $('#tagchips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;selTags.has(t)?selTags.delete(t):selTags.add(t);renderTagChips()};
 $('#f-tag').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const t=e.target.value.trim().replace(/^#/,'');if(t){selTags.add(t);e.target.value='';renderTagChips()}}};
@@ -452,8 +568,8 @@ function renderDict(d,w){
     (d.syn.length?'<div class="note">Sinónimos: '+esc(d.syn.join(', '))+'</div>':'')+'<div class="note" style="margin-top:4px">Toca una definición para usarla.</div></div>'}
 async function onWord(){
   const w=$('#f-w').value.trim();const k=key(w);
-  const ex=words.find(e=>key(e.w)===k);$('#dupe').hidden=!(ex&&(!editing||editing!==k));
-  if(ex&&(!editing||editing!==k))$('#dupe').textContent='Esta palabra ya está guardada ('+(ex.tr||'sin traducción')+'). Al guardar se actualizará.';
+  const ex=words().find(e=>key(e.w)===k);const dup=ex&&(!editing||editing!==k);$('#dupe').hidden=!dup;
+  if(dup)$('#dupe').textContent='Esta palabra ya está guardada ('+(ex.tr||'sin traducción')+'). Al guardar se actualizará.';
   clearTimeout(lookT);if(!w){renderDict(null,'');return}
   lookT=setTimeout(async()=>{const d=await lookup(w);if($('#f-w').value.trim()===w){renderDict(d,w);if(d&&!$('#f-def').value&&d.defs[0])$('#f-def').value=d.defs[0].def}},500)}
 $('#f-w').addEventListener('input',onWord);
@@ -461,93 +577,179 @@ $('#dictbox').onclick=e=>{const w=$('#f-w').value.trim();const d=dict[key(w)];if
   const r=e.target.closest('.d');if(r&&d){const x=d.defs[+r.dataset.i];$('#f-def').value=x.def;if(!$('#f-ex').value&&x.ex)$('#f-ex').placeholder=x.ex;toast('Definición elegida')}};
 function resetForm(){$('#addform').reset();editing=null;selTags=new Set();$('#f-src').value=LS.get('lastSrc','');$('#dictbox').innerHTML='';$('#dupe').hidden=true;$('#chipsbox').hidden=true;
   $('#save').textContent='Guardar palabra';$('#cancel-edit').hidden=true;renderTagChips()}
-function openEdit(k){const e=words.find(x=>key(x.w)===k);if(!e)return;location.hash='anadir';resetForm();editing=k;
+function openEdit(k){const e=words().find(x=>key(x.w)===k);if(!e)return;location.hash='anadir';resetForm();editing=k;
   $('#f-w').value=e.w;$('#f-tr').value=e.tr;$('#f-def').value=e.def;$('#f-ex').value=e.ex;$('#f-src').value=e.src;selTags=new Set(e.tags||[]);renderTagChips();
   $('#save').textContent='Guardar cambios';$('#cancel-edit').hidden=false;lookup(e.w).then(d=>renderDict(d,e.w))}
 $('#cancel-edit').onclick=()=>{resetForm();location.hash='palabras'};
 $('#addform').onsubmit=ev=>{ev.preventDefault();
   const e={w:clean($('#f-w').value),tr:clean($('#f-tr').value),def:clean($('#f-def').value),ex:clean($('#f-ex').value),src:clean($('#f-src').value),tags:[...selTags]};
   if(!e.w){toast('Escribe la palabra');return}
-  const k=key(e.w),exists=words.some(x=>key(x.w)===k);
+  const k=key(e.w),exists=words().some(x=>key(x.w)===k);
   if(editing)doOp({op:'edit',k:editing,e});else doOp(exists?{op:'edit',k,e}:{op:'add',e});
   if(e.src)LS.set('lastSrc',e.src);
   const wasEdit=!!editing;toast(wasEdit?'Cambios guardados':'«'+e.w+'» guardada');resetForm();if(wasEdit)location.hash='palabras';else $('#f-w').focus()};
 function shareChips(text){const ws=[...new Set(text.match(/[A-Za-z][A-Za-z'’-]*/g)||[])];if(!ws.length)return;
   $('#chipsbox').hidden=false;$('#sharechips').innerHTML=ws.map(w=>'<button type="button" class="chip" data-w="'+esc(w)+'">'+esc(w)+'</button>').join('')}
 $('#sharechips').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  const on=b.classList.toggle('on');const sel=[...document.querySelectorAll('#sharechips .chip.on')].map(x=>x.dataset.w);
-  $('#f-w').value=sel.join(' ').toLowerCase();onWord();if(!on&&!sel.length)$('#f-w').value=''};
-document.querySelectorAll('.mic').forEach(b=>{b.innerHTML=MIC;b.onclick=async()=>{
+  b.classList.toggle('on');const sel=$$('#sharechips .chip.on').map(x=>x.dataset.w);
+  $('#f-w').value=sel.join(' ').toLowerCase();onWord()};
+$$('.mic').forEach(b=>{b.innerHTML=MIC;b.onclick=async()=>{
   b.classList.add('rec');try{const alts=await listen(b.dataset.lang);const f=$('#'+b.dataset.mic);
     f.value=b.dataset.mic==='f-w'?alts[0].toLowerCase():(f.value?f.value+' ':'')+alts[0];if(b.dataset.mic==='f-w')onWord()}
   catch(e){toast(e.message)}b.classList.remove('rec')}});
 
 /* ---------- lista ---------- */
-function statusOf(k){const c=prog[k];if(!c||!c.reps&&!c.due)return ['nueva',''];if(mastered(k))return ['dominada','m'];
+function statusOf(k){const c=getC(k);if(!c||!c.reps&&!c.due)return ['nueva',''];if(mastered(k))return ['dominada','m'];
   if(c.due<=TODAY())return ['para hoy','due'];const d=Math.round((new Date(c.due)-new Date(TODAY()))/864e5);return ['en '+fmtIvl(d),'']}
 function renderList(){
-  const q=key($('#q').value),src=$('#l-src').value;
-  const f=words.filter(e=>(!src||e.src===src)&&(!q||key(e.w).includes(q)||key(e.tr).includes(q)||key(e.def).includes(q))).slice().reverse();
-  $('#l-count').textContent=f.length+' de '+words.length+' palabras'+(pending.length?' · '+pending.length+' cambios sin subir':'');
-  if(!words.length){$('#list').innerHTML='<div class="empty"><b>Aún no hay palabras</b>Añade la primera desde la pestaña Añadir.</div>';return}
+  const q=key($('#q').value),src=$('#l-src').value,W=words();
+  const f=W.filter(e=>(!src||e.src===src)&&(!q||key(e.w).includes(q)||key(e.tr).includes(q)||key(e.def).includes(q))).slice().reverse();
+  $('#l-count').textContent=f.length+' de '+W.length+' palabras'+(D.pending.length?' · '+D.pending.length+' cambios sin subir':'');
+  if(!W.length){$('#list').innerHTML='<div class="empty"><b>Aún no hay palabras</b>Añade la primera con el botón +.</div>';return}
   $('#list').innerHTML=f.slice(0,300).map(e=>{const k=key(e.w),[s,c]=statusOf(k);
     return '<div class="item" data-k="'+esc(k)+'"><div class="top"><span class="w">'+esc(e.w)+'</span><span class="badge '+c+'">'+s+'</span></div><div class="t">'+esc(e.tr)+'</div>'+
     '<div class="more">'+(e.def?'<p class="def">'+esc(e.def)+'</p>':'')+(e.ex?'<p class="ex">'+esc(e.ex)+'</p>':'')+
     '<div class="meta">'+esc(e.src)+' '+(e.tags||[]).map(t=>'<span class="tag">'+esc(t)+'</span>').join('')+'</div>'+
     '<div class="tools"><button type="button" data-act="say">'+SPK+'</button><a href="'+esc(wrUrl(e.w))+'" target="_blank" rel="noopener">WordReference</a>'+
     '<button type="button" data-act="edit">Editar</button><button type="button" data-act="reset">Reiniciar</button><button type="button" data-act="del">Borrar</button></div></div></div>'}).join('')}
-$('#list').onclick=e=>{const it=e.target.closest('.item');if(!it)return;const k=it.dataset.k,b=e.target.closest('button'),w=words.find(x=>key(x.w)===k);
+$('#list').onclick=e=>{const it=e.target.closest('.item');if(!it)return;const k=it.dataset.k,b=e.target.closest('button'),w=words().find(x=>key(x.w)===k);
   if(e.target.closest('a'))return;
   if(!b){it.classList.toggle('open');return}
   const a=b.dataset.act;
   if(a==='say')sayWord(w.w);
   else if(a==='edit')openEdit(k);
-  else if(a==='reset'){delete prog[k];queueProg();renderList();renderStats();toast('Progreso reiniciado')}
-  else if(a==='del'){if(b.dataset.sure){delete prog[k];queueProg();doOp({op:'del',k});toast('Borrada')}else{b.dataset.sure=1;b.textContent='¿Seguro? Toca otra vez';b.style.color='var(--g0)'}}};
+  else if(a==='reset'){delete D.prog[pk(k)];queueProg();renderList();renderStats();toast('Progreso reiniciado')}
+  else if(a==='del'){if(b.dataset.sure){delete D.prog[pk(k)];queueProg();doOp({op:'del',k});toast('Borrada')}else{b.dataset.sure=1;b.textContent='¿Seguro? Toca otra vez';b.style.color='var(--g0)'}}};
 $('#q').oninput=renderList;$('#l-src').onchange=renderList;
+
+/* ---------- inicio: elegir usuario / configurar / invitación ---------- */
+function renderInicio(){
+  const waiting=P&&!hasTok();
+  $('#welcomebox').hidden=!waiting;$('#pickbox').hidden=waiting||!profiles.length;
+  if(waiting)$('#welcome-title').textContent='Hola, '+P.name;
+  $('#picklist').innerHTML=profiles.map(p=>'<button type="button" data-id="'+esc(p.id)+'"><span class="avatar">'+esc(p.name.slice(0,1).toUpperCase())+'</span>'+esc(p.name)+'</button>').join('');
+  $('#setupbox').open=!profiles.length;$('#setupbox').hidden=waiting;
+  const old=LS.get('cfg',{});if(old.clientId&&!$('#o-cid').value)$('#o-cid').value=old.clientId;
+  if(old.mdPath&&!profiles.some(p=>p.role==='owner')){$('#o-migrate').hidden=false;$('#o-migrate').textContent='Se copiará tu vocabulario actual ('+old.mdPath+') a la nueva carpeta. El archivo antiguo no se borra.';
+    if(!$('#o-folder').value)$('#o-folder').value=old.mdPath.replace(/\/[^/]*$/,'')+'/Vocabulario'}}
+$('#picklist').onclick=e=>{const b=e.target.closest('button');if(!b)return;selectProfile(b.dataset.id);SS.set('chosen','1');afterSelect()};
+$('#welcome-connect').onclick=()=>login(false);
+$('#o-save').onclick=()=>{
+  const name=cleanName($('#o-name').value),cid=$('#o-cid').value.trim(),folder=$('#o-folder').value.trim().replace(/^\/+|\/+$/g,'');
+  if(!name||!cid||!folder){toast('Rellena nombre, ID y carpeta');return}
+  const old=LS.get('cfg',{});
+  const p={id:rid(),role:'owner',name,cid,folder,file:name+'Vocabulary.md'};
+  if(old.mdPath)p.migrateFrom=old.mdPath;
+  profiles.push(p);saveProfiles();selectProfile(p.id);SS.set('chosen','1');
+  if(old.mdPath){/* migración de la versión anterior: datos locales y sesión */
+    const ow=LS.get('words',[]),op=LS.get('prog',{}),pend=LS.get('pending',[]);
+    setWords(p.file,ow);for(const k in op)D.prog[p.file+'|'+k]=op[k];for(const o of pend)D.pending.push(Object.assign({},o,{file:p.file}));
+    const t=LS.get('tok',null);if(t)LS.set('tok:'+p.id,t);
+    saveD();['words','prog','pending','tok'].forEach(LS.del);LS.set('cfg',{newPerDay:cfg.newPerDay,voice:cfg.voice,mode:cfg.mode})}
+  if(hasTok()){afterSelect()}else login(false)};
+function acceptInvite(code){
+  let inv;try{inv=JSON.parse(unb64u(code))}catch(e){toast('El enlace de invitación no es válido');return false}
+  const name=cleanName(inv.n);if(!name||!inv.c||!inv.d||!inv.f){toast('El enlace de invitación está incompleto');return false}
+  let p=profiles.find(x=>x.role==='guest'&&x.name===name&&x.driveId===inv.d);
+  if(!p){p={id:rid(),role:'guest',name,cid:inv.c,driveId:inv.d,folderId:inv.f,file:name+'Vocabulary.md'};profiles.push(p);saveProfiles()}
+  selectProfile(p.id);SS.set('chosen','1');return true}
+function afterSelect(){renderAll();renderHeader();location.hash=hasTok()?'repasar':'inicio';route();sync(true)}
 
 /* ---------- ajustes ---------- */
 function renderCfg(){
-  $('#c-id').value=cfg.clientId;$('#c-path').value=cfg.mdPath;$('#c-prog').textContent=progPath();$('#c-redir').value=REDIRECT;$('#c-new').value=cfg.newPerDay;
+  if(!P)return;
+  $('#a-user').textContent=P.name;
+  $('#conn-state').textContent=hasTok()?'Conectado. Tu vocabulario es '+P.file+'.':'Sin conectar. Pulsa Conectar e inicia sesión con tu cuenta de Microsoft.';
+  $('#connect').textContent=hasTok()?'Reconectar':'Conectar';
+  $('#a-where').textContent=P.role==='owner'?'Propietario de la carpeta "'+P.folder+'" en tu OneDrive.':'Usas una carpeta compartida contigo por su propietario.';
+  $('#c-redir').value=REDIRECT;$('#c-new').value=cfg.newPerDay;$('#invitebox').hidden=P.role!=='owner';
+  const me=(D.users||[]).find(u=>u.name===P.name);$('#a-share').checked=!!(me&&me.shared);
+  const others=(D.users||[]).filter(u=>u.name!==P.name);
+  $('#a-others').textContent=others.length?'Usuarios: '+others.map(u=>u.name+(u.shared?' (comparte su vocabulario)':' (no comparte)')).join(', ')+'.':'Todavía no hay más usuarios en la carpeta.';
   const vs=voices();$('#c-voice').innerHTML='<option value="">Automática (inglés británico)</option>'+vs.map(v=>'<option'+(v.name===cfg.voice?' selected':'')+' value="'+esc(v.name)+'">'+esc(v.name+' · '+v.lang)+'</option>').join('');
-  $('#conn-state').textContent=connected()?'Conectado. Las palabras se guardan en tu OneDrive.':'Sin conectar. La app funciona en el móvil y sube las palabras cuando conectes.';
-  $('#connect').textContent=connected()?'Reconectar':'Conectar OneDrive';$('#logout').hidden=!connected()}
+  $('#removeprof').hidden=false}
 if(synth)synth.onvoiceschanged=renderCfg;
-$('#savecfg').onclick=()=>{const old=cfg.mdPath;cfg.clientId=$('#c-id').value.trim();cfg.mdPath=$('#c-path').value.trim().replace(/^\/+/,'')||DEF_PATH;
-  cfg.newPerDay=Math.max(0,parseInt($('#c-new').value)||0);cfg.voice=$('#c-voice').value;LS.set('cfg',cfg);renderCfg();toast('Ajustes guardados');
-  if(old!==cfg.mdPath&&connected()){words=[];sync()}};
-$('#connect').onclick=()=>{$('#savecfg').onclick();login()};
-$('#syncnow').onclick=()=>connected()?sync():toast('Primero conecta OneDrive');
-$('#status').onclick=()=>connected()?sync():(location.hash='ajustes');
-$('#logout').onclick=()=>{LS.set('tok',null);renderCfg();setStatus('','Modo local');toast('Desconectado')};
+$('#savecfg').onclick=()=>{cfg.newPerDay=Math.max(0,parseInt($('#c-new').value)||0);cfg.voice=$('#c-voice').value;LS.set('cfg',cfg);renderStats();toast('Ajustes guardados')};
+$('#connect').onclick=()=>login(false);
+$('#syncnow').onclick=()=>hasTok()?sync():toast('Primero pulsa Conectar');
+$('#status').onclick=()=>hasTok()?sync():(location.hash=P?'ajustes':'inicio');
+$('#logout').onclick=()=>{LS.del('tok:'+P.id);renderCfg();setStatus('','Sin conectar');toast('Cuenta desconectada')};
+$('#switchuser').onclick=()=>{SS.del('chosen');P=null;D=null;LS.del('activeProfile');renderHeader();location.hash='inicio';route()};
+$('#removeprof').onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Los datos siguen en OneDrive. Toca otra vez';return}
+  LS.del('tok:'+P.id);LS.del('data:'+P.id);profiles=profiles.filter(p=>p.id!==P.id);saveProfiles();b.dataset.sure='';b.textContent='Quitar este usuario del dispositivo';$('#switchuser').onclick()};
 $('#copyredir').onclick=async()=>{try{await navigator.clipboard.writeText(REDIRECT);toast('Copiada')}catch(e){$('#c-redir').select();toast('Selecciónala y cópiala')}};
 $('#testvoice').onclick=()=>{cfg.voice=$('#c-voice').value;speak('This is how your English voice sounds.')};
+$('#a-share').onchange=async e=>{const on=e.target.checked;
+  if(!hasTok()){e.target.checked=!on;toast('Primero conecta tu cuenta');return}
+  try{await updateUsers(us=>{let me=us.find(u=>u.name===P.name);if(!me){me={name:P.name,file:P.file};us.push(me)}me.shared=on;return us});toast(on?'Ahora compartes tu vocabulario':'Has dejado de compartir tu vocabulario');renderCfg();renderAll()}
+  catch(err){e.target.checked=!on;toast('Error: '+err.message)}};
+$('#i-go').onclick=async()=>{
+  const name=cleanName($('#i-name').value),mail=$('#i-mail').value.trim();
+  if(!name){toast('Escribe su nombre');return}if(name===P.name){toast('Ese nombre ya es el tuyo');return}
+  if(!hasTok()){toast('Primero conecta tu cuenta');return}
+  const btn=$('#i-go');btn.disabled=true;btn.textContent='Creando…';
+  try{
+    const file=name+'Vocabulary.md';
+    await updateUsers(us=>{if(!us.some(u=>u.name===name))us.push({name,file,shared:false});return us});
+    const ex=await readFile(file);if(ex.text==null)await writeFile(file,HEADER,null);
+    const r=await gfetch(G+'/me/drive/root:/'+enc(P.folder));if(!r.ok)throw new Error('No encuentro la carpeta '+P.folder);
+    const it=await r.json();const driveId=it.parentReference&&it.parentReference.driveId;if(!driveId)throw new Error('No se pudo leer el identificador de tu OneDrive');
+    let note='';
+    if(mail){const ir=await gfetch(G+'/me/drive/items/'+it.id+'/invite',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({recipients:[{email:mail}],roles:['write'],requireSignIn:true,sendInvitation:true,message:'Te invito a la app de vocabulario de inglés.'})});
+      note=ir.ok?'Le he dado permiso de edición sobre la carpeta y OneDrive le enviará un email.':'No pude darle permiso automáticamente (error '+ir.status+'). Compártele la carpeta "'+P.folder+'" desde OneDrive con permiso de edición.'}
+    else note='No has puesto email: compártele la carpeta "'+P.folder+'" desde OneDrive con permiso de edición.';
+    const link=REDIRECT+'?invite='+b64u(JSON.stringify({n:name,c:P.cid,d:driveId,f:it.id}));
+    $('#i-link').value=link;$('#i-note').textContent=note+' Debe iniciar sesión con la cuenta de ese email.';$('#i-result').hidden=false;renderCfg()
+  }catch(err){toast('Error: '+err.message)}
+  btn.disabled=false;btn.textContent='Crear invitación'};
+$('#i-copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#i-link').value);toast('Enlace copiado')}catch(e){$('#i-link').select();toast('Selecciónalo y cópialo')}};
+$('#i-share').onclick=async()=>{const url=$('#i-link').value;try{if(navigator.share)await navigator.share({title:'Vocabulario',text:'Tu acceso a la app de vocabulario:',url});else{await navigator.clipboard.writeText(url);toast('Enlace copiado')}}catch(e){}};
 
 /* ---------- render general ---------- */
 function fillSelect(sel,vals,label){const cur=sel.value;sel.innerHTML='<option value="">'+label+'</option>'+vals.map(v=>'<option'+(v===cur?' selected':'')+'>'+esc(v)+'</option>').join('')}
-function renderStats(){const src=$('#r-src').value,tag=$('#r-tag').value;const {rev,nw}=dueList(src,tag);const f=filtered(src,tag);
+function renderLists(){const ls=availableLists();$$('.listpick').forEach(s=>{s.innerHTML=ls.map(l=>'<option value="'+esc(l.file)+'"'+(l.file===D.active?' selected':'')+'>'+esc(l.label)+'</option>').join('');s.parentElement.hidden=ls.length<2})}
+function renderStats(){if(!P)return;const src=$('#r-src').value,tag=$('#r-tag').value;const {rev,nw}=dueList(src,tag);const f=filtered(src,tag);
   $('#s-due').textContent=rev.length+nw.length;$('#s-new').textContent=f.filter(e=>isNew(key(e.w))).length;$('#s-total').textContent=f.length;$('#s-m').textContent=f.filter(e=>mastered(key(e.w))).length}
-function renderAll(){const srcs=[...new Set(words.map(e=>e.src).filter(Boolean))].sort();
-  fillSelect($('#r-src'),srcs,'Todas');fillSelect($('#l-src'),srcs,'Todas las fuentes');fillSelect($('#r-tag'),allTags().filter(t=>words.some(e=>(e.tags||[]).includes(t))),'Todas');
-  $('#srclist').innerHTML=srcs.map(s=>'<option value="'+esc(s)+'">').join('');renderStats();renderList();if(!editing)renderTagChips()}
-const TITLES={repasar:'Repasar',anadir:'Añadir palabra',palabras:'Mis palabras',ajustes:'Ajustes'};
-function route(){const v=(location.hash||'#repasar').slice(1);const name=TITLES[v]?v:'repasar';
-  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+name));
-  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===name));
-  $('#title').textContent=TITLES[name];if(name==='ajustes')renderCfg();if(name==='palabras')renderList();window.scrollTo(0,0)}
+function renderAll(){if(!P)return;const W=words(),srcs=[...new Set(W.map(e=>e.src).filter(Boolean))].sort();
+  renderLists();fillSelect($('#r-src'),srcs,'Todas');fillSelect($('#l-src'),srcs,'Todas las fuentes');fillSelect($('#r-tag'),allTags().filter(t=>W.some(e=>(e.tags||[]).includes(t))),'Todas');
+  $('#srclist').innerHTML=srcs.map(s=>'<option value="'+esc(s)+'">').join('');
+  $('#add-target').textContent='Se guardará en: '+listLabel(D.active);
+  renderStats();renderList();if(!editing)renderTagChips()}
+function renderHeader(){$('#who').hidden=!P;if(P)$('#who').textContent=P.name+' ▾';$('#nav').hidden=!P||!hasTok();if(!P)setStatus('','')}
+$('#who').onclick=()=>$('#switchuser').onclick();
+const TITLES={inicio:'Vocabulario',repasar:'Repasar',anadir:'Añadir palabra',palabras:'Mis palabras',ajustes:'Ajustes'};
+function route(){let v=(location.hash||'#repasar').slice(1);let name=TITLES[v]?v:'repasar';
+  if(!P||(!hasTok()&&name!=='ajustes'))name='inicio';
+  $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+name));
+  $$('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===name));
+  $('#title').textContent=TITLES[name];$('#fab').hidden=name!=='palabras';
+  if(P&&hasTok()&&name!=='inicio'&&Date.now()-(LS.get('lastSync',0))>60000)sync(true);
+  if(name==='inicio')renderInicio();if(name==='ajustes')renderCfg();if(name==='palabras')renderList();renderHeader();window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 addEventListener('online',()=>sync(true));
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-(LS.get('lastSync',0))>120000)sync(true);
-  if(document.visibilityState==='hidden'&&connected()&&navigator.onLine){clearTimeout(progT);syncProg().catch(()=>{})}});
+document.addEventListener('visibilitychange',()=>{if(!P)return;if(document.visibilityState==='visible'&&Date.now()-(LS.get('lastSync',0))>120000)sync(true);
+  if(document.visibilityState==='hidden'&&hasTok()&&navigator.onLine){clearTimeout(progT);syncProg().catch(()=>{})}});
 
 /* ---------- arranque ---------- */
 (async()=>{
-  $('#r-mode').value=cfg.mode;resetForm();
-  const q=new URLSearchParams(location.search);const shared=[q.get('title'),q.get('text')].filter(Boolean).join(' ').trim();
-  await handleRedirect();
-  if(shared&&!q.get('code')){history.replaceState(null,'',REDIRECT);location.hash='anadir';
+  $('#r-mode').value=cfg.mode;
+  const q=new URLSearchParams(location.search);
+  const shared=[q.get('title'),q.get('text')].filter(Boolean).join(' ').trim();
+  const invite=q.get('invite');
+  if(q.get('code')||q.get('error'))await handleRedirect();
+  else if(invite){history.replaceState(null,'',REDIRECT);if(acceptInvite(invite)){location.hash='inicio'}}
+  else{const ap=LS.get('activeProfile',null);
+    if(profiles.length===1)selectProfile(profiles[0].id);
+    else if(ap&&SS.get('chosen'))selectProfile(ap)}
+  /* renovación silenciosa de la sesión de Microsoft (caduca cada 24 h) */
+  if(P&&hasTok()&&!(await token())&&!SS.get('silent:'+P.id)&&navigator.onLine){SS.set('silent:'+P.id,'1');return login(true)}
+  resetForm();
+  if(P){renderAll();if(!location.hash||location.hash==='#inicio')location.hash=hasTok()?'repasar':'inicio'}
+  else location.hash='inicio';
+  if(shared&&P&&hasTok()&&!q.get('code')){history.replaceState(null,'',REDIRECT+'#anadir');location.hash='anadir';
     if(shared.split(/\s+/).length<=3){$('#f-w').value=shared.toLowerCase().replace(/[^\w\s'’-]/g,'');onWord()}else{$('#f-ex').value=shared;shareChips(shared)}}
-  route();renderAll();renderCfg();sync(true);
+  route();renderHeader();if(P)sync(true);
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 }
