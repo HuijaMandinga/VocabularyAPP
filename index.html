@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#2f3fd0">
 <title>Vocabulario</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -100,6 +100,24 @@ button:disabled{opacity:.5}
 @keyframes flip{from{transform:rotateX(12deg) translateY(6px);opacity:.4}}
 @media (prefers-reduced-motion:reduce){.flip,.mic.rec{animation:none}}
 details summary{cursor:pointer;font-weight:600;padding:8px 0}
+/* Móvil: tarjetas más compactas */
+@media (max-width:600px){
+  .card{min-height:0;padding:16px 16px 14px;border-radius:16px}
+  .word{font-size:clamp(26px,8vw,34px);margin:6px 0 2px}
+  .prompt,.gq{font-size:19px;margin:8px 0 10px}
+  .tools{padding-top:10px}
+  .grades button{min-height:54px}
+  .big{min-height:50px}
+}
+/* Teclado abierto: se oculta lo que no hace falta para que se vea el ejercicio */
+body.kb nav,body.kb #fab,body.kb .progress,body.kb #stop,body.kb #g-stop{display:none}
+body.kb header{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:0}
+body.kb h1{font-size:17px}
+body.kb main{padding-top:6px;padding-bottom:16px}
+body.kb .card{padding:12px 14px}
+body.kb .card .tools{display:none}
+body.kb .prompt,body.kb .gq{font-size:18px;margin:4px 0 8px}
+body.kb .card .field{margin-top:6px!important}
 .xbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:10px}
 .xbox h3{font:600 15px/1.2 Inter,sans-serif;margin:0 0 8px}
 .tato{padding:8px 0;border-top:1px solid var(--line)}.tato:first-of-type{border-top:0}
@@ -521,7 +539,7 @@ async function lookup(w){
     const res={ph:e.phonetic||(phs.find(p=>p.text)||{}).text||'',audio:audio.startsWith('//')?'https:'+audio:audio,defs:defs.slice(0,6),
       syn:[...new Set((e.meanings||[]).flatMap(m=>m.synonyms||[]))].slice(0,6)};
     dict[w]=res;const ks=Object.keys(dict);if(ks.length>400)delete dict[ks[0]];LS.set('dict',dict);return res}catch(e){return null}}
-const APP_VERSION='2026-11-27.6';
+const APP_VERSION='2026-11-27.7';
 let tato=LS.get('tato',{});
 async function tatoeba(w){const k=key(w);if(!k)return [];if(tato[k])return tato[k];
   try{const r=await fetch('https://api.tatoeba.org/unstable/sentences?lang=eng&q='+encodeURIComponent(k)+'&trans:lang=spa&sort=relevance&limit=12');if(!r.ok)return [];
@@ -639,7 +657,7 @@ function showCard(){
   else if(!S.shown)h+='<button class="pri big" type="button" data-act="show" style="margin-top:12px">Mostrar respuesta</button>';
   else if(S.practice)h+='<button class="pri big" type="button" data-act="cont" style="margin-top:12px">Continuar</button><div class="grades" style="grid-template-columns:1fr 1fr"><button class="g0" type="button" data-g="0">No la sabía</button><button class="g3" type="button" data-g="3">La sabía</button></div>';
   else{const c=getC(k);const rg=S.typed?(S.typed.ok?2:0):2;h+='<button class="pri big" type="button" data-act="cont" style="margin-top:12px">Continuar <small style="font-weight:500;opacity:.85">('+(rg?'la sabía':'repetir pronto')+')</small></button><p class="note" style="margin:10px 0 0">O elige tú cuándo volver a verla:</p><div class="grades">'+[['Otra vez',0],['Difícil',1],['Bien',2],['Fácil',3]].map(([l,g])=>'<button class="g'+g+(g===rg?' rec':'')+'" type="button" data-g="'+g+'">'+l+'<small>'+fmtIvl(nextState(c,g).ivl)+'</small></button>').join('')+'</div>'}
-  $('#cardbox').innerHTML=h;const ci=$('#c-ans');if(ci){ci.focus();ci.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();cardCheck()}}}
+  $('#cardbox').innerHTML=h;const ci=$('#c-ans');if(ci){if(!matchMedia('(pointer:coarse)').matches)ci.focus();ci.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();cardCheck()}}}
   if(!dict[k])lookup(e.w).then(d=>{if(d&&S&&S.q[S.i]===k&&(S.mode==='en'||S.shown))showCard()})}
 function cardCheck(){const k=S.q[S.i],e=words().find(x=>key(x.w)===k);const given=($('#c-ans')||{}).value||'';
   if(!given.trim()){toast('Escribe la palabra o pulsa "No lo sé"');return}
@@ -929,7 +947,7 @@ function gShow(){
   let h=(GS.hist.length?'<button class="ghost sm" type="button" data-act="prev" style="margin-bottom:8px">← Ver el anterior</button>':'')+gCardHTML(g,GS.state,true);
   if(GS.state){h+='<button class="pri big" type="button" data-act="cont" style="margin-top:12px">Continuar</button>';
     if(!GS.practice){const c=gC(g.q),r=GS.state.ok?2:0;h+='<p class="note" style="margin:10px 0 0">O elige tú cuándo volver a verlo:</p><div class="grades">'+[['Otra vez',0],['Difícil',1],['Bien',2],['Fácil',3]].map(([l,x])=>'<button class="g'+x+(x===r?' rec':'')+'" type="button" data-g="'+x+'">'+l+'<small>'+fmtIvl(nextState(c,x).ivl)+'</small></button>').join('')+'</div>'}}
-  $('#gbox').innerHTML=h;const inp=$('#g-ans');if(inp){inp.focus();inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();gCheck(false)}}}}
+  $('#gbox').innerHTML=h;const inp=$('#g-ans');if(inp){if(!matchMedia('(pointer:coarse)').matches)inp.focus();inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();gCheck(false)}}}}
 function gCheck(reveal){const g=gFind(GS.q[GS.i]);const given=reveal?'':($('#g-ans')?$('#g-ans').value.trim():'');
   if(!reveal&&!given){toast('Escribe tu respuesta o pulsa "No lo sé"');return}
   const ok=!reveal&&g.a.some(a=>normA(a)===normA(given));GS.state={ok,given,shown:ok?given:g.a[0]};gShow()}
@@ -976,6 +994,13 @@ function route(){let v=(location.hash||'#repasar').slice(1);let name=TITLES[v]?v
   if(P&&hasTok()&&name!=='inicio'&&Date.now()-(LS.get('lastSync',0))>60000)sync(true);
   if(name==='inicio')renderInicio();if(name==='ajustes')renderCfg();if(name==='palabras')renderList();if(name==='gramatica')renderGram();renderHeader();window.scrollTo(0,0)}
 addEventListener('hashchange',route);
+/* ---------- teclado en el móvil ---------- */
+const coarse=matchMedia('(pointer:coarse)').matches;
+const isField=el=>el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&!['checkbox','button','submit'].includes(el.type)));
+document.addEventListener('focusin',e=>{if(!coarse||!isField(e.target))return;document.body.classList.add('kb');
+  const t=e.target.closest('.card')||e.target.closest('.xbox')||e.target;setTimeout(()=>t.scrollIntoView({block:'start',behavior:'smooth'}),250)});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(!isField(document.activeElement))document.body.classList.remove('kb')},120));
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(document.body.classList.contains('kb')&&visualViewport.height>window.screen.height*0.8&&!isField(document.activeElement))document.body.classList.remove('kb')});
 addEventListener('online',()=>sync(true));
 document.addEventListener('visibilitychange',()=>{if(!P)return;if(document.visibilityState==='visible'&&Date.now()-(LS.get('lastSync',0))>120000)sync(true);
   if(document.visibilityState==='hidden'&&hasTok()&&navigator.onLine){clearTimeout(progT);syncProg().catch(()=>{})}});
