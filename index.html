@@ -1030,7 +1030,7 @@ async function lookup(w){
     const res={ph:e.phonetic||(phs.find(p=>p.text)||{}).text||'',audio:audio.startsWith('//')?'https:'+audio:audio,defs:defs.slice(0,6),
       syn:[...new Set((e.meanings||[]).flatMap(m=>m.synonyms||[]))].slice(0,6)};
     dict[w]=res;const ks=Object.keys(dict);if(ks.length>400)delete dict[ks[0]];LS.set('dict',dict);return res}catch(e){return null}}
-const APP_VERSION='2026-11-28.14';
+const APP_VERSION='2026-11-28.15';
 let tato=LS.get('tato',{});
 async function tatoeba(w){const k=key(w);if(!k)return [];if(tato[k])return tato[k];
   try{const r=await fetch('https://api.tatoeba.org/unstable/sentences?lang=eng&q='+encodeURIComponent(k)+'&trans:lang=spa&sort=relevance&limit=12');if(!r.ok)return [];
@@ -1433,7 +1433,12 @@ function parseGram(t){const out=[],seen=new Set();
   for(const l of String(t||'').split(/\r?\n/)){const m=l.match(/^\s*[-*+]\s+(.*::.*)$/);if(!m)continue;const f=m[1].split('::').map(x=>x.trim());
     if(!f[0]||!f[1]||f[0].startsWith('`'))continue;const id=key(f[0]);if(seen.has(id))continue;seen.add(id);
     const tm=f[0].match(/^\[(orden|corrige|traduce)\]\s*(.+)$/i);
-    out.push({q:f[0],a:f[1].split('|').map(x=>x.trim()).filter(Boolean),ex:f[2]||'',topic:f[3]||'General',type:tm?tm[1].toLowerCase():'',txt:tm?tm[2].trim():''})}
+    const o={q:f[0],a:f[1].split('|').map(x=>x.trim()).filter(Boolean),ex:f[2]||'',topic:f[3]||'General',type:tm?tm[1].toLowerCase():'',txt:tm?tm[2].trim():''};
+    /* hueco trivial (la pista es exactamente la respuesta): pasa a «coloca la palabra» en la frase completa */
+    const hm=o.q.match(/\(([^)]*)\)\s*$/),ng=(o.q.match(/_{2,}/g)||[]).length,nz=x=>String(x).toLowerCase().replace(/[’']/g,"'").replace(/\s+/g,' ').trim();
+    if(!o.type&&ng===1&&hm&&!/[\/|,]/.test(hm[1])&&/^(already|still|yet|just|never|ever|always|often|usually|normally|sometimes|occasionally|rarely|seldom|hardly|hardly ever|probably|definitely|certainly|even|only|also|too|both|all|really|quite|almost|nearly|soon|recently|lately|finally|eventually|actually|apparently|fortunately|unfortunately|luckily|should|\w+ly)$/i.test(hm[1].trim())&&o.a.some(a=>nz(a)===nz(hm[1]))){const base=o.q.replace(/\s*\([^)]*\)\s*$/,'');
+      o.type='inserta';o.word=hm[1].trim();o.txt=base.replace(/\s*_{2,}\s*/,' ').replace(/\s+([.,!?;:])/g,'$1').replace(/^\s+/,'');o.a=o.a.map(a=>base.replace(/_{2,}/,a.trim()))}
+    out.push(o)}
   return out}
 const gk=q=>'gram|'+key(q);
 const gC=q=>D.prog[gk(q)];
@@ -1442,7 +1447,7 @@ const gNew=q=>{const c=gC(q);return !c||!c.reps&&!c.due};
 
 function gNewLeft(){const nd=LS.get('gNewDay:'+P.id,{d:'',n:0});return Math.max(0,(cfg.gramNew??15)-(nd.d===TODAY()?nd.n:0))}
 function gCountNew(){const nd=LS.get('gNewDay:'+P.id,{d:'',n:0});LS.set('gNewDay:'+P.id,{d:TODAY(),n:(nd.d===TODAY()?nd.n:0)+1})}
-const gList=()=>{const t=$('#g-topic').value,ty=$('#g-type').value;return (D.gram||[]).filter(g=>(!t||g.topic===t)&&(!ty||(ty==='gap'?!g.type:g.type===ty)))};
+const gList=()=>{const t=$('#g-topic').value,ty=$('#g-type').value;return (D.gram||[]).filter(g=>(!t||g.topic===t)&&(!ty||(ty==='gap'?(!g.type||g.type==='inserta'):g.type===ty)))};
 /* nuevos repartidos entre temas (y tipos), empezando por un tema distinto cada día */
 function gPickNew(L,n){if(n<=0)return [];const by=new Map();for(const g of L){if(!gNew(g.q))continue;const k=g.topic+'|'+(g.type||'');if(!by.has(k))by.set(k,[]);by.get(k).push(g)}
   const keys=[...by.keys()].sort();if(!keys.length)return [];const off=Math.floor(Date.now()/864e5)%keys.length;const ord=keys.slice(off).concat(keys.slice(0,off));
@@ -1467,12 +1472,13 @@ function gTiles(g){const w=g.txt.split(' / ').map(x=>x.trim()).filter(Boolean);l
 /* el tema se oculta hasta responder; se puede desvelar como pista */
 function gTopicTag(g,st){if(st||(GS&&GS.hintShown===g.q))return ' · '+esc(g.topic);return ' <button type="button" class="ghost sm" data-act="hint" style="margin-left:6px;padding:2px 10px;min-height:0;font-size:13px;vertical-align:1px">💡 Pista</button>'}
 function gCardHTML(g,st,live){
-  if(g.type){let h='<div class="card'+(st?'':' flip')+'"><div class="kind">'+({orden:'Ordena las palabras',corrige:'Corrige la frase',traduce:'Traduce al inglés'})[g.type]+gTopicTag(g,st)+'</div>';
+  if(g.type){let h='<div class="card'+(st?'':' flip')+'"><div class="kind">'+({orden:'Ordena las palabras',corrige:'Corrige la frase',traduce:'Traduce al inglés',inserta:'Coloca la palabra'})[g.type]+gTopicTag(g,st)+'</div>';
     if(g.type==='traduce')h+='<div class="prompt">'+esc(g.txt)+'</div>';
     else if(g.type==='orden'){const t=gTiles(g);const used=(GS&&GS.tiles)||[];
       h+='<div class="tiles">'+t.map((x,i)=>'<button type="button" data-tile="'+i+'"'+(st||used.includes(i)?' disabled':'')+'>'+esc(x)+'</button>').join('')+'</div>'}
+    else if(g.type==='inserta')h+='<div class="gq" style="margin-bottom:4px">'+esc(g.txt)+'</div><p class="note" style="margin:0">Añade <b>«'+esc(g.word)+'»</b> donde corresponda y escribe la frase completa.</p>';
     else h+='<p class="wrong">'+esc(g.txt)+'</p><p class="note" style="margin:0">Hay un error. Escribe la frase corregida.</p>';
-    if(!st){h+='<div class="field"><input id="g-ans" lang="en" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="'+({orden:'Toca las palabras en orden',corrige:'Frase corregida',traduce:'Tu traducción'})[g.type]+'"'+(g.type==='corrige'?' value="'+esc(g.txt)+'"':'')+'><button class="mic" type="button" id="g-mic" aria-label="Dictar respuesta">'+MIC+'</button></div>'+
+    if(!st){h+='<div class="field"><input id="g-ans" lang="en" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="'+({orden:'Toca las palabras en orden',corrige:'Frase corregida',traduce:'Tu traducción',inserta:'Frase con la palabra colocada'})[g.type]+'"'+(g.type==='corrige'||g.type==='inserta'?' value="'+esc(g.txt)+'"':'')+'><button class="mic" type="button" id="g-mic" aria-label="Dictar respuesta">'+MIC+'</button></div>'+
       (g.type==='orden'?'<button class="ghost sm" type="button" data-act="undo" style="margin-top:6px">↶ Quitar la última</button>':'')+
       '<button class="pri big" type="button" data-act="check" style="margin-top:12px">Comprobar</button><button class="ghost big" type="button" data-act="reveal">No lo sé</button>'}
     else h+='<div class="gres '+(st.ok?'ok':'ko')+(live?' flip':'')+'"><b>'+(st.ok?(st.mine?'✓ Lo das por bueno':'✓ Correcto'):(st.given?(st.r>=0.75?'≈ Casi · '+Math.round(st.r*100)+'% de coincidencia':'✗ No es correcto'):'Respuesta'))+'</b>'+
@@ -1510,6 +1516,7 @@ function gCheck(reveal){const g=gFind(GS.q[GS.i]);const given=reveal?'':($('#g-a
   if(!reveal&&!given){toast('Escribe tu respuesta o pulsa "No lo sé"');return}
   const nS=x=>normWords(x).join(' ');
   if(g.type==='corrige'&&!reveal&&nS(given)===nS(g.txt)){toast('Todavía no has cambiado nada: busca el error');return}
+  if(g.type==='inserta'&&!reveal&&nS(given)===nS(g.txt)){toast('Añade «'+g.word+'» en la frase');return}
   const ok=!reveal&&(g.type?g.a.some(a=>nS(a)===nS(given)):g.a.some(a=>normA(a)===normA(given)));const hit=ok?(g.type?g.a.find(a=>nS(a)===nS(given)):g.a.find(a=>normA(a)===normA(given))):null;GS.state={ok,given,shown:ok?(hit&&/,/.test(hit)&&!/,/.test(given)?hit:given):g.a[0]};GS.tiles=[];
   if(g.type==='traduce'&&given&&!ok){const ba=bestAlt(g.a,given),best=ba.best,r=ba.r;GS.state.r=r;GS.state.best=best;
     const me=GS.state;ltCheck(given).then(m=>{const b=$('#g-lt');if(b&&GS&&GS.state===me)b.innerHTML='<div class="note" style="margin-top:8px"><b>Corrector de tu frase:</b></div>'+ltHTML(given,m,'')}).catch(()=>{})}
