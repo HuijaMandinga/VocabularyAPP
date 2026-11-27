@@ -1030,7 +1030,7 @@ async function lookup(w){
     const res={ph:e.phonetic||(phs.find(p=>p.text)||{}).text||'',audio:audio.startsWith('//')?'https:'+audio:audio,defs:defs.slice(0,6),
       syn:[...new Set((e.meanings||[]).flatMap(m=>m.synonyms||[]))].slice(0,6)};
     dict[w]=res;const ks=Object.keys(dict);if(ks.length>400)delete dict[ks[0]];LS.set('dict',dict);return res}catch(e){return null}}
-const APP_VERSION='2026-11-28.16';
+const APP_VERSION='2026-11-28.17';
 let tato=LS.get('tato',{});
 async function tatoeba(w){const k=key(w);if(!k)return [];if(tato[k])return tato[k];
   try{const r=await fetch('https://api.tatoeba.org/unstable/sentences?lang=eng&q='+encodeURIComponent(k)+'&trans:lang=spa&sort=relevance&limit=12');if(!r.ok)return [];
@@ -1458,14 +1458,14 @@ function renderGram(){if(!P)return;const G=D.gram||[];const topics=[...new Set(G
   const {rev,nw}=gDue(),L=gList();$('#g-due').textContent=rev.length+nw.length;$('#g-new').textContent=L.filter(g=>gNew(g.q)).length;
   $('#g-total').textContent=L.length;$('#g-fails').textContent='Mis fallos'+(gFailList().length?' ('+gFailList().length+')':'');$('#g-m').textContent=L.filter(g=>gMastered(g.q)).length;$('#g-empty').hidden=G.length>0}
 $('#g-topic').onchange=renderGram;$('#g-type').onchange=renderGram;
-const normA=s=>String(s||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[.!?;]+$/,'').replace(/,/g,' ').replace(/\s+/g,' ').trim();
+const normA=s=>String(s||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[.!?;]+$/,'').replace(/[,;\/]/g,' ').replace(/\s+/g,' ').trim();
 let GS=null;
 function gStart(practice){const L=gList();let q;
   if(practice)q=shuffle(L.map(g=>g.q));else{const {rev,nw}=gDue();q=shuffle(rev.map(g=>g.q)).concat(shuffle(nw.map(g=>g.q)))}
   if(!q.length){toast(practice?'No hay ejercicios con este filtro':(gNewLeft()<=0&&L.some(g=>gNew(g.q))?'Ya has hecho los '+(cfg.gramNew??15)+' ejercicios nuevos de hoy. Usa «Practicar todos» o sube el límite en Ajustes.':'Nada pendiente hoy. Prueba «Practicar todos».'));return}
   GS={q,i:0,total:q.length,practice,done:0,state:null,hist:[],view:null};$('#ghome').hidden=true;$('#gsession').hidden=false;$('#g-stop').hidden=false;gShow()}
 function gEnd(msg){GS=null;$('#gsession').hidden=true;$('#ghome').hidden=false;renderGram();if(DAY){DAY.stage++;return setTimeout(dayNext,200)}if(msg)toast(msg)}
-function gFill(g,ans){if(g.type)return String(ans);const parts=String(ans).split(',').map(x=>x.trim());let i=0;return g.q.replace(/\(([^)]*)\)\s*$/,'').replace(/_{2,}/g,()=>parts[Math.min(i++,parts.length-1)])}
+function gFill(g,ans){if(g.type)return String(ans);const parts=String(ans).split(/[,;\/]/).map(x=>x.trim());let i=0;return g.q.replace(/\(([^)]*)\)\s*$/,'').replace(/(\s?)_{2,}/g,(m,sp)=>{const t=parts[Math.min(i++,parts.length-1)];return (t.startsWith("'")?'':sp)+t})}
 function gTiles(g){const w=g.txt.split(' / ').map(x=>x.trim()).filter(Boolean);let h=0;for(const ch of g.q)h=(h*31+ch.charCodeAt(0))>>>0;
   const idx=w.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=h%(i+1);[idx[i],idx[j]]=[idx[j],idx[i]]}
   if(idx.every((v,i)=>v===i)&&idx.length>1)idx.push(idx.shift());return idx.map(i=>w[i])}
@@ -1487,8 +1487,8 @@ function gCardHTML(g,st,live){
       (g.type==='traduce'&&st.given&&!st.ok&&live?'<div id="g-lt"></div><button class="ghost sm" type="button" data-act="mine" style="margin-top:8px">Mi versión también es correcta</button>':'')+
       '<div class="tools"><button type="button" data-act="say">'+SPK+'Escuchar la frase</button>'+(theoryFor(g.topic)?'<button type="button" data-act="theory">📖 Teoría</button>':'')+'</div>';
     return h+'</div>'}
-  const parts=st?String(st.shown).split(',').map(x=>x.trim()):[];const nGaps=(g.q.match(/_{2,}/g)||[]).length;let gi=0;
-  const qh=esc(g.q).replace(/_{2,}/g,()=>{const t=parts.length?(nGaps>1?parts[gi]||'':parts.join(' ')):'';gi++;return '<span class="gap">'+(t?esc(t):'&nbsp;')+'</span>'});
+  const parts=st?String(st.shown).split(/[,;\/]/).map(x=>x.trim()):[];const nGaps=(g.q.match(/_{2,}/g)||[]).length;let gi=0;
+  const qh=esc(g.q).replace(/(\s?)_{2,}/g,(m,sp)=>{const t=parts.length?(nGaps>1?parts[gi]||'':parts.join(' ')):'';gi++;return (t.startsWith("'")?'':sp)+'<span class="gap">'+(t?esc(t):'&nbsp;')+'</span>'});
   let h='<div class="card'+(st?'':' flip')+'"><div class="kind">Completa la frase'+gTopicTag(g,st)+'</div><div class="gq">'+qh+'</div>';
   if(!st){h+='<div class="field"><input id="g-ans" lang="en" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Tu respuesta"><button class="mic" type="button" id="g-mic" aria-label="Dictar respuesta">'+MIC+'</button></div>'+
     '<button class="pri big" type="button" data-act="check" style="margin-top:12px">Comprobar</button><button class="ghost big" type="button" data-act="reveal">No lo sé</button>'}
