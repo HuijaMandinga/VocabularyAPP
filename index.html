@@ -650,7 +650,7 @@ async function sync(silent){
         text=out;etag=r.etag;D.pending=D.pending.filter(o=>!ops.includes(o));saveD();setWords(f,parseMd(text))}}
     if(!availableLists().some(l=>l.file===D.active))D.active=P.file;
     let gtxt=null;try{const gr=await readFile('Gramatica.md');gtxt=gr.text}catch(e){}
-    let pack='';for(const pf of ['ejercicios-b2.md','ejercicios-b2-extra.md']){let t=LS.get('gpack:'+pf,'');try{const r=await fetch(pf,{cache:'no-cache'});if(r.ok){t=await r.text();LS.set('gpack:'+pf,t)}}catch(e){}pack+='\n'+t}
+    let pack='';for(const pf of ['ejercicios-b2.md','ejercicios-b2-extra.md','frases-traduccion.md']){let t=LS.get('gpack:'+pf,'');try{const r=await fetch(pf,{cache:'no-cache'});if(r.ok){t=await r.text();LS.set('gpack:'+pf,t)}}catch(e){}pack+='\n'+t}
     if(gtxt!=null||pack)D.gram=parseGram((gtxt||'')+'\n'+pack);
     const cur=await readFile(D.active);
     if(cur.text!=null)setWords(D.active,parseMd(cur.text));
@@ -1015,7 +1015,7 @@ async function lookup(w){
     const res={ph:e.phonetic||(phs.find(p=>p.text)||{}).text||'',audio:audio.startsWith('//')?'https:'+audio:audio,defs:defs.slice(0,6),
       syn:[...new Set((e.meanings||[]).flatMap(m=>m.synonyms||[]))].slice(0,6)};
     dict[w]=res;const ks=Object.keys(dict);if(ks.length>400)delete dict[ks[0]];LS.set('dict',dict);return res}catch(e){return null}}
-const APP_VERSION='2026-11-28.9';
+const APP_VERSION='2026-11-28.10';
 let tato=LS.get('tato',{});
 async function tatoeba(w){const k=key(w);if(!k)return [];if(tato[k])return tato[k];
   try{const r=await fetch('https://api.tatoeba.org/unstable/sentences?lang=eng&q='+encodeURIComponent(k)+'&trans:lang=spa&sort=relevance&limit=12');if(!r.ok)return [];
@@ -1566,10 +1566,15 @@ function similarity(x,y){const a=normWords(x),b=normWords(y);if(!a.length||!b.le
 function diffHTML(orig,given){const ow=orig.split(/\s+/),a=ow.map(w=>normWords(w).join(' ')),b=normWords(given);const T=lcsTable(a,b);let i=0,j=0;const ok=new Array(a.length).fill(false);
   while(i<a.length&&j<b.length){if(a[i]===b[j]){ok[i]=true;i++;j++}else if(T[i+1][j]>=T[i][j+1])i++;else j++}
   return ow.map((w,k)=>ok[k]||!a[k]?esc(w):'<span class="bad">'+esc(w)+'</span>').join(' ')}
-function startRev(onlyDue){const t0=TODAY();const L=(D.trans||[]).filter(t=>tEn(t).trim());
-  if(!L.length){if(!onlyDue)toast('Primero traduce algunas palabras o frases en la pestaña Traducir');return false}
-  const due=L.filter(t=>{const c=D.prog[rk(t)];return c&&c.due&&c.due<=t0&&(c.ivl||0)<60});const nw=L.filter(t=>!D.prog[rk(t)]).slice(0,10);
-  let q=shuffle(due).concat(nw),practice=false;if(!q.length){if(onlyDue)return false;q=shuffle(L.slice()).slice(0,10);practice=true}
+const PACK_NEW=8;
+function packTrans(){return (D.gram||[]).filter(g=>g.type==='traduce').map(g=>({src:g.txt,tr:g.a[0],dir:'es-en',alts:g.a,ex:g.ex,topic:g.topic,pack:true}))}
+function packNewLeft(){const nd=LS.get('rPackNew:'+P.id,{d:'',n:0});return Math.max(0,PACK_NEW-(nd.d===TODAY()?nd.n:0))}
+function startRev(onlyDue){const t0=TODAY();const L=(D.trans||[]).filter(t=>tEn(t).trim()),PL=packTrans();
+  if(!L.length&&!PL.length){if(!onlyDue)toast('Primero traduce algunas palabras o frases en la pestaña Traducir');return false}
+  const isDue=t=>{const c=D.prog[rk(t)];return c&&c.due&&c.due<=t0&&(c.ivl||0)<60};
+  const due=L.filter(isDue),nw=L.filter(t=>!D.prog[rk(t)]).slice(0,10);
+  const pdue=PL.filter(isDue),pnw=shuffle(PL.filter(t=>!D.prog[rk(t)])).slice(0,Math.min(packNewLeft(),Math.max(0,10-nw.length)));
+  let q=shuffle(due.concat(pdue)).concat(nw,pnw),practice=false;if(!q.length){if(onlyDue)return false;q=shuffle(L.concat(PL)).slice(0,10);practice=true}
   PS={kind:'rev',q,i:0,total:q.length,state:null,practice,done:0,keep:true};location.hash='practica';setTimeout(()=>{PS&&(PS.keep=false)},300);showP();return true}
 function dictItems(){const m=new Map();const add=t=>{t=String(t||'').trim();if(t.split(/\s+/).length>=4&&t.length<160)m.set(key(t),t)};
   for(const e of words())add(e.ex);for(const t of D.trans||[])add(tEn(t));for(const g of D.gram||[])if(!/–/.test(g.q))add(gFill(g,g.a[0]));return [...m.values()]}
@@ -1577,27 +1582,30 @@ function startDict(){const L=dictItems();if(!L.length){toast('Aún no hay frases
   PS={kind:'dict',q:shuffle(L).slice(0,10),i:0,total:0,state:null,practice:true,done:0,keep:true};PS.total=PS.q.length;location.hash='practica';setTimeout(()=>{PS&&(PS.keep=false)},300);showP();setTimeout(()=>speak(PS.q[0]),400)}
 function showP(){if(!PS)return;if(PS.kind==='say')return sayShow();if(PS.i>=PS.q.length)return endP();const it=PS.q[PS.i];
   $('#pbar').style.width=Math.round(PS.done/PS.total*100)+'%';$('#title').textContent=PS.kind==='rev'?'Traducción inversa':'Dictado';let h='';
-  if(PS.kind==='rev'){h='<div class="card flip" style="min-height:0"><div class="kind">Traduce al inglés</div><div class="prompt">'+esc(tEs(it))+'</div>'}
+  if(PS.kind==='rev'){h='<div class="card flip" style="min-height:0"><div class="kind">Traduce al inglés'+(it.pack?' · frase del curso':'')+'</div><div class="prompt">'+esc(tEs(it))+'</div>'}
   else h='<div class="card flip" style="min-height:0"><div class="kind">Dictado · escribe lo que oyes</div><div class="row" style="margin:6px 0 8px"><button type="button" data-pact="play">'+SPK+'Escuchar</button><button type="button" data-pact="slow">Más lento</button></div>';
   const st=PS.state;
   if(!st)h+='<div class="field"><textarea id="p-ans" autocapitalize="sentences" spellcheck="false" placeholder="'+(PS.kind==='rev'?'Tu traducción en inglés':'Escribe la frase')+'"></textarea><button class="mic" type="button" data-pact="mic" aria-label="Dictar">'+MIC+'</button></div>'+
     '<button class="pri big" type="button" data-pact="check" style="margin-top:10px">Comprobar</button><button class="ghost big" type="button" data-pact="reveal">No lo sé · Mostrar</button>';
-  else{const target=PS.kind==='rev'?tEn(it):it;
+  else{const target=PS.kind==='rev'?(st.best||tEn(it)):it;
     h+='<div class="gres '+(st.ok?'ok':'ko')+' flip"><b>'+(st.ok?'✓ '+(st.r>=0.99?'Perfecto':'Muy bien'):(st.given?'✗ '+(st.r>=0.6?'Casi':'Diferente'):'Respuesta'))+(st.given?' · '+Math.round(st.r*100)+'% de coincidencia':'')+'</b>'+
       (st.given?'Escribiste: <i>'+esc(st.given)+'</i>':'')+'</div>'+
       '<p class="ex diff" style="margin-top:10px">'+(PS.kind==='dict'&&st.given?diffHTML(target,st.given):esc(target))+'</p>'+
       (PS.kind==='rev'?'<p class="note">'+esc(tEs(it))+'</p>':'')+
+      (it.pack?'<p class="def" style="margin-top:6px">'+esc(it.ex||'')+'</p>'+(it.alts.length>1?'<p class="note" style="margin:4px 0 0">Otras formas: '+esc(it.alts.filter(a=>a!==target).slice(0,3).join('  /  '))+'</p>':'')+(st.given&&!st.ok?'<button class="ghost sm" type="button" data-pact="mine" style="margin-top:8px">Mi versión también es correcta</button>':''):'')+
       '<div id="p-lt"></div><div class="tools"><button type="button" data-pact="play">'+SPK+'Escuchar</button></div>'}
   h+='</div>';
   if(st){h+='<button class="pri big" type="button" data-pact="cont" style="margin-top:12px">Continuar</button>';
     if(PS.kind==='rev'&&!PS.practice){const c=D.prog[rk(it)],rg=st.ok?2:0;h+='<p class="note" style="margin:10px 0 0">O elige tú cuándo volver a verla:</p><div class="grades">'+[['Otra vez',0],['Difícil',1],['Bien',2],['Fácil',3]].map(([l,x])=>'<button class="g'+x+(x===rg?' rec':'')+'" type="button" data-pg="'+x+'">'+l+'<small>'+fmtIvl(nextState(c,x).ivl)+'</small></button>').join('')+'</div>'}}
   $('#pbox').innerHTML=h}
 function pCheck(reveal){const it=PS.q[PS.i];const given=reveal?'':(($('#p-ans')||{}).value||'').trim();if(!reveal&&!given){toast('Escribe tu respuesta o pulsa "No lo sé"');return}
-  const target=PS.kind==='rev'?tEn(it):it;const r=given?similarity(target,given):0;const ok=!reveal&&r>=(PS.kind==='rev'?0.8:0.9);
-  PS.state={ok,given,r};showP();
+  let target=PS.kind==='rev'?tEn(it):it,r=given?similarity(target,given):0;
+  if(it.alts&&given){const nS=x=>normWords(x).join(' ');for(const a of it.alts){const x=nS(a)===nS(given)?1:similarity(a,given);if(x>r){r=x;target=a}}}
+  const ok=!reveal&&r>=(PS.kind==='rev'?0.8:0.9);
+  PS.state={ok,given,r,best:target};showP();
   if(PS.kind==='rev'&&given){ltCheck(given).then(m=>{const b=$('#p-lt');if(b&&PS&&PS.q[PS.i]===it)b.innerHTML='<div class="note" style="margin-top:6px"><b>Corrector:</b></div>'+ltHTML(given,m,'')}).catch(()=>{})}}
 function pAdvance(x){const it=PS.q[PS.i];logAct(PS.kind==='rev'?'t':'d',PS.state?PS.state.ok:x>0);
-  if(PS.kind==='rev'&&!PS.practice){D.prog[rk(it)]=nextState(D.prog[rk(it)],x);queueProg()}
+  if(PS.kind==='rev'&&!PS.practice){if(it.pack&&!D.prog[rk(it)]){const nd=LS.get('rPackNew:'+P.id,{d:'',n:0});LS.set('rPackNew:'+P.id,{d:TODAY(),n:(nd.d===TODAY()?nd.n:0)+1})}D.prog[rk(it)]=nextState(D.prog[rk(it)],x);queueProg()}
   if(x===0&&PS.kind==='rev'){PS.q.splice(Math.min(PS.q.length,PS.i+4),0,it);PS.total++}
   PS.done++;PS.i++;PS.state=null;showP();window.scrollTo(0,0);if(PS&&PS.kind==='dict'&&PS.i<PS.q.length)setTimeout(()=>speak(PS.q[PS.i]),300)}
 function endP(){const k=PS?PS.kind:'';const n=PS?PS.done:0;PS=null;$('#pbox').innerHTML='';
@@ -1607,6 +1615,7 @@ $('#pbox').addEventListener('click',async ev=>{const b=ev.target.closest('button
     const v=voices().find(v=>v.name===cfg.voice)||voices().find(v=>v.lang.replace('_','-')==='en-GB')||voices()[0];if(v)u.voice=v;u.rate=a==='slow'?0.7:0.95;synth.speak(u);return}
   if(a==='mic'){b.classList.add('rec');try{const alts=await listen('en-GB');const t=$('#p-ans');t.value=(t.value?t.value+' ':'')+alts[0]}catch(e){toast(e.message)}b.classList.remove('rec');return}
   if(a==='check')return pCheck(false);if(a==='reveal')return pCheck(true);
+  if(a==='mine'&&PS.state){PS.state.ok=true;PS.state.r=1;return showP()}
   if(a==='cont')return pAdvance(PS.state&&PS.state.ok?2:0);
   if(b.dataset.pg!=null)return pAdvance(+b.dataset.pg)});
 $('#p-stop').onclick=()=>{DAY=null;const n=PS?PS.done:0;PS=null;location.hash='repasar';if(n)toast('Práctica terminada: '+n)};
