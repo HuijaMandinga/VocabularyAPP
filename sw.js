@@ -1,4 +1,4 @@
-const C = 'vocabulario-v2';
+const C = 'vocabulario-v3';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -11,12 +11,13 @@ self.addEventListener('activate', e => {
   self.clients.claim();
 });
 
-// Red primero para la propia app; caché si no hay conexión.
+// Red primero y sin caché HTTP (así una versión nueva subida a GitHub se ve al momento);
+// la copia guardada solo se usa si no hay conexión.
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   e.respondWith(
-    fetch(e.request).then(r => {
+    fetch(new Request(e.request.url, { cache: 'no-cache', credentials: 'same-origin' })).then(r => {
       if (r.ok && !u.search) { const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); }
       return r;
     }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('./index.html')))
