@@ -136,7 +136,7 @@ nav{box-shadow:0 -6px 18px -12px rgba(20,30,90,.35)}
   </div>
   <div id="welcomebox" hidden>
     <p class="hero" id="welcome-title"></p>
-    <p>Inicia sesión una sola vez con tu cuenta de Microsoft. Después solo tendrás que elegir tu usuario.</p>
+    <p id="welcome-text"></p>
     <button class="pri big" id="welcome-connect" type="button">Conectar con Microsoft</button>
   </div>
   <details id="setupbox" style="margin-top:26px">
@@ -241,8 +241,15 @@ nav{box-shadow:0 -6px 18px -12px rgba(20,30,90,.35)}
     <p class="note">Tendrá su propio vocabulario en tu carpeta y acceso solo a esa carpeta.</p>
     <label for="i-name">Nombre</label>
     <input id="i-name" placeholder="Gabriela" autocapitalize="words">
-    <label for="i-mail">Email de su cuenta de Microsoft</label>
-    <input id="i-mail" type="email" placeholder="nombre@outlook.com" autocapitalize="none">
+    <label for="i-mode">Cómo entrará</label>
+    <select id="i-mode">
+      <option value="managed">Con mi cuenta: yo inicio sesión una vez en su móvil</option>
+      <option value="guest">Con su propia cuenta de Microsoft</option>
+    </select>
+    <div id="i-mailbox" hidden>
+      <label for="i-mail">Email de su cuenta de Microsoft</label>
+      <input id="i-mail" type="email" placeholder="nombre@outlook.com" autocapitalize="none">
+    </div>
     <button class="pri big" id="i-go" type="button" style="margin-top:14px">Crear invitación</button>
     <div id="i-result" class="box" hidden>
       <p style="margin-top:0"><b>Envíale este enlace</b> (por WhatsApp, por ejemplo). Al abrirlo en su móvil quedará configurada.</p>
@@ -353,7 +360,7 @@ function doOp(op){op.file=D.active;applyOpLocal(op);D.pending.push(op);saveD();r
 
 /* ---------- inicio de sesión Microsoft (PKCE) ---------- */
 const AUTH='https://login.microsoftonline.com/consumers/oauth2/v2.0/';
-const scopesFor=p=>'offline_access User.Read '+(p.role==='owner'?'Files.ReadWrite':'Files.ReadWrite.All');
+const scopesFor=p=>'offline_access User.Read '+(p.role==='guest'?'Files.ReadWrite.All':'Files.ReadWrite');
 const b64buf=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 async function login(silent){
   if(!P||!P.cid){toast('Falta el ID de la aplicación');return}
@@ -362,7 +369,7 @@ async function login(silent){
   const st=b64buf(crypto.getRandomValues(new Uint8Array(16)));
   LS.set('pkce',{ver,st,pid:P.id,silent:!!silent});
   const q={client_id:P.cid,response_type:'code',redirect_uri:REDIRECT,scope:scopesFor(P),code_challenge:ch,code_challenge_method:'S256',state:st,response_mode:'query'};
-  if(silent)q.prompt='none';if(P.hint)q.login_hint=P.hint;
+  if(silent)q.prompt='none';else if(P.role==='managed')q.prompt='select_account';if(P.hint)q.login_hint=P.hint;
   location.href=AUTH+'authorize?'+new URLSearchParams(q)}
 async function tokenReq(p,body){
   const r=await fetch(AUTH+'token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(Object.assign({client_id:p.cid,scope:scopesFor(p)},body))});
@@ -385,7 +392,7 @@ const hasTok=()=>!!(P&&LS.get('tok:'+P.id,null));
 /* ---------- OneDrive (Microsoft Graph) ---------- */
 const G='https://graph.microsoft.com/v1.0';
 const enc=p=>p.split('/').filter(Boolean).map(encodeURIComponent).join('/');
-const metaUrl=n=>P.role==='owner'?G+'/me/drive/root:/'+enc(P.folder+'/'+n):G+'/drives/'+P.driveId+'/items/'+P.folderId+':/'+encodeURIComponent(n);
+const metaUrl=n=>P.role!=='guest'?G+'/me/drive/root:/'+enc(P.folder+'/'+n):G+'/drives/'+P.driveId+'/items/'+P.folderId+':/'+encodeURIComponent(n);
 const putUrl=n=>metaUrl(n)+':/content';
 async function gfetch(url,opt={}){const at=await token();if(!at){const e=new Error('auth');e.auth=true;throw e}
   opt.headers=Object.assign({Authorization:'Bearer '+at},opt.headers||{});const r=await fetch(url,opt);
@@ -634,7 +641,9 @@ $('#q').oninput=renderList;$('#l-src').onchange=renderList;
 function renderInicio(){
   const waiting=P&&!hasTok();
   $('#welcomebox').hidden=!waiting;$('#pickbox').hidden=waiting||!profiles.length;
-  if(waiting)$('#welcome-title').textContent='Hola, '+P.name;
+  if(waiting){$('#welcome-title').textContent='Hola, '+P.name;
+    $('#welcome-text').textContent=P.role==='managed'?P.admin+' tiene que iniciar sesión una sola vez en este móvil con su cuenta de Microsoft. Después solo tendrás que elegir tu nombre.':'Inicia sesión una sola vez con tu cuenta de Microsoft. Después solo tendrás que elegir tu usuario.';
+    $('#welcome-connect').textContent=P.role==='managed'?'Iniciar sesión ('+P.admin+')':'Conectar con Microsoft'}
   $('#picklist').innerHTML=profiles.map(p=>'<button type="button" data-id="'+esc(p.id)+'"><span class="avatar">'+esc(p.name.slice(0,1).toUpperCase())+'</span>'+esc(p.name)+'</button>').join('');
   $('#setupbox').open=!profiles.length;$('#setupbox').hidden=waiting;
   const old=LS.get('cfg',{});if(old.clientId&&!$('#o-cid').value)$('#o-cid').value=old.clientId;
@@ -656,7 +665,12 @@ $('#o-save').onclick=()=>{
   if(hasTok()){afterSelect()}else login(false)};
 function acceptInvite(code){
   let inv;try{inv=JSON.parse(unb64u(code))}catch(e){toast('El enlace de invitación no es válido');return false}
-  const name=cleanName(inv.n);if(!name||!inv.c||!inv.d||!inv.f){toast('El enlace de invitación está incompleto');return false}
+  const name=cleanName(inv.n);
+  if(inv.m){if(!name||!inv.c||!inv.p){toast('El enlace de invitación está incompleto');return false}
+    let p=profiles.find(x=>x.role==='managed'&&x.name===name&&x.folder===inv.p);
+    if(!p){p={id:rid(),role:'managed',name,cid:inv.c,folder:inv.p,admin:cleanName(inv.a)||'el administrador',file:name+'Vocabulary.md'};profiles.push(p);saveProfiles()}
+    selectProfile(p.id);SS.set('chosen','1');return true}
+  if(!name||!inv.c||!inv.d||!inv.f){toast('El enlace de invitación está incompleto');return false}
   let p=profiles.find(x=>x.role==='guest'&&x.name===name&&x.driveId===inv.d);
   if(!p){p={id:rid(),role:'guest',name,cid:inv.c,driveId:inv.d,folderId:inv.f,file:name+'Vocabulary.md'};profiles.push(p);saveProfiles()}
   selectProfile(p.id);SS.set('chosen','1');return true}
@@ -668,7 +682,7 @@ function renderCfg(){
   $('#a-user').textContent=P.name;
   $('#conn-state').textContent=hasTok()?'Conectado. Tu vocabulario es '+P.file+'.':'Sin conectar. Pulsa Conectar e inicia sesión con tu cuenta de Microsoft.';
   $('#connect').textContent=hasTok()?'Reconectar':'Conectar';
-  $('#a-where').textContent=P.role==='owner'?'Propietario de la carpeta "'+P.folder+'" en tu OneDrive.':'Usas una carpeta compartida contigo por su propietario.';
+  $('#a-where').textContent=P.role==='owner'?'Propietario de la carpeta "'+P.folder+'" en tu OneDrive.':P.role==='managed'?'Usas la carpeta de '+P.admin+', con su sesión de Microsoft.':'Usas una carpeta compartida contigo por su propietario.';
   $('#c-redir').value=REDIRECT;$('#folderbox').hidden=P.role!=='owner';if(P.role==='owner'&&document.activeElement!==$('#a-folder'))$('#a-folder').value=P.folder;$('#c-new').value=cfg.newPerDay;$('#invitebox').hidden=P.role!=='owner';
   const me=(D.users||[]).find(u=>u.name===P.name);$('#a-share').checked=!!(me&&me.shared);
   const others=(D.users||[]).filter(u=>u.name!==P.name);
@@ -699,6 +713,10 @@ $('#i-go').onclick=async()=>{
     const file=name+'Vocabulary.md';
     await updateUsers(us=>{if(!us.some(u=>u.name===name))us.push({name,file,shared:false});return us});
     const ex=await readFile(file);if(ex.text==null)await writeFile(file,HEADER,null);
+    if($('#i-mode').value==='managed'){
+      const link=REDIRECT+'?invite='+b64u(JSON.stringify({n:name,c:P.cid,m:1,p:P.folder,a:P.name}));
+      $('#i-link').value=link;$('#i-note').textContent='Abre este enlace en su móvil e inicia sesión tú, una sola vez, con tu cuenta de Microsoft. Después ella solo tendrá que elegir su nombre.';
+      $('#i-result').hidden=false;renderCfg();btn.disabled=false;btn.textContent='Crear invitación';return}
     const r=await gfetch(G+'/me/drive/root:/'+enc(P.folder));if(!r.ok)throw new Error('No encuentro la carpeta '+P.folder);
     const it=await r.json();const driveId=it.parentReference&&it.parentReference.driveId;if(!driveId)throw new Error('No se pudo leer el identificador de tu OneDrive');
     let note='';
@@ -728,6 +746,7 @@ $('#a-folder-go').onclick=async()=>{
     toast('Carpeta cambiada. '+n+' archivos copiados.');await sync(true);renderCfg()
   }catch(err){toast('Error: '+err.message)}
   btn.disabled=false;btn.textContent='Cambiar carpeta y copiar archivos'};
+$('#i-mode').onchange=e=>{$('#i-mailbox').hidden=e.target.value!=='guest'};
 $('#i-copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#i-link').value);toast('Enlace copiado')}catch(e){$('#i-link').select();toast('Selecciónalo y cópialo')}};
 $('#i-share').onclick=async()=>{const url=$('#i-link').value;try{if(navigator.share)await navigator.share({title:'Vocabulario',text:'Tu acceso a la app de vocabulario:',url});else{await navigator.clipboard.writeText(url);toast('Enlace copiado')}}catch(e){}};
 
