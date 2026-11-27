@@ -1015,7 +1015,7 @@ async function lookup(w){
     const res={ph:e.phonetic||(phs.find(p=>p.text)||{}).text||'',audio:audio.startsWith('//')?'https:'+audio:audio,defs:defs.slice(0,6),
       syn:[...new Set((e.meanings||[]).flatMap(m=>m.synonyms||[]))].slice(0,6)};
     dict[w]=res;const ks=Object.keys(dict);if(ks.length>400)delete dict[ks[0]];LS.set('dict',dict);return res}catch(e){return null}}
-const APP_VERSION='2026-11-28.7';
+const APP_VERSION='2026-11-28.8';
 let tato=LS.get('tato',{});
 async function tatoeba(w){const k=key(w);if(!k)return [];if(tato[k])return tato[k];
   try{const r=await fetch('https://api.tatoeba.org/unstable/sentences?lang=eng&q='+encodeURIComponent(k)+'&trans:lang=spa&sort=relevance&limit=12');if(!r.ok)return [];
@@ -1109,7 +1109,8 @@ function cardHTML(e,mode,shown){
   if(shown){
     const exHL=e.ex?esc(e.ex.replace(clozeRe(e.w),m=>'\u0001'+m+'\u0002')).replace('\u0001','<mark>').replace('\u0002','</mark>'):'';
     const ty=(typeof S!=='undefined'&&S&&S.view==null&&S.typed)?S.typed:null;
-    back=(ty?'<div class="gres '+(ty.ok?'ok':'ko')+' flip" style="margin-top:12px"><b>'+(ty.ok?'✓ Correcto':(ty.given?'✗ No es correcto':'Respuesta'))+'</b>'+(ty.ok||!ty.given?'':'Escribiste: <i>'+esc(ty.given)+'</i>')+'</div>':'')+'<div class="ans flip">'+(mode!=='en'?'<div class="word" style="font-size:32px">'+esc(e.w)+'</div>'+(d&&d.ph?'<div class="ph">'+esc(d.ph)+'</div>':''):'')+
+    back=(ty&&ty.meaning?'<div class="gres '+(ty.ok?'ok':'ko')+' flip" style="margin-top:12px"><b>'+(ty.ok?(ty.mine?'✓ Lo das por bueno':'✓ Coincide con la traducción'):ty.near?'≈ Se parece: compáralo tú':'✗ No coincide: compáralo tú')+'</b>Escribiste: <i>'+esc(ty.given)+'</i>'+(ty.ok?'':'<br><button class="ghost sm" type="button" data-act="mymean" style="margin-top:8px">Mi respuesta era correcta</button>')+'</div>':
+      ty?'<div class="gres '+(ty.ok?'ok':'ko')+' flip" style="margin-top:12px"><b>'+(ty.ok?'✓ Correcto':(ty.given?'✗ No es correcto':'Respuesta'))+'</b>'+(ty.ok||!ty.given?'':'Escribiste: <i>'+esc(ty.given)+'</i>')+'</div>':'')+'<div class="ans flip">'+(mode!=='en'?'<div class="word" style="font-size:32px">'+esc(e.w)+'</div>'+(d&&d.ph?'<div class="ph">'+esc(d.ph)+'</div>':''):'')+
       (e.tr?'<div class="tr">'+esc(e.tr)+'</div>':'')+(e.def?'<p class="def">'+esc(e.def)+'</p>':'')+
       (exHL?'<p class="ex">'+exHL+'</p>':'')+((e.src||tags)?'<div class="meta">'+esc(e.src)+(e.src&&tags?' · ':'')+tags+'</div>':'')+'</div>'}
   const tools='<div class="tools">'+(shown||mode==='en'?'<button type="button" data-act="say">'+SPK+'Palabra</button>':'')+(e.ex&&shown?'<button type="button" data-act="sayex">'+SPK+'Frase</button>':'')+
@@ -1130,16 +1131,31 @@ function showCard(){
   let h=(S.hist.length?'<button class="ghost sm" type="button" data-act="prev" style="margin-bottom:8px">← Ver la anterior</button>':'')+cardHTML(e,S.mode,S.shown);
   if(!S.shown&&(S.mode==='cloze'||S.mode==='es'))h+='<div class="field" style="margin-top:12px"><input id="c-ans" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Escribe la palabra en inglés"><button class="mic" type="button" data-act="cmic" aria-label="Dictar respuesta">'+MIC+'</button></div>'+
     '<button class="pri big" type="button" data-act="ccheck" style="margin-top:10px">Comprobar</button><button class="ghost big" type="button" data-act="show">No lo sé · Mostrar respuesta</button>';
-  else if(!S.shown)h+='<button class="pri big" type="button" data-act="show" style="margin-top:12px">Mostrar respuesta</button>';
+  else if(!S.shown)h+='<div class="field" style="margin-top:12px"><input id="c-ans" autocomplete="off" autocapitalize="none" placeholder="Escribe el significado (opcional)"><button class="mic" type="button" data-act="cmices" aria-label="Dictar el significado">'+MIC+'</button></div>'+
+    '<button class="pri big" type="button" data-act="mcheck" style="margin-top:10px">Comprobar</button><button class="ghost big" type="button" data-act="show">Mostrar respuesta</button>';
   else if(S.practice)h+='<button class="pri big" type="button" data-act="cont" style="margin-top:12px">Continuar</button><div class="grades" style="grid-template-columns:1fr 1fr"><button class="g0" type="button" data-g="0">No la sabía</button><button class="g3" type="button" data-g="3">La sabía</button></div>';
   else{const c=getC(k);const rg=S.typed?(S.typed.ok?2:0):2;h+='<button class="pri big" type="button" data-act="cont" style="margin-top:12px">Continuar <small style="font-weight:500;opacity:.85">('+(rg?'la sabía':'repetir pronto')+')</small></button><p class="note" style="margin:10px 0 0">O elige tú cuándo volver a verla:</p><div class="grades">'+[['Otra vez',0],['Difícil',1],['Bien',2],['Fácil',3]].map(([l,g])=>'<button class="g'+g+(g===rg?' rec':'')+'" type="button" data-g="'+g+'">'+l+'<small>'+fmtIvl(nextState(c,g).ivl)+'</small></button>').join('')+'</div>'}
-  $('#cardbox').innerHTML=h;const ci=$('#c-ans');if(ci){if(!matchMedia('(pointer:coarse)').matches)ci.focus();ci.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();cardCheck()}}}
+  $('#cardbox').innerHTML=h;const ci=$('#c-ans');if(ci){if(!matchMedia('(pointer:coarse)').matches)ci.focus();ci.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();S.mode==='en'?meanCheck():cardCheck()}}}
   if(!dict[k])lookup(e.w).then(d=>{if(d&&S&&S.q[S.i]===k&&(S.mode==='en'||S.shown))showCard()})}
 function cardCheck(){const k=S.q[S.i],e=words().find(x=>key(x.w)===k);const given=($('#c-ans')||{}).value||'';
   if(!given.trim()){toast('Escribe la palabra o pulsa "No lo sé"');return}
   const m=S.mode==='cloze'?(e.ex.match(clozeRe(e.w))||[''])[0]:'';
   const ok=[e.w,m].filter(Boolean).some(t=>normA(t)===normA(given));
   S.typed={ok,given:given.trim()};S.shown=true;showCard();renderExtras(e)}
+/* comprobar el significado escrito (español o definición en inglés) */
+const deAcc=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const STOPM=new Set('el la los las un una unos unas de del al a en y o que se lo le to the an of and or be is are something someone sb sth algo alguien para por con'.split(' '));
+const mTok=x=>deAcc(x).replace(/[^a-zñ\s]/g,' ').split(/\s+/).filter(w=>w.length>=3&&!STOPM.has(w));
+const mEq=(a,b)=>{if(a===b)return true;const n=Math.min(a.length,b.length);if(n<4)return false;let i=0;while(i<n&&a[i]===b[i])i++;return i>=Math.min(5,n-1)&&i>=4};
+function meanScore(given,e){const g=mTok(given);if(!g.length)return 0;const has=w=>g.some(x=>mEq(x,w));
+  const opts=String(e.tr||'').split(/[,;\/|]|\s+o\s+/).map(x=>x.trim()).filter(Boolean);let best=0;
+  for(const o of opts){const t=mTok(o);if(!t.length)continue;if(deAcc(o).trim()===deAcc(given).trim())return 1;
+    best=Math.max(best,t.filter(has).length/t.length)}
+  if(e.def){const t=mTok(e.def);if(t.length)best=Math.max(best,Math.min(1,t.filter(has).length/Math.min(t.length,3))*0.8)}
+  return best}
+function meanCheck(){const k=S.q[S.i],e=words().find(x=>key(x.w)===k);const given=(($('#c-ans')||{}).value||'').trim();
+  if(!given){S.shown=true;showCard();renderExtras(e);return}
+  const r=meanScore(given,e);S.typed={meaning:true,given,ok:r>=0.99,near:r>=0.5};S.shown=true;showCard();renderExtras(e)}
 function grade(g){
   const k=S.q[S.i];S.hist.push({k,mode:S.mode});S.typed=null;
   logAct('v',g>0);
@@ -1157,6 +1173,9 @@ $('#cardbox').addEventListener('click',async ev=>{
   if(b.dataset.g!=null)return grade(+b.dataset.g);
   if(a==='cont')return grade(S.typed&&!S.typed.ok?0:(S.practice?3:2));
   if(a==='ccheck')return cardCheck();
+  if(a==='mcheck')return meanCheck();
+  if(a==='mymean'&&S.typed){S.typed.ok=true;S.typed.mine=true;return showCard()}
+  if(a==='cmices'){b.classList.add('rec');try{const alts=await listen('es-ES');$('#c-ans').value=alts[0]}catch(err){toast(err.message)}b.classList.remove('rec');return}
   if(a==='cmic'){b.classList.add('rec');try{const alts=await listen('en-GB');$('#c-ans').value=alts[0]}catch(err){toast(err.message)}b.classList.remove('rec');return}
   if(a==='show'){if(S.mode==='cloze'||S.mode==='es')S.typed={ok:false,given:''};S.shown=true;showCard();renderExtras(e)}
   else if(a==='say')sayWord(e.w);
