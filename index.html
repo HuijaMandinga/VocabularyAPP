@@ -35,7 +35,7 @@ h2{font:600 18px/1.2 Inter,sans-serif;margin:22px 0 10px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--mute)}.dot.ok{background:var(--g3)}.dot.err{background:var(--g0)}.dot.busy{background:var(--g1)}
 .view{display:none}.view.on{display:block}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav a{flex:1;max-width:140px;text-align:center;padding:10px 4px 12px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:500}
+nav a{flex:1;max-width:120px;text-align:center;padding:10px 2px 12px;color:var(--mute);text-decoration:none;font-size:12px;font-weight:500}
 nav a svg{display:block;margin:0 auto 3px;width:24px;height:24px}
 nav a.on{color:var(--pri)}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 14px}
@@ -100,6 +100,12 @@ button:disabled{opacity:.5}
 @keyframes flip{from{transform:rotateX(12deg) translateY(6px);opacity:.4}}
 @media (prefers-reduced-motion:reduce){.flip,.mic.rec{animation:none}}
 details summary{cursor:pointer;font-weight:600;padding:8px 0}
+.gq{font:500 21px/1.45 Literata,Georgia,serif;margin:12px 0 14px}
+.gq .gap{display:inline-block;min-width:4em;border-bottom:2px solid var(--pri);color:var(--pri);font-weight:700}
+.gres{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:15px}
+.gres.ok{background:color-mix(in srgb,var(--g3) 14%,transparent)}.gres.ko{background:color-mix(in srgb,var(--g0) 12%,transparent)}
+.gres b{display:block;font-size:16px;margin-bottom:4px}
+.grades .rec{outline:3px solid var(--ink);outline-offset:2px}
 .quickadd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .quickadd button{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--pri-soft);border-color:transparent;color:var(--pri);min-height:58px}
 #fab{position:fixed;right:max(16px,calc(50vw - 264px));bottom:calc(78px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;padding:0;background:var(--pri);border:0;color:var(--on-pri);display:grid;place-items:center;box-shadow:0 8px 22px -8px rgba(30,40,140,.6);z-index:6}
@@ -215,6 +221,28 @@ nav{box-shadow:0 -6px 18px -12px rgba(20,30,90,.35)}
   </form>
 </section>
 
+<!-- GRAMÁTICA -->
+<section class="view" id="v-gramatica">
+  <div id="ghome">
+    <div class="stats">
+      <div class="stat main"><b id="g-due">0</b><span>para hoy</span></div>
+      <div class="stat"><b id="g-new">0</b><span>nuevos</span></div>
+      <div class="stat"><b id="g-total">0</b><span>ejercicios</span></div>
+      <div class="stat"><b id="g-m">0</b><span>dominados</span></div>
+    </div>
+    <label for="g-topic">Tema</label>
+    <select id="g-topic"></select>
+    <button class="pri big" id="g-start" type="button" style="margin-top:18px">Empezar ejercicios</button>
+    <button class="ghost big" id="g-practice" type="button">Practicar todos (sin programar)</button>
+    <p class="note" id="g-empty" hidden>Todavía no hay ejercicios. Se cargan del archivo Gramatica.md de la carpeta compartida.</p>
+  </div>
+  <div id="gsession" hidden>
+    <div class="progress"><div id="gbar" style="width:0"></div></div>
+    <div id="gbox"></div>
+    <button class="ghost big" id="g-stop" type="button">Terminar</button>
+  </div>
+</section>
+
 <!-- PALABRAS -->
 <section class="view" id="v-palabras">
   <div class="listsel"><select id="list-b" class="listpick" aria-label="Lista"></select></div>
@@ -235,6 +263,12 @@ nav{box-shadow:0 -6px 18px -12px rgba(20,30,90,.35)}
   <h2>Compartir</h2>
   <div class="box switch"><span>Compartir mi vocabulario con los demás usuarios. Podrán verlo, repasarlo y añadir palabras.</span><input type="checkbox" id="a-share"></div>
   <p class="note" id="a-others"></p>
+
+  <div id="usersbox" hidden>
+    <h2>Usuarios de la carpeta</h2>
+    <div class="list" id="userlist"></div>
+    <p class="note">Al eliminar un usuario, su vocabulario y su progreso van a la papelera de tu OneDrive, de donde se pueden recuperar durante 30 días. Si le compartiste la carpeta, quita también ese permiso desde OneDrive.</p>
+  </div>
 
   <div id="invitebox" hidden>
     <h2>Invitar a otra persona</h2>
@@ -291,6 +325,7 @@ nav{box-shadow:0 -6px 18px -12px rgba(20,30,90,.35)}
 <nav id="nav">
   <a href="#repasar" data-v="repasar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="6" width="14" height="14" rx="2.5"/><path d="M7 3h11.5A2.5 2.5 0 0 1 21 5.5V17"/></svg>Repasar</a>
   <a href="#anadir" data-v="anadir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Añadir</a>
+  <a href="#gramatica" data-v="gramatica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h6M8 11h4"/></svg>Gramática</a>
   <a href="#palabras" data-v="palabras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>Palabras</a>
   <a href="#ajustes" data-v="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Ajustes</a>
 </nav>
@@ -333,7 +368,7 @@ const pk=k=>D.active+'|'+k;
 const getC=k=>D.prog[pk(k)];
 const BASE_TAGS=['phrasal verb','collocation','idiom','false friend','noun','verb','adjective','adverb'];
 function availableLists(){if(!P)return [];const out=[{file:P.file,label:'Mi vocabulario ('+P.name+')'}];
-  for(const u of D.users||[])if(u.shared&&u.file!==P.file)out.push({file:u.file,label:'Vocabulario de '+u.name});return out}
+  for(const u of D.users||[])if(u.shared&&!u.removed&&u.file!==P.file)out.push({file:u.file,label:'Vocabulario de '+u.name});return out}
 const listLabel=f=>(availableLists().find(l=>l.file===f)||{label:f}).label;
 
 /* ---------- formato .md ---------- */
@@ -431,7 +466,9 @@ async function sync(silent){
   try{
     if(P.role==='owner'&&P.migrateFrom&&!P.migrated)await migrateV1();
     let {u}=await readUsers();D.users=u;
-    if(!u.some(x=>x.name===P.name))await updateUsers(us=>{if(!us.some(x=>x.name===P.name))us.push({name:P.name,file:P.file,shared:false});return us});
+    const me=u.find(x=>x.name===P.name);
+    if(me&&me.removed){const e=new Error('Este usuario ha sido eliminado por el propietario de la carpeta');e.removed=true;throw e}
+    if(!me)await updateUsers(us=>{if(!us.some(x=>x.name===P.name))us.push({name:P.name,file:P.file,shared:false});return us});
     for(const f of [...new Set(D.pending.map(o=>o.file))]){
       let {text,etag}=await readFile(f);
       for(let i=0;i<4;i++){const ops=D.pending.filter(o=>o.file===f);if(!ops.length)break;
@@ -439,14 +476,15 @@ async function sync(silent){
         if(r.conflict){({text,etag}=await readFile(f));continue}
         text=out;etag=r.etag;D.pending=D.pending.filter(o=>!ops.includes(o));saveD();setWords(f,parseMd(text))}}
     if(!availableLists().some(l=>l.file===D.active))D.active=P.file;
+    try{const gr=await readFile('Gramatica.md');if(gr.text!=null)D.gram=parseGram(gr.text)}catch(e){}
     const cur=await readFile(D.active);
     if(cur.text!=null)setWords(D.active,parseMd(cur.text));
     else if(D.active===P.file){await writeFile(P.file,HEADER,null);setWords(P.file,[])}
     await syncProg();
-    saveD();LS.set('lastSync',Date.now());setStatus('ok','Sincronizado');renderAll()
+    saveD();LS.set('lastSync',Date.now());setStatus('ok','Sincronizado');renderAll();if(location.hash==='#ajustes')renderCfg()
   }catch(e){
     if(e.auth){setStatus('err','Vuelve a conectar');if(!silent)toast('La sesión ha caducado: pulsa Conectar en Ajustes')}
-    else{setStatus('err',e.forbidden?'Sin acceso':'Error');if(!silent)toast('Error: '+e.message)}
+    else{setStatus('err',e.removed?'Usuario eliminado':e.forbidden?'Sin acceso':'Error');if(!silent||e.removed)toast(e.removed?e.message:'Error: '+e.message)}
   }finally{syncing=false;if(again){again=false;sync(true)}}}
 async function syncProg(){
   for(let i=0;i<4;i++){
@@ -685,9 +723,11 @@ function renderCfg(){
   $('#a-where').textContent=P.role==='owner'?'Propietario de la carpeta "'+P.folder+'" en tu OneDrive.':P.role==='managed'?'Usas la carpeta de '+P.admin+', con su sesión de Microsoft.':'Usas una carpeta compartida contigo por su propietario.';
   $('#c-redir').value=REDIRECT;$('#folderbox').hidden=P.role!=='owner';if(P.role==='owner'&&document.activeElement!==$('#a-folder'))$('#a-folder').value=P.folder;$('#c-new').value=cfg.newPerDay;$('#invitebox').hidden=P.role!=='owner';
   const me=(D.users||[]).find(u=>u.name===P.name);$('#a-share').checked=!!(me&&me.shared);
-  const others=(D.users||[]).filter(u=>u.name!==P.name);
+  const others=(D.users||[]).filter(u=>u.name!==P.name&&!u.removed);
   $('#a-others').textContent=others.length?'Usuarios: '+others.map(u=>u.name+(u.shared?' (comparte su vocabulario)':' (no comparte)')).join(', ')+'.':'Todavía no hay más usuarios en la carpeta.';
   const vs=voices();$('#c-voice').innerHTML='<option value="">Automática (inglés británico)</option>'+vs.map(v=>'<option'+(v.name===cfg.voice?' selected':'')+' value="'+esc(v.name)+'">'+esc(v.name+' · '+v.lang)+'</option>').join('');
+  $('#usersbox').hidden=P.role!=='owner';
+  if(P.role==='owner')$('#userlist').innerHTML=others.length?others.map(u=>'<div class="item" data-n="'+esc(u.name)+'"><div class="top"><span class="w">'+esc(u.name)+'</span><span class="badge">'+(u.shared?'comparte':'no comparte')+'</span></div><div class="t">'+esc(u.file)+'</div><div class="tools"><button type="button" data-act="deluser">Eliminar usuario</button></div></div>').join(''):'<p class="note">No hay otros usuarios.</p>';
   $('#removeprof').hidden=false}
 if(synth)synth.onvoiceschanged=renderCfg;
 $('#savecfg').onclick=()=>{cfg.newPerDay=Math.max(0,parseInt($('#c-new').value)||0);cfg.voice=$('#c-voice').value;LS.set('cfg',cfg);renderStats();toast('Ajustes guardados')};
@@ -711,7 +751,7 @@ $('#i-go').onclick=async()=>{
   const btn=$('#i-go');btn.disabled=true;btn.textContent='Creando…';
   try{
     const file=name+'Vocabulary.md';
-    await updateUsers(us=>{if(!us.some(u=>u.name===name))us.push({name,file,shared:false});return us});
+    await updateUsers(us=>{const ex=us.find(u=>u.name===name);if(ex){ex.removed=false;ex.file=file}else us.push({name,file,shared:false});return us});
     const ex=await readFile(file);if(ex.text==null)await writeFile(file,HEADER,null);
     if($('#i-mode').value==='managed'){
       const link=REDIRECT+'?invite='+b64u(JSON.stringify({n:name,c:P.cid,m:1,p:P.folder,a:P.name}));
@@ -747,8 +787,80 @@ $('#a-folder-go').onclick=async()=>{
   }catch(err){toast('Error: '+err.message)}
   btn.disabled=false;btn.textContent='Cambiar carpeta y copiar archivos'};
 $('#i-mode').onchange=e=>{$('#i-mailbox').hidden=e.target.value!=='guest'};
+$('#userlist').onclick=async e=>{const b=e.target.closest('[data-act=deluser]');if(!b)return;const n=b.closest('.item').dataset.n;
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Eliminar a '+n+'? Toca otra vez';b.style.color='var(--g0)';return}
+  if(!hasTok()){toast('Primero conecta tu cuenta');return}
+  b.disabled=true;b.textContent='Eliminando…';
+  try{let file=n+'Vocabulary.md';
+    await updateUsers(us=>us.map(u=>{if(u.name!==n)return u;file=u.file||file;return {name:n,file,removed:true}}));
+    for(const f of [file,'progreso-'+n+'.json']){const r=await gfetch(metaUrl(f),{method:'DELETE'});if(!r.ok&&r.status!==404)throw new Error('No se pudo borrar '+f+' ('+r.status+')')}
+    if(D.active===file)D.active=P.file;delete D.lists[file];saveD();toast(n+' eliminado');renderCfg();renderAll()}
+  catch(err){toast('Error: '+err.message);renderCfg()}};
 $('#i-copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#i-link').value);toast('Enlace copiado')}catch(e){$('#i-link').select();toast('Selecciónalo y cópialo')}};
 $('#i-share').onclick=async()=>{const url=$('#i-link').value;try{if(navigator.share)await navigator.share({title:'Vocabulario',text:'Tu acceso a la app de vocabulario:',url});else{await navigator.clipboard.writeText(url);toast('Enlace copiado')}}catch(e){}};
+
+/* ---------- gramática ---------- */
+function parseGram(t){const out=[],seen=new Set();
+  for(const l of String(t||'').split(/\r?\n/)){const m=l.match(/^\s*[-*+]\s+(.*::.*)$/);if(!m)continue;const f=m[1].split('::').map(x=>x.trim());
+    if(!f[0]||!f[1]||f[0].startsWith('`'))continue;const id=key(f[0]);if(seen.has(id))continue;seen.add(id);
+    out.push({q:f[0],a:f[1].split('|').map(x=>x.trim()).filter(Boolean),ex:f[2]||'',topic:f[3]||'General'})}
+  return out}
+const gk=q=>'gram|'+key(q);
+const gC=q=>D.prog[gk(q)];
+const gMastered=q=>((gC(q)||{}).ivl||0)>=60;
+const gNew=q=>{const c=gC(q);return !c||!c.reps&&!c.due};
+const GRAM_NEW=10;
+function gNewLeft(){const nd=LS.get('gNewDay:'+P.id,{d:'',n:0});return Math.max(0,GRAM_NEW-(nd.d===TODAY()?nd.n:0))}
+function gCountNew(){const nd=LS.get('gNewDay:'+P.id,{d:'',n:0});LS.set('gNewDay:'+P.id,{d:TODAY(),n:(nd.d===TODAY()?nd.n:0)+1})}
+const gList=()=>{const t=$('#g-topic').value;return (D.gram||[]).filter(g=>!t||g.topic===t)};
+function gDue(){const t=TODAY(),L=gList();return {rev:L.filter(g=>{const c=gC(g.q);return c&&c.due&&c.due<=t&&!gMastered(g.q)}),nw:L.filter(g=>gNew(g.q)).slice(0,gNewLeft())}}
+function renderGram(){if(!P)return;const G=D.gram||[];const topics=[...new Set(G.map(g=>g.topic))];
+  const sel=$('#g-topic'),cur=sel.value;sel.innerHTML='<option value="">Todos los temas</option>'+topics.map(t=>'<option'+(t===cur?' selected':'')+'>'+esc(t)+'</option>').join('');
+  const {rev,nw}=gDue(),L=gList();$('#g-due').textContent=rev.length+nw.length;$('#g-new').textContent=L.filter(g=>gNew(g.q)).length;
+  $('#g-total').textContent=L.length;$('#g-m').textContent=L.filter(g=>gMastered(g.q)).length;$('#g-empty').hidden=G.length>0}
+$('#g-topic').onchange=renderGram;
+const normA=s=>String(s||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[.!?;]+$/,'').replace(/,/g,' ').replace(/\s+/g,' ').trim();
+let GS=null;
+function gStart(practice){const L=gList();let q;
+  if(practice)q=shuffle(L.map(g=>g.q));else{const {rev,nw}=gDue();q=shuffle(rev.map(g=>g.q)).concat(nw.map(g=>g.q))}
+  if(!q.length){toast(practice?'No hay ejercicios con este tema':'Nada pendiente hoy. Prueba "Practicar todos".');return}
+  GS={q,i:0,total:q.length,practice,done:0,state:null};$('#ghome').hidden=true;$('#gsession').hidden=false;gShow()}
+function gEnd(msg){GS=null;$('#gsession').hidden=true;$('#ghome').hidden=false;renderGram();if(msg)toast(msg)}
+function gFill(g,ans){const parts=String(ans).split(',').map(x=>x.trim());let i=0;return g.q.replace(/\(([^)]*)\)\s*$/,'').replace(/_{2,}/g,()=>parts[Math.min(i++,parts.length-1)])}
+function gShow(){
+  if(!GS)return;if(GS.i>=GS.q.length)return gEnd(GS.practice?'Práctica terminada':'¡Ejercicios terminados! '+GS.done);
+  const g=(D.gram||[]).find(x=>x.q===GS.q[GS.i]);if(!g){GS.i++;return gShow()}
+  $('#gbar').style.width=Math.round(GS.done/GS.total*100)+'%';
+  const parts=GS.state?String(GS.state.shown).split(',').map(x=>x.trim()):[];const nGaps=(g.q.match(/_{2,}/g)||[]).length;let gi=0;
+  const qh=esc(g.q).replace(/_{2,}/g,()=>{const t=parts.length?(nGaps>1?parts[gi]||'':parts.join(' ')):'';gi++;return '<span class="gap">'+(t?esc(t):'&nbsp;')+'</span>'});
+  let h='<div class="card'+(GS.state?'':' flip')+'"><div class="kind">'+esc(g.topic)+'</div><div class="gq">'+qh+'</div>';
+  if(!GS.state){h+='<div class="field"><input id="g-ans" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Tu respuesta"><button class="mic" type="button" id="g-mic" aria-label="Dictar respuesta">'+MIC+'</button></div>'+
+    '<button class="pri big" type="button" data-act="check" style="margin-top:12px">Comprobar</button><button class="ghost big" type="button" data-act="reveal">No lo sé</button>'}
+  else{const st=GS.state;h+='<div class="gres '+(st.ok?'ok':'ko')+' flip"><b>'+(st.ok?'✓ Correcto':(st.given?'✗ No es correcto':'Respuesta'))+'</b>'+
+      (st.ok?'':(st.given?'Escribiste: <i>'+esc(st.given)+'</i><br>':'')+'Correcto: <b style="display:inline">'+esc(g.a.join('  /  '))+'</b>')+
+      (g.ex?'<p class="def" style="margin-top:8px">'+esc(g.ex)+'</p>':'')+'</div>'+
+      '<div class="tools"><button type="button" data-act="say">'+SPK+'Escuchar la frase</button></div>'}
+  h+='</div>';
+  if(GS.state){if(GS.practice)h+='<button class="pri big" type="button" data-act="next" style="margin-top:12px">Siguiente</button>';
+    else{const c=gC(g.q),r=GS.state.ok?2:0;h+='<div class="grades">'+[['Otra vez',0],['Difícil',1],['Bien',2],['Fácil',3]].map(([l,x])=>'<button class="g'+x+(x===r?' rec':'')+'" type="button" data-g="'+x+'">'+l+'<small>'+fmtIvl(nextState(c,x).ivl)+'</small></button>').join('')+'</div>'}}
+  $('#gbox').innerHTML=h;const inp=$('#g-ans');if(inp){inp.focus();inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();gCheck(false)}}}}
+function gCheck(reveal){const g=(D.gram||[]).find(x=>x.q===GS.q[GS.i]);const given=reveal?'':($('#g-ans')?$('#g-ans').value.trim():'');
+  if(!reveal&&!given){toast('Escribe tu respuesta o pulsa "No lo sé"');return}
+  const ok=!reveal&&g.a.some(a=>normA(a)===normA(given));GS.state={ok,given,shown:ok?given:g.a[0]};gShow()}
+function gGrade(x){const q=GS.q[GS.i];
+  if(!GS.practice){if(gNew(q)&&!(GS.seen||(GS.seen=new Set())).has(q)){GS.seen.add(q);gCountNew()}D.prog[gk(q)]=nextState(gC(q),x);queueProg()}
+  if(x===0){GS.q.splice(Math.min(GS.q.length,GS.i+4),0,q);GS.total++}
+  GS.done++;GS.i++;GS.state=null;gShow()}
+$('#gbox').addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b||!GS)return;const g=(D.gram||[]).find(x=>x.q===GS.q[GS.i]);
+  if(b.dataset.g!=null)return gGrade(+b.dataset.g);
+  const a=b.dataset.act;
+  if(a==='check')gCheck(false);else if(a==='reveal')gCheck(true);
+  else if(a==='next'){GS.done++;if(!GS.state.ok){GS.q.splice(Math.min(GS.q.length,GS.i+4),0,GS.q[GS.i]);GS.total++}GS.i++;GS.state=null;gShow()}
+  else if(a==='say')speak(gFill(g,g.a[0]));
+  else if(b.id==='g-mic'){b.classList.add('rec');try{const alts=await listen('en-GB');$('#g-ans').value=alts[0]}catch(e){toast(e.message)}b.classList.remove('rec')}});
+$('#g-start').onclick=()=>gStart(false);
+$('#g-practice').onclick=()=>gStart(true);
+$('#g-stop').onclick=()=>gEnd();
 
 /* ---------- render general ---------- */
 function fillSelect(sel,vals,label){const cur=sel.value;sel.innerHTML='<option value="">'+label+'</option>'+vals.map(v=>'<option'+(v===cur?' selected':'')+'>'+esc(v)+'</option>').join('')}
@@ -759,17 +871,17 @@ function renderAll(){if(!P)return;const W=words(),srcs=[...new Set(W.map(e=>e.sr
   renderLists();fillSelect($('#r-src'),srcs,'Todas');fillSelect($('#l-src'),srcs,'Todas las fuentes');fillSelect($('#r-tag'),allTags().filter(t=>W.some(e=>(e.tags||[]).includes(t))),'Todas');
   $('#srclist').innerHTML=srcs.map(s=>'<option value="'+esc(s)+'">').join('');
   $('#add-target').textContent='Se guardará en: '+listLabel(D.active);
-  renderStats();renderList();if(!editing)renderTagChips()}
+  renderStats();renderList();renderGram();if(!editing)renderTagChips()}
 function renderHeader(){$('#who').hidden=!P;if(P)$('#who').textContent=P.name+' ▾';$('#nav').hidden=!P||!hasTok();if(!P)setStatus('','')}
 $('#who').onclick=()=>$('#switchuser').onclick();
-const TITLES={inicio:'Vocabulario',repasar:'Repasar',anadir:'Añadir palabra',palabras:'Mis palabras',ajustes:'Ajustes'};
+const TITLES={inicio:'Vocabulario',repasar:'Repasar',anadir:'Añadir palabra',gramatica:'Gramática',palabras:'Mis palabras',ajustes:'Ajustes'};
 function route(){let v=(location.hash||'#repasar').slice(1);let name=TITLES[v]?v:'repasar';
   if(!P||(!hasTok()&&name!=='ajustes'))name='inicio';
   $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+name));
   $$('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===name));
   $('#title').textContent=TITLES[name];$('#fab').hidden=name!=='palabras';
   if(P&&hasTok()&&name!=='inicio'&&Date.now()-(LS.get('lastSync',0))>60000)sync(true);
-  if(name==='inicio')renderInicio();if(name==='ajustes')renderCfg();if(name==='palabras')renderList();renderHeader();window.scrollTo(0,0)}
+  if(name==='inicio')renderInicio();if(name==='ajustes')renderCfg();if(name==='palabras')renderList();if(name==='gramatica')renderGram();renderHeader();window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 addEventListener('online',()=>sync(true));
 document.addEventListener('visibilitychange',()=>{if(!P)return;if(document.visibilityState==='visible'&&Date.now()-(LS.get('lastSync',0))>120000)sync(true);
