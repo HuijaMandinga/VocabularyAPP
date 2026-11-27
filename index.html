@@ -114,6 +114,7 @@ button:disabled{opacity:.5}
 .md .tw{overflow-x:auto;margin:10px 0}.md table{border-collapse:collapse;font-size:14px;min-width:100%}.md th,.md td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}.md th{background:var(--pri-soft)}
 .md hr{border:0;border-top:1px solid var(--line);margin:18px 0}.md img{max-width:100%;border-radius:8px;display:block;margin:8px 0}.md mark{background:#ffe68a;color:#111;border-radius:3px;padding:0 2px}
 .md a.wl{color:var(--pri);text-decoration:none;border-bottom:1px dashed var(--pri)}.md .tag{color:var(--pri);font-size:.9em}.md .fm{font-size:13px;color:var(--mute);margin:12px 0 0}
+.exam-res table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}.exam-res td{padding:6px 4px;border-bottom:1px solid var(--line)}.exam-res td:last-child{text-align:right;white-space:nowrap}.score{font:700 44px/1 Literata,Georgia,serif;margin:6px 0}
 .tiles{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.tiles button{min-height:44px;padding:8px 12px;font-size:16px;border-radius:10px;background:var(--pri-soft);border:1px solid var(--line);color:var(--ink);font-weight:600}.tiles button:disabled{opacity:.3}
 .wrong{font-size:18px;line-height:1.45;margin:6px 0 2px;text-decoration:underline wavy #c43c3c;text-decoration-thickness:1px;text-underline-offset:4px}
 .say-step{font:600 13px/1.3 Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px}.say-step:first-child{margin-top:2px}
@@ -348,8 +349,11 @@ nav{box-shadow:0 -6px 18px -12px rgba(20,30,90,.35)}
     </div>
     <label for="g-topic">Tema</label>
     <select id="g-topic"></select>
+    <label for="g-type">Tipo de ejercicio</label>
+    <select id="g-type"><option value="">Todos los tipos</option><option value="gap">Completar huecos</option><option value="traduce">Traducir del español</option><option value="orden">Ordenar palabras</option><option value="corrige">Corregir la frase</option></select>
     <button class="pri big" id="g-start" type="button" style="margin-top:18px">Empezar ejercicios</button>
     <button class="ghost big" id="g-practice" type="button">Practicar todos (sin programar)</button>
+    <div class="two"><button class="big" id="g-exam" type="button">Modo examen · 20</button><button class="big" id="g-fails" type="button">Mis fallos</button></div>
     <p class="note" id="g-empty" hidden>Todavía no hay ejercicios. Se cargan del archivo Gramatica.md de la carpeta compartida.</p>
   </div>
   <div id="gsession" hidden>
@@ -646,7 +650,7 @@ async function sync(silent){
         text=out;etag=r.etag;D.pending=D.pending.filter(o=>!ops.includes(o));saveD();setWords(f,parseMd(text))}}
     if(!availableLists().some(l=>l.file===D.active))D.active=P.file;
     let gtxt=null;try{const gr=await readFile('Gramatica.md');gtxt=gr.text}catch(e){}
-    let pack=LS.get('gpack','');try{const r=await fetch('ejercicios-b2.md',{cache:'no-cache'});if(r.ok){pack=await r.text();LS.set('gpack',pack)}}catch(e){}
+    let pack='';for(const pf of ['ejercicios-b2.md','ejercicios-b2-extra.md']){let t=LS.get('gpack:'+pf,'');try{const r=await fetch(pf,{cache:'no-cache'});if(r.ok){t=await r.text();LS.set('gpack:'+pf,t)}}catch(e){}pack+='\n'+t}
     if(gtxt!=null||pack)D.gram=parseGram((gtxt||'')+'\n'+pack);
     const cur=await readFile(D.active);
     if(cur.text!=null)setWords(D.active,parseMd(cur.text));
@@ -1011,7 +1015,7 @@ async function lookup(w){
     const res={ph:e.phonetic||(phs.find(p=>p.text)||{}).text||'',audio:audio.startsWith('//')?'https:'+audio:audio,defs:defs.slice(0,6),
       syn:[...new Set((e.meanings||[]).flatMap(m=>m.synonyms||[]))].slice(0,6)};
     dict[w]=res;const ks=Object.keys(dict);if(ks.length>400)delete dict[ks[0]];LS.set('dict',dict);return res}catch(e){return null}}
-const APP_VERSION='2026-11-28.6';
+const APP_VERSION='2026-11-28.7';
 let tato=LS.get('tato',{});
 async function tatoeba(w){const k=key(w);if(!k)return [];if(tato[k])return tato[k];
   try{const r=await fetch('https://api.tatoeba.org/unstable/sentences?lang=eng&q='+encodeURIComponent(k)+'&trans:lang=spa&sort=relevance&limit=12');if(!r.ok)return [];
@@ -1394,7 +1398,7 @@ $('#i-share').onclick=async()=>{const url=$('#i-link').value;try{if(navigator.sh
 function parseGram(t){const out=[],seen=new Set();
   for(const l of String(t||'').split(/\r?\n/)){const m=l.match(/^\s*[-*+]\s+(.*::.*)$/);if(!m)continue;const f=m[1].split('::').map(x=>x.trim());
     if(!f[0]||!f[1]||f[0].startsWith('`'))continue;const id=key(f[0]);if(seen.has(id))continue;seen.add(id);
-    const tm=f[0].match(/^\[(orden|corrige)\]\s*(.+)$/i);
+    const tm=f[0].match(/^\[(orden|corrige|traduce)\]\s*(.+)$/i);
     out.push({q:f[0],a:f[1].split('|').map(x=>x.trim()).filter(Boolean),ex:f[2]||'',topic:f[3]||'General',type:tm?tm[1].toLowerCase():'',txt:tm?tm[2].trim():''})}
   return out}
 const gk=q=>'gram|'+key(q);
@@ -1404,35 +1408,38 @@ const gNew=q=>{const c=gC(q);return !c||!c.reps&&!c.due};
 const GRAM_NEW=10;
 function gNewLeft(){const nd=LS.get('gNewDay:'+P.id,{d:'',n:0});return Math.max(0,GRAM_NEW-(nd.d===TODAY()?nd.n:0))}
 function gCountNew(){const nd=LS.get('gNewDay:'+P.id,{d:'',n:0});LS.set('gNewDay:'+P.id,{d:TODAY(),n:(nd.d===TODAY()?nd.n:0)+1})}
-const gList=()=>{const t=$('#g-topic').value;return (D.gram||[]).filter(g=>!t||g.topic===t)};
+const gList=()=>{const t=$('#g-topic').value,ty=$('#g-type').value;return (D.gram||[]).filter(g=>(!t||g.topic===t)&&(!ty||(ty==='gap'?!g.type:g.type===ty)))};
 function gDue(){const t=TODAY(),L=gList();return {rev:L.filter(g=>{const c=gC(g.q);return c&&c.due&&c.due<=t&&!gMastered(g.q)}),nw:L.filter(g=>gNew(g.q)).slice(0,gNewLeft())}}
 function renderGram(){if(!P)return;const G=D.gram||[];const topics=[...new Set(G.map(g=>g.topic))];
   const sel=$('#g-topic'),cur=sel.value;sel.innerHTML='<option value="">Todos los temas</option>'+topics.map(t=>'<option'+(t===cur?' selected':'')+'>'+esc(t)+'</option>').join('');
   const {rev,nw}=gDue(),L=gList();$('#g-due').textContent=rev.length+nw.length;$('#g-new').textContent=L.filter(g=>gNew(g.q)).length;
-  $('#g-total').textContent=L.length;$('#g-m').textContent=L.filter(g=>gMastered(g.q)).length;$('#g-empty').hidden=G.length>0}
-$('#g-topic').onchange=renderGram;
+  $('#g-total').textContent=L.length;$('#g-fails').textContent='Mis fallos'+(gFailList().length?' ('+gFailList().length+')':'');$('#g-m').textContent=L.filter(g=>gMastered(g.q)).length;$('#g-empty').hidden=G.length>0}
+$('#g-topic').onchange=renderGram;$('#g-type').onchange=renderGram;
 const normA=s=>String(s||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[.!?;]+$/,'').replace(/,/g,' ').replace(/\s+/g,' ').trim();
 let GS=null;
 function gStart(practice){const L=gList();let q;
   if(practice)q=shuffle(L.map(g=>g.q));else{const {rev,nw}=gDue();q=shuffle(rev.map(g=>g.q)).concat(nw.map(g=>g.q))}
   if(!q.length){toast(practice?'No hay ejercicios con este tema':'Nada pendiente hoy. Prueba "Practicar todos".');return}
-  GS={q,i:0,total:q.length,practice,done:0,state:null,hist:[],view:null};$('#ghome').hidden=true;$('#gsession').hidden=false;gShow()}
+  GS={q,i:0,total:q.length,practice,done:0,state:null,hist:[],view:null};$('#ghome').hidden=true;$('#gsession').hidden=false;$('#g-stop').hidden=false;gShow()}
 function gEnd(msg){GS=null;$('#gsession').hidden=true;$('#ghome').hidden=false;renderGram();if(DAY){DAY.stage++;return setTimeout(dayNext,200)}if(msg)toast(msg)}
 function gFill(g,ans){if(g.type)return String(ans);const parts=String(ans).split(',').map(x=>x.trim());let i=0;return g.q.replace(/\(([^)]*)\)\s*$/,'').replace(/_{2,}/g,()=>parts[Math.min(i++,parts.length-1)])}
 function gTiles(g){const w=g.txt.split(' / ').map(x=>x.trim()).filter(Boolean);let h=0;for(const ch of g.q)h=(h*31+ch.charCodeAt(0))>>>0;
   const idx=w.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=h%(i+1);[idx[i],idx[j]]=[idx[j],idx[i]]}
   if(idx.every((v,i)=>v===i)&&idx.length>1)idx.push(idx.shift());return idx.map(i=>w[i])}
 function gCardHTML(g,st,live){
-  if(g.type){let h='<div class="card'+(st?'':' flip')+'"><div class="kind">'+(g.type==='orden'?'Ordena las palabras':'Corrige la frase')+' · '+esc(g.topic)+'</div>';
-    if(g.type==='orden'){const t=gTiles(g);const used=(GS&&GS.tiles)||[];
+  if(g.type){let h='<div class="card'+(st?'':' flip')+'"><div class="kind">'+({orden:'Ordena las palabras',corrige:'Corrige la frase',traduce:'Traduce al inglés'})[g.type]+' · '+esc(g.topic)+'</div>';
+    if(g.type==='traduce')h+='<div class="prompt">'+esc(g.txt)+'</div>';
+    else if(g.type==='orden'){const t=gTiles(g);const used=(GS&&GS.tiles)||[];
       h+='<div class="tiles">'+t.map((x,i)=>'<button type="button" data-tile="'+i+'"'+(st||used.includes(i)?' disabled':'')+'>'+esc(x)+'</button>').join('')+'</div>'}
     else h+='<p class="wrong">'+esc(g.txt)+'</p><p class="note" style="margin:0">Hay un error. Escribe la frase corregida.</p>';
-    if(!st){h+='<div class="field"><input id="g-ans" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="'+(g.type==='orden'?'Toca las palabras en orden':'Frase corregida')+'"'+(g.type==='corrige'?' value="'+esc(g.txt)+'"':'')+'><button class="mic" type="button" id="g-mic" aria-label="Dictar respuesta">'+MIC+'</button></div>'+
+    if(!st){h+='<div class="field"><input id="g-ans" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="'+({orden:'Toca las palabras en orden',corrige:'Frase corregida',traduce:'Tu traducción'})[g.type]+'"'+(g.type==='corrige'?' value="'+esc(g.txt)+'"':'')+'><button class="mic" type="button" id="g-mic" aria-label="Dictar respuesta">'+MIC+'</button></div>'+
       (g.type==='orden'?'<button class="ghost sm" type="button" data-act="undo" style="margin-top:6px">↶ Quitar la última</button>':'')+
       '<button class="pri big" type="button" data-act="check" style="margin-top:12px">Comprobar</button><button class="ghost big" type="button" data-act="reveal">No lo sé</button>'}
-    else h+='<div class="gres '+(st.ok?'ok':'ko')+(live?' flip':'')+'"><b>'+(st.ok?'✓ Correcto':(st.given?'✗ No es correcto':'Respuesta'))+'</b>'+
-      (st.given?'Escribiste: <i>'+esc(st.given)+'</i><br>':'')+(st.ok&&g.a.length<2?'':'Correcto: <b style="display:inline">'+esc(g.a.join('  /  '))+'</b>')+
-      (g.ex?'<p class="def" style="margin-top:8px">'+esc(g.ex)+'</p>':'')+'</div><div class="tools"><button type="button" data-act="say">'+SPK+'Escuchar la frase</button></div>';
+    else h+='<div class="gres '+(st.ok?'ok':'ko')+(live?' flip':'')+'"><b>'+(st.ok?(st.mine?'✓ Lo das por bueno':'✓ Correcto'):(st.given?(st.r>=0.75?'≈ Casi · '+Math.round(st.r*100)+'% de coincidencia':'✗ No es correcto'):'Respuesta'))+'</b>'+
+      (st.given?'Escribiste: <i>'+esc(st.given)+'</i><br>':'')+(st.ok&&g.a.length<2?'':(g.type==='traduce'&&st.given&&!st.ok?'Más parecida: <b style="display:inline">'+diffHTML(st.best,st.given)+'</b>'+(g.a.length>1?'<br><span class="note">Otras formas: '+esc(g.a.filter(x=>x!==st.best).slice(0,3).join('  /  '))+'</span>':''):'Correcto: <b style="display:inline">'+esc(g.a.join('  /  '))+'</b>'))+
+      (g.ex?'<p class="def" style="margin-top:8px">'+esc(g.ex)+'</p>':'')+'</div>'+
+      (g.type==='traduce'&&st.given&&!st.ok&&live?'<div id="g-lt"></div><button class="ghost sm" type="button" data-act="mine" style="margin-top:8px">Mi versión también es correcta</button>':'')+
+      '<div class="tools"><button type="button" data-act="say">'+SPK+'Escuchar la frase</button></div>';
     return h+'</div>'}
   const parts=st?String(st.shown).split(',').map(x=>x.trim()):[];const nGaps=(g.q.match(/_{2,}/g)||[]).length;let gi=0;
   const qh=esc(g.q).replace(/_{2,}/g,()=>{const t=parts.length?(nGaps>1?parts[gi]||'':parts.join(' ')):'';gi++;return '<span class="gap">'+(t?esc(t):'&nbsp;')+'</span>'});
@@ -1463,17 +1470,39 @@ function gCheck(reveal){const g=gFind(GS.q[GS.i]);const given=reveal?'':($('#g-a
   if(!reveal&&!given){toast('Escribe tu respuesta o pulsa "No lo sé"');return}
   const nS=x=>normWords(x).join(' ');
   if(g.type==='corrige'&&!reveal&&nS(given)===nS(g.txt)){toast('Todavía no has cambiado nada: busca el error');return}
-  const ok=!reveal&&(g.type?g.a.some(a=>nS(a)===nS(given)):g.a.some(a=>normA(a)===normA(given)));GS.state={ok,given,shown:ok?given:g.a[0]};GS.tiles=[];gShow()}
+  const ok=!reveal&&(g.type?g.a.some(a=>nS(a)===nS(given)):g.a.some(a=>normA(a)===normA(given)));GS.state={ok,given,shown:ok?given:g.a[0]};GS.tiles=[];
+  if(g.type==='traduce'&&given&&!ok){let best=g.a[0],r=0;for(const a of g.a){const x=similarity(a,given);if(x>r){r=x;best=a}}GS.state.r=r;GS.state.best=best;
+    const me=GS.state;ltCheck(given).then(m=>{const b=$('#g-lt');if(b&&GS&&GS.state===me)b.innerHTML='<div class="note" style="margin-top:8px"><b>Corrector de tu frase:</b></div>'+ltHTML(given,m,'')}).catch(()=>{})}
+  gShow()}
+function gFailMap(){return LS.get('gFail:'+P.id,{})||{}}
+function gFailList(){if(!P)return [];const m=gFailMap(),lim=Date.now()-30*864e5;return Object.keys(m).filter(q=>m[q]>=lim&&gFind(q))}
+function gStartFails(){const L=gFailList();if(!L.length){toast('No tienes fallos recientes. ¡Bien!');return}
+  GS={q:shuffle(L),i:0,total:L.length,practice:true,fails:true,done:0,state:null,hist:[],view:null};$('#ghome').hidden=true;$('#gsession').hidden=false;$('#g-stop').hidden=false;gShow()}
+function gStartExam(){const L=gList();if(L.length<5){toast('Hay pocos ejercicios con este filtro');return}
+  const q=shuffle(L.map(g=>g.q)).slice(0,20);GS={q,i:0,total:q.length,practice:true,exam:true,res:[],done:0,state:null,hist:[],view:null};$('#ghome').hidden=true;$('#gsession').hidden=false;$('#g-stop').hidden=false;gShow()}
+function gExamResult(){const R=GS.res,ok=R.filter(r=>r.ok).length,pct=Math.round(ok/R.length*100);const by={};for(const r of R){const t=by[r.topic]||(by[r.topic]={n:0,ok:0});t.n++;if(r.ok)t.ok++}
+  const rows=Object.entries(by).sort((a,b)=>a[1].ok/a[1].n-b[1].ok/b[1].n).map(([t,v])=>'<tr><td>'+esc(t)+'</td><td>'+v.ok+' / '+v.n+(v.ok<v.n?' ✗':' ✓')+'</td></tr>').join('');
+  const weak=Object.entries(by).filter(([t,v])=>v.ok/v.n<0.6).map(([t])=>t);
+  $('#gbar').style.width='100%';$('#g-stop').hidden=true;
+  $('#gbox').innerHTML='<div class="card exam-res"><div class="kind">Resultado del examen</div><div class="score">'+ok+' / '+R.length+'</div><p style="margin:0 0 6px">'+(pct>=90?'Excelente.':pct>=70?'Bien hecho.':pct>=50?'Aprobado, pero hay que repasar.':'Toca repasar.')+' '+pct+'% de aciertos.</p>'+
+    '<table>'+rows+'</table>'+(weak.length?'<p class="note" style="margin-top:10px">Repasa sobre todo: <b>'+esc(weak.join(', '))+'</b>. Elige el tema arriba y usa «Practicar todos».</p>':'')+'</div>'+
+    (R.some(r=>!r.ok)?'<button class="pri big" type="button" data-act="exfails" style="margin-top:12px">Repasar los fallos</button>':'')+'<button class="big" type="button" data-act="exhome" style="margin-top:8px">Volver</button>';
+}
 function gAdvance(x){const q=GS.q[GS.i];GS.hist.push({q,state:GS.state});{const gg=gFind(q);logAct('g',GS.state?GS.state.ok:x>0,gg&&gg.topic)}
+  {const okk=GS.state?GS.state.ok:x>0,fm=gFailMap();if(okk&&x>0)delete fm[q];else if(!okk||x===0)fm[q]=Date.now();LS.set('gFail:'+P.id,fm);
+   if(GS.exam){const gg=gFind(q);GS.res.push({q,ok:okk,topic:gg?gg.topic:''})}}
   if(!GS.practice){if(gNew(q)&&!(GS.seen||(GS.seen=new Set())).has(q)){GS.seen.add(q);gCountNew()}D.prog[gk(q)]=nextState(gC(q),x);queueProg()}
-  if(x===0){GS.q.splice(Math.min(GS.q.length,GS.i+4),0,q);GS.total++}
-  GS.done++;GS.i++;GS.state=null;GS.tiles=[];gShow();window.scrollTo(0,0)}
+  if(x===0&&!GS.exam){GS.q.splice(Math.min(GS.q.length,GS.i+4),0,q);GS.total++}
+  GS.done++;GS.i++;GS.state=null;GS.tiles=[];if(GS.exam&&GS.i>=GS.q.length){gExamResult();window.scrollTo(0,0);return}gShow();window.scrollTo(0,0)}
 const gGrade=x=>gAdvance(x);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&GS&&GS.state&&GS.view==null&&$('#v-gramatica').classList.contains('on')&&document.activeElement.tagName!=='INPUT'){e.preventDefault();gAdvance(GS.state.ok?2:0)}});
 $('#gbox').addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b||!GS)return;
   const a=b.dataset.act;
   if(b.dataset.tile!=null&&GS.view==null&&!GS.state){const g=gFind(GS.q[GS.i]),t=gTiles(g);GS.tiles=GS.tiles||[];GS.tiles.push(+b.dataset.tile);b.disabled=true;
     const inp=$('#g-ans');let v=GS.tiles.map(i=>t[i]).join(' ');if(GS.tiles.length===t.length)v=v.charAt(0).toUpperCase()+v.slice(1);inp.value=v;return}
+  if(a==='mine'&&GS.state&&GS.view==null){GS.state.ok=true;GS.state.mine=true;return gShow()}
+  if(a==='exhome'){GS=null;$('#gsession').hidden=true;$('#ghome').hidden=false;renderGram();return}
+  if(a==='exfails'){GS=null;$('#gsession').hidden=true;$('#ghome').hidden=false;return gStartFails()}
   if(a==='undo'){const g=gFind(GS.q[GS.i]),t=gTiles(g);(GS.tiles||[]).pop();$('#g-ans').value=(GS.tiles||[]).map(i=>t[i]).join(' ');
     document.querySelectorAll('#gbox [data-tile]').forEach(x=>x.disabled=GS.tiles.includes(+x.dataset.tile));return}
   if(a==='prev'){GS.view=GS.view==null?GS.hist.length-1:Math.max(0,GS.view-1);return gShow()}
@@ -1486,7 +1515,7 @@ $('#gbox').addEventListener('click',async ev=>{const b=ev.target.closest('button
   if(a==='check')gCheck(false);else if(a==='reveal')gCheck(true);
   else if(a==='cont')gAdvance(GS.state.ok?2:0);
   else if(b.id==='g-mic'){b.classList.add('rec');try{const alts=await listen('en-GB');$('#g-ans').value=alts[0]}catch(e){toast(e.message)}b.classList.remove('rec')}});
-$('#g-start').onclick=()=>gStart(false);
+$('#g-start').onclick=()=>gStart(false);$('#g-exam').onclick=gStartExam;$('#g-fails').onclick=gStartFails;
 $('#g-practice').onclick=()=>gStart(true);
 $('#g-stop').onclick=()=>{DAY=null;gEnd()};
 
