@@ -466,6 +466,8 @@ nav{box-shadow:0 -6px 18px -12px rgba(20,30,90,.35)}
   <h2>Repaso</h2>
   <label for="c-new">Palabras nuevas por día</label>
   <input id="c-new" type="number" min="0" max="200" inputmode="numeric">
+  <label for="c-gnew">Ejercicios de gramática nuevos al día</label>
+  <input id="c-gnew" type="number" min="0" max="200" inputmode="numeric">
   <label for="c-voice">Voz</label>
   <select id="c-voice"></select>
   <div class="row" style="margin-top:8px"><button class="sm" type="button" id="testvoice">Probar voz</button><button class="sm pri" id="savecfg" type="button">Guardar</button></div>
@@ -523,7 +525,7 @@ const rid=()=>Math.random().toString(36).slice(2,10);
 const cleanName=n=>String(n||'').trim().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9_-]/g,'');
 
 /* ---------- estado ---------- */
-let cfg=Object.assign({newPerDay:15,voice:'',mode:'mix'},LS.get('cfg',{}));
+let cfg=Object.assign({newPerDay:15,gramNew:15,voice:'',mode:'mix'},LS.get('cfg',{}));
 const REDIRECT=location.origin+location.pathname.replace(/index\.html$/,'');
 let profiles=LS.get('profiles',[]);
 let P=null,D=null;
@@ -1028,7 +1030,7 @@ async function lookup(w){
     const res={ph:e.phonetic||(phs.find(p=>p.text)||{}).text||'',audio:audio.startsWith('//')?'https:'+audio:audio,defs:defs.slice(0,6),
       syn:[...new Set((e.meanings||[]).flatMap(m=>m.synonyms||[]))].slice(0,6)};
     dict[w]=res;const ks=Object.keys(dict);if(ks.length>400)delete dict[ks[0]];LS.set('dict',dict);return res}catch(e){return null}}
-const APP_VERSION='2026-11-28.12';
+const APP_VERSION='2026-11-28.13';
 let tato=LS.get('tato',{});
 async function tatoeba(w){const k=key(w);if(!k)return [];if(tato[k])return tato[k];
   try{const r=await fetch('https://api.tatoeba.org/unstable/sentences?lang=eng&q='+encodeURIComponent(k)+'&trans:lang=spa&sort=relevance&limit=12');if(!r.ok)return [];
@@ -1299,7 +1301,7 @@ $('#o-save').onclick=()=>{
     const ow=LS.get('words',[]),op=LS.get('prog',{}),pend=LS.get('pending',[]);
     setWords(p.file,ow);for(const k in op)D.prog[p.file+'|'+k]=op[k];for(const o of pend)D.pending.push(Object.assign({},o,{file:p.file}));
     const t=LS.get('tok',null);if(t)LS.set('tok:'+p.id,t);
-    saveD();['words','prog','pending','tok'].forEach(LS.del);LS.set('cfg',{newPerDay:cfg.newPerDay,voice:cfg.voice,mode:cfg.mode})}
+    saveD();['words','prog','pending','tok'].forEach(LS.del);LS.set('cfg',{newPerDay:cfg.newPerDay,gramNew:cfg.gramNew,voice:cfg.voice,mode:cfg.mode})}
   if(hasTok()){afterSelect()}else login(false)};
 function acceptInvite(code){
   let inv;try{inv=JSON.parse(unb64u(code))}catch(e){toast('El enlace de invitación no es válido');return false}
@@ -1344,7 +1346,7 @@ function renderCfg(){
   $('#conn-state').textContent=hasTok()?'Conectado. Tu vocabulario es '+P.file+'.':'Sin conectar. Pulsa Conectar e inicia sesión con tu cuenta de Microsoft.';
   $('#connect').textContent=hasTok()?'Reconectar':'Conectar';
   $('#a-where').textContent=P.role==='owner'?'Propietario de la carpeta "'+P.folder+'" en tu OneDrive.':P.role==='managed'?'Usas la carpeta de '+P.admin+', con su sesión de Microsoft.':'Usas una carpeta compartida contigo por su propietario.';
-  $('#c-redir').value=REDIRECT;$('#folderbox').hidden=P.role!=='owner';if(P.role==='owner'&&document.activeElement!==$('#a-folder'))$('#a-folder').value=P.folder;$('#c-new').value=cfg.newPerDay;$('#invitebox').hidden=P.role!=='owner';$('#notesbox').hidden=P.role==='guest';if(document.activeElement!==$('#a-notes'))$('#a-notes').value=notesPath();
+  $('#c-redir').value=REDIRECT;$('#folderbox').hidden=P.role!=='owner';if(P.role==='owner'&&document.activeElement!==$('#a-folder'))$('#a-folder').value=P.folder;$('#c-new').value=cfg.newPerDay;$('#c-gnew').value=cfg.gramNew;$('#invitebox').hidden=P.role!=='owner';$('#notesbox').hidden=P.role==='guest';if(document.activeElement!==$('#a-notes'))$('#a-notes').value=notesPath();
   const me=(D.users||[]).find(u=>u.name===P.name);$('#a-share').checked=!!(me&&me.shared);
   const others=(D.users||[]).filter(u=>u.name!==P.name&&!u.removed);
   $('#a-others').textContent=others.length?'Usuarios: '+others.map(u=>u.name+(u.shared?' (comparte su vocabulario)':' (no comparte)')).join(', ')+'.':'Todavía no hay más usuarios en la carpeta.';
@@ -1354,7 +1356,7 @@ function renderCfg(){
   $('#a-version').textContent='Versión '+APP_VERSION+'. Si acabas de subir cambios a GitHub y no los ves, pulsa Buscar actualización.';
   $('#removeprof').hidden=false}
 if(synth)synth.onvoiceschanged=renderCfg;
-$('#savecfg').onclick=()=>{cfg.newPerDay=Math.max(0,parseInt($('#c-new').value)||0);cfg.voice=$('#c-voice').value;LS.set('cfg',cfg);renderStats();toast('Ajustes guardados')};
+$('#savecfg').onclick=()=>{cfg.newPerDay=Math.max(0,parseInt($('#c-new').value)||0);cfg.gramNew=Math.max(0,parseInt($('#c-gnew').value)||0);cfg.voice=$('#c-voice').value;LS.set('cfg',cfg);renderStats();toast('Ajustes guardados')};
 $('#connect').onclick=()=>login(false);
 $('#syncnow').onclick=()=>hasTok()?sync():toast('Primero pulsa Conectar');
 $('#status').onclick=()=>hasTok()?sync():(location.hash=P?'ajustes':'inicio');
@@ -1437,11 +1439,15 @@ const gk=q=>'gram|'+key(q);
 const gC=q=>D.prog[gk(q)];
 const gMastered=q=>((gC(q)||{}).ivl||0)>=60;
 const gNew=q=>{const c=gC(q);return !c||!c.reps&&!c.due};
-const GRAM_NEW=10;
-function gNewLeft(){const nd=LS.get('gNewDay:'+P.id,{d:'',n:0});return Math.max(0,GRAM_NEW-(nd.d===TODAY()?nd.n:0))}
+
+function gNewLeft(){const nd=LS.get('gNewDay:'+P.id,{d:'',n:0});return Math.max(0,(cfg.gramNew??15)-(nd.d===TODAY()?nd.n:0))}
 function gCountNew(){const nd=LS.get('gNewDay:'+P.id,{d:'',n:0});LS.set('gNewDay:'+P.id,{d:TODAY(),n:(nd.d===TODAY()?nd.n:0)+1})}
 const gList=()=>{const t=$('#g-topic').value,ty=$('#g-type').value;return (D.gram||[]).filter(g=>(!t||g.topic===t)&&(!ty||(ty==='gap'?!g.type:g.type===ty)))};
-function gDue(){const t=TODAY(),L=gList();return {rev:L.filter(g=>{const c=gC(g.q);return c&&c.due&&c.due<=t&&!gMastered(g.q)}),nw:L.filter(g=>gNew(g.q)).slice(0,gNewLeft())}}
+/* nuevos repartidos entre temas (y tipos), empezando por un tema distinto cada día */
+function gPickNew(L,n){if(n<=0)return [];const by=new Map();for(const g of L){if(!gNew(g.q))continue;const k=g.topic+'|'+(g.type||'');if(!by.has(k))by.set(k,[]);by.get(k).push(g)}
+  const keys=[...by.keys()].sort();if(!keys.length)return [];const off=Math.floor(Date.now()/864e5)%keys.length;const ord=keys.slice(off).concat(keys.slice(0,off));
+  const out=[];let i=0;while(out.length<n){let added=false;for(const k of ord){const a=by.get(k);if(a.length>i){out.push(a[i]);added=true;if(out.length>=n)break}}if(!added)break;i++}return out}
+function gDue(){const t=TODAY(),L=gList();return {rev:L.filter(g=>{const c=gC(g.q);return c&&c.due&&c.due<=t&&!gMastered(g.q)}),nw:gPickNew(L,gNewLeft())}}
 function renderGram(){if(!P)return;const G=D.gram||[];const topics=[...new Set(G.map(g=>g.topic))];
   const sel=$('#g-topic'),cur=sel.value;sel.innerHTML='<option value="">Todos los temas</option>'+topics.map(t=>'<option'+(t===cur?' selected':'')+'>'+esc(t)+'</option>').join('');
   const {rev,nw}=gDue(),L=gList();$('#g-due').textContent=rev.length+nw.length;$('#g-new').textContent=L.filter(g=>gNew(g.q)).length;
@@ -1450,8 +1456,8 @@ $('#g-topic').onchange=renderGram;$('#g-type').onchange=renderGram;
 const normA=s=>String(s||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[.!?;]+$/,'').replace(/,/g,' ').replace(/\s+/g,' ').trim();
 let GS=null;
 function gStart(practice){const L=gList();let q;
-  if(practice)q=shuffle(L.map(g=>g.q));else{const {rev,nw}=gDue();q=shuffle(rev.map(g=>g.q)).concat(nw.map(g=>g.q))}
-  if(!q.length){toast(practice?'No hay ejercicios con este tema':'Nada pendiente hoy. Prueba "Practicar todos".');return}
+  if(practice)q=shuffle(L.map(g=>g.q));else{const {rev,nw}=gDue();q=shuffle(rev.map(g=>g.q)).concat(shuffle(nw.map(g=>g.q)))}
+  if(!q.length){toast(practice?'No hay ejercicios con este filtro':(gNewLeft()<=0&&L.some(g=>gNew(g.q))?'Ya has hecho los '+(cfg.gramNew??15)+' ejercicios nuevos de hoy. Usa «Practicar todos» o sube el límite en Ajustes.':'Nada pendiente hoy. Prueba «Practicar todos».'));return}
   GS={q,i:0,total:q.length,practice,done:0,state:null,hist:[],view:null};$('#ghome').hidden=true;$('#gsession').hidden=false;$('#g-stop').hidden=false;gShow()}
 function gEnd(msg){GS=null;$('#gsession').hidden=true;$('#ghome').hidden=false;renderGram();if(DAY){DAY.stage++;return setTimeout(dayNext,200)}if(msg)toast(msg)}
 function gFill(g,ans){if(g.type)return String(ans);const parts=String(ans).split(',').map(x=>x.trim());let i=0;return g.q.replace(/\(([^)]*)\)\s*$/,'').replace(/_{2,}/g,()=>parts[Math.min(i++,parts.length-1)])}
