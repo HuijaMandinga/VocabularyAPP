@@ -1,0 +1,154 @@
+# Ejercicios B2.2 incluidos en la app
+
+Este archivo se carga automáticamente junto con tu Gramatica.md.
+Formato: `- pregunta ___ (pista) :: respuesta | alternativa :: explicación :: tema`
+Tipos especiales: `[orden] palabras / separadas / por barras` y `[corrige] frase con un error`.
+
+## Posición de adverbios
+
+- I ___ to the gym on Mondays. (usually / go) :: usually go :: Los adverbios de frecuencia van delante del verbo principal. :: Posición de adverbios
+- She ___ to Japan. (has / never / been) :: has never been :: Con un auxiliar, el adverbio va entre el auxiliar y el verbo principal. :: Posición de adverbios
+- You ___ forget to lock the door. (must / never) :: must never :: Con un modal, el adverbio va detrás del modal. :: Posición de adverbios
+- We ___ exhausted after the trip. (were / all) :: were all :: all y both van detrás de to be. :: Posición de adverbios
+- My parents ___ in Argentina. (both / live) :: both live :: all y both van delante del verbo principal. :: Posición de adverbios
+- I ___ the answer. (don't / still / know) :: still don't know :: still va delante del auxiliar negativo. :: Posición de adverbios
+- Have you ___ your homework ___? (finish / yet) :: finished, yet :: yet va al final de la frase en preguntas y negativas. Escribe las dos palabras separadas por coma. :: Posición de adverbios
+- She ___ the report. (has / already / finished) :: has already finished :: already va entre el auxiliar y el participio. :: Posición de adverbios
+- He ___ be at home now. (will / probably) :: will probably :: En afirmativa, probably va detrás de will: will probably. :: Posición de adverbios
+- They ___ come to the meeting. (definitely / won't) :: definitely won't :: En negativa, definitely y probably van delante de won't. :: Posición de adverbios
+- She ___ arrives on time. (hardly ever / hardly never) :: hardly ever :: hardly ya es negativo: hardly ever, nunca hardly never. :: Posición de adverbios
+- I've ___ been to Iceland. (never / ever) :: never :: En afirmativa, never; ever se usa en preguntas: Have you ever been...? :: Posición de adverbios
+- The film was ___ long. (incredibly / incredible) :: incredibly :: Los adverbios de grado van delante del adjetivo que modifican. :: Posición de adverbios
+- He speaks English ___. (very well / well very) :: very well :: Los adverbios de modo van al final, detrás del objeto. :: Posición de adverbios
+- Did you sleep ___? (good / well) :: well :: good es adjetivo; el adverbio es well. :: Posición de adverbios
+- I've been working really ___ lately. (hard / hardly) :: hard :: hard = mucho, con esfuerzo; hardly = apenas. :: Posición de adverbios
+- I can ___ hear you. The music is too loud. (hard / hardly) :: hardly :: hardly = apenas; va delante del verbo principal. :: Posición de adverbios
+- She arrived ___ for the interview. (late / lately) :: late :: late = tarde; lately = últimamente. :: Posición de adverbios
+- Have you seen any good films ___? (late / lately) :: lately :: lately = últimamente, normalmente con Present Perfect. :: Posición de adverbios
+- I'm ___ busy this week. (terribly / terrible) :: terribly :: Delante de un adjetivo necesitas el adverbio: terribly busy. :: Posición de adverbios
+- We ___ out on weekdays. (rarely / go) :: rarely go :: rarely y seldom van delante del verbo principal y ya tienen sentido negativo. :: Posición de adverbios
+- The children ___ asleep when we got home. (were / already) :: were already :: Con to be, already va detrás del verbo. :: Posición de adverbios
+- I ___ remember his name. (can't / still) :: still can't :: still va delante del modal negativo. :: Posición de adverbios
+- He ___ lies to me. (has / never) :: has never :: never va detrás del primer auxiliar. :: Posición de adverbios
+- [orden] always / she / late / is :: She is always late. :: Con to be, el adverbio de frecuencia va detrás. :: Posición de adverbios
+- [orden] I / my keys / lose / often :: I often lose my keys. :: Adverbio de frecuencia delante del verbo principal. :: Posición de adverbios
+- [orden] he / never / has / to Paris / been :: He has never been to Paris. :: never va entre el auxiliar y el participio. :: Posición de adverbios
+- [orden] she / fluently / speaks / German :: She speaks German fluently. :: Modo al final: nunca separes el verbo de su objeto (speaks German). :: Posición de adverbios
+- [orden] I / last night / slept / badly :: I slept badly last night. | Last night I slept badly. :: Orden habitual al final: modo + tiempo. :: Posición de adverbios
+- [orden] they / probably / be / will / late :: They will probably be late. | They'll probably be late. :: probably va detrás de will en afirmativa. :: Posición de adverbios
+- [orden] I / remember / can't / still / his name :: I still can't remember his name. :: still va delante del auxiliar o modal negativo. :: Posición de adverbios
+- [orden] have / you / finished / yet :: Have you finished yet? :: yet va al final de la pregunta. :: Posición de adverbios
+- [orden] the children / asleep / are / already :: The children are already asleep. :: Con to be, already va detrás del verbo. :: Posición de adverbios
+- [orden] she / carefully / the instructions / read :: She read the instructions carefully. :: Modo detrás del objeto. :: Posición de adverbios
+- [orden] he / hardly ever / eats / meat :: He hardly ever eats meat. :: hardly ever funciona como never: delante del verbo principal. :: Posición de adverbios
+- [orden] we / at home / in the evenings / usually / stay :: We usually stay at home in the evenings. | In the evenings we usually stay at home. :: Al final, primero el lugar y después el tiempo (at home in the evenings). :: Posición de adverbios
+- [orden] she / at 7 / to work / goes / every day :: She goes to work at 7 every day. | Every day she goes to work at 7. :: Lugar antes que tiempo; la hora concreta antes que la frecuencia. :: Posición de adverbios
+- [orden] unfortunately / the train / cancelled / was :: Unfortunately, the train was cancelled. | Unfortunately the train was cancelled. :: Los adverbios de comentario (unfortunately, luckily, apparently) suelen ir al principio. :: Posición de adverbios
+- [orden] I / quite / tired / feel / today :: I feel quite tired today. | Today I feel quite tired. :: quite va delante del adjetivo; today al final o al principio. :: Posición de adverbios
+- [orden] they / both / doctors / are :: They are both doctors. | They're both doctors. :: both va detrás de to be. :: Posición de adverbios
+- [orden] we / just / have / arrived :: We have just arrived. | We've just arrived. :: just va entre el auxiliar y el participio. :: Posición de adverbios
+- [orden] apparently / moving / is / to Canada / he :: Apparently, he is moving to Canada. | Apparently he is moving to Canada. | He is apparently moving to Canada. :: apparently suele ir al principio de la frase. :: Posición de adverbios
+- [corrige] I always am tired after work. :: I am always tired after work. | I'm always tired after work. :: Con to be, el adverbio va detrás: am always. :: Posición de adverbios
+- [corrige] She speaks very well English. :: She speaks English very well. :: No separes el verbo de su objeto: speaks English very well. :: Posición de adverbios
+- [corrige] We go every week to the cinema. :: We go to the cinema every week. | Every week we go to the cinema. :: Primero el lugar y después el tiempo. :: Posición de adverbios
+- [corrige] He doesn't still understand the problem. :: He still doesn't understand the problem. :: still va delante del auxiliar negativo. :: Posición de adverbios
+- [corrige] I have finished already my homework. :: I have already finished my homework. | I've already finished my homework. | I have finished my homework already. | I've finished my homework already. :: already va entre el auxiliar y el participio, o al final. :: Posición de adverbios
+- [corrige] They will come probably tomorrow. :: They will probably come tomorrow. | They'll probably come tomorrow. :: probably va detrás de will y delante del verbo principal. :: Posición de adverbios
+- [corrige] I hardly never eat fast food. :: I hardly ever eat fast food. :: hardly ya es negativo: hardly ever. :: Posición de adverbios
+- [corrige] She drives very carefully her car. :: She drives her car very carefully. :: El adverbio de modo va detrás del objeto. :: Posición de adverbios
+- [corrige] I have been working hardly all day. :: I have been working hard all day. | I've been working hard all day. :: hard = mucho, con esfuerzo; hardly = apenas. :: Posición de adverbios
+- [corrige] Often I am late for class. :: I am often late for class. | I'm often late for class. :: often va detrás de to be; al principio suena forzado. :: Posición de adverbios
+
+## Voz pasiva
+
+- English ___ all over the world. (speak) :: is spoken :: Pasiva en Present Simple: am/is/are + participio. :: Voz pasiva
+- The letters ___ every morning at nine. (deliver) :: are delivered :: Present Simple pasivo con sujeto plural: are + participio. :: Voz pasiva
+- The suspect ___ by the police right now. (question) :: is being questioned :: Present Continuous pasivo: is/are being + participio. :: Voz pasiva
+- Penicillin ___ by Alexander Fleming in 1928. (discover) :: was discovered :: Past Simple pasivo; by introduce quién lo hizo. :: Voz pasiva
+- The windows ___ when we arrived, so we waited outside. (clean) :: were being cleaned :: Past Continuous pasivo: was/were being + participio. :: Voz pasiva
+- My car ___! I can't find it anywhere. (steal) :: has been stolen :: Present Perfect pasivo: has/have been + participio. :: Voz pasiva
+- By the time we got there, all the tickets ___. (sell) :: had been sold :: Past Perfect pasivo: had been + participio. :: Voz pasiva
+- The results ___ next week. (announce) :: will be announced | are going to be announced :: Futuro pasivo: will be + participio. :: Voz pasiva
+- This form must ___ in black ink. (complete) :: be completed :: Modal + be + participio. :: Voz pasiva
+- The road might ___ by the snow tonight. (block) :: be blocked :: Modal + be + participio. :: Voz pasiva
+- The documents should ___ yesterday. (send) :: have been sent :: Modal en pasado pasivo: should have been + participio. :: Voz pasiva
+- I hate ___ what to do. (tell) :: being told :: Gerundio pasivo: being + participio (después de hate, like, enjoy...). :: Voz pasiva
+- She expects ___ for the job. (choose) :: to be chosen :: Infinitivo pasivo: to be + participio. :: Voz pasiva
+- I ___ a watch for my birthday. (give) :: was given :: Con dos objetos, lo normal es que la persona sea el sujeto: I was given... :: Voz pasiva
+- All the staff ___ a pay rise next month. (offer) :: will be offered | are going to be offered :: La persona como sujeto: They will be offered... :: Voz pasiva
+- It ___ that prices will rise again. (expect) :: is expected :: Pasiva impersonal: It is expected / said / believed that... :: Voz pasiva
+- The president is said ___ seriously ill. (be) :: to be :: Sujeto + is said to + infinitivo para el presente. :: Voz pasiva
+- The company is thought ___ millions last year. (lose) :: to have lost :: Sujeto + is thought to have + participio para el pasado. :: Voz pasiva
+- She is reported ___ the country last night. (leave) :: to have left :: to have + participio porque la acción es anterior. :: Voz pasiva
+- We're ___ our kitchen ___ next month. (have / paint) :: having, painted :: Causativa: have + objeto + participio (lo hace otra persona). Escribe las dos palabras separadas por coma. :: Voz pasiva
+- I ___ my hair ___ yesterday. (have / cut) :: had, cut :: Causativa en pasado: had + objeto + participio. :: Voz pasiva
+- You should ___ your eyes ___. (get / test) :: get, tested :: get + objeto + participio = have something done, más informal. :: Voz pasiva
+- Where did you ___ your car ___? (have / fix) :: have, fixed :: Pregunta causativa: did you have + objeto + participio. :: Voz pasiva
+- He ___ in a car accident last year. (get / injure) :: got injured | was injured :: get + participio es una pasiva informal para cosas que pasan de forma inesperada. :: Voz pasiva
+- The cake was decorated ___ fresh strawberries. (by / with) :: with :: with = instrumento o material; by = quién lo hace. :: Voz pasiva
+- The novel was written ___ a young Irish author. (by / with) :: by :: by introduce el agente (quién lo hizo). :: Voz pasiva
+- The house needs ___. It looks terrible. (paint) :: painting | to be painted :: need + -ing tiene sentido pasivo: needs painting = needs to be painted. :: Voz pasiva
+- Someone has stolen my wallet. → My wallet ___. :: has been stolen :: Present Perfect activo → has been + participio. :: Voz pasiva
+- They are repairing the lift. → The lift ___. :: is being repaired :: Present Continuous activo → is being + participio. :: Voz pasiva
+- People say that he is very rich. → He ___ very rich. :: is said to be :: Sujeto + is said to + infinitivo. :: Voz pasiva
+- They will deliver the parcel tomorrow. → The parcel ___ tomorrow. :: will be delivered :: will → will be + participio. :: Voz pasiva
+- Nobody has told me anything. → I ___ anything. :: haven't been told | have not been told :: Con nobody, la pasiva va en negativa con anything. :: Voz pasiva
+- A mechanic is going to check my car. → I'm going to ___ my car ___. :: have, checked | get, checked :: Causativa: have/get + objeto + participio. :: Voz pasiva
+- People believe the painting was stolen in 1990. → The painting ___ in 1990. :: is believed to have been stolen :: is believed to have been + participio: creencia presente sobre algo pasado y pasivo. :: Voz pasiva
+- [corrige] The bridge was build in 1890. :: The bridge was built in 1890. :: La pasiva necesita el participio: built. :: Voz pasiva
+- [corrige] The new airport is been built at the moment. :: The new airport is being built at the moment. :: Present Continuous pasivo: is being + participio. :: Voz pasiva
+- [corrige] My bike was stole last night. :: My bike was stolen last night. :: Participio de steal: stolen. :: Voz pasiva
+- [corrige] He is said that he is a millionaire. :: It is said that he is a millionaire. | He is said to be a millionaire. :: It is said that... o He is said to be..., pero no las dos mezcladas. :: Voz pasiva
+- [corrige] The meeting has been cancel. :: The meeting has been cancelled. | The meeting has been canceled. :: has been + participio: cancelled. :: Voz pasiva
+- [corrige] I was told it by my boss yesterday that I had the job. :: I was told by my boss yesterday that I had the job. | My boss told me yesterday that I had the job. :: Sobra it: I was told (by...) that... :: Voz pasiva
+- [corrige] The car needs to repair. :: The car needs repairing. | The car needs to be repaired. :: need + -ing o need to be + participio. :: Voz pasiva
+- [orden] built / was / in 1890 / the bridge :: The bridge was built in 1890. :: Sujeto + was + participio + complemento. :: Voz pasiva
+- [orden] being / the road / repaired / is :: The road is being repaired. :: is being + participio. :: Voz pasiva
+- [orden] had / my car / I / serviced / last week :: I had my car serviced last week. | Last week I had my car serviced. :: Causativa: had + objeto + participio. :: Voz pasiva
+- [orden] is / to be / he / believed / in Mexico :: He is believed to be in Mexico. :: Sujeto + is believed to be... :: Voz pasiva
+
+## Condicionales y wish
+
+- If you ___ water to 100 °C, it boils. (heat) :: heat :: Condicional cero: Present Simple en las dos partes (hecho general). :: Condicionales y wish
+- If I ___ the bus, I'll call you. (miss) :: miss :: 1er condicional: if + Present Simple → will. Nunca will después de if. :: Condicionales y wish
+- I'll lend you the money as long as you ___ it back next week. (pay) :: pay :: as long as / provided (that) funcionan como if: Present Simple. :: Condicionales y wish
+- Take an umbrella in case it ___. (rain) :: rains :: in case = por si acaso: Present Simple, nunca will. :: Condicionales y wish
+- ___ you hurry, you'll miss the train. (unless / if) :: Unless :: unless = if... not: Unless you hurry = If you don't hurry. :: Condicionales y wish
+- If I lived by the sea, I ___ every morning. (swim) :: would swim | 'd swim :: 2º condicional: if + Past Simple → would + infinitivo. :: Condicionales y wish
+- What would you do if you ___ the lottery? (win) :: won :: 2º condicional para situaciones imaginarias. :: Condicionales y wish
+- If she ___ harder, she would have passed the exam. (study) :: had studied | 'd studied :: 3er condicional: if + Past Perfect → would have + participio. :: Condicionales y wish
+- We ___ the match if our goalkeeper hadn't been injured. (win) :: would have won | 'd have won :: 3er condicional: would have + participio. :: Condicionales y wish
+- If I ___ to bed so late last night, I wouldn't be so tired now. (not go) :: hadn't gone | had not gone :: Mixto: pasado (Past Perfect) → consecuencia presente (would + infinitivo). :: Condicionales y wish
+- If he were more organised, he ___ the deadline yesterday. (not miss) :: wouldn't have missed | would not have missed :: Mixto: rasgo presente (were) → consecuencia pasada (would have + participio). :: Condicionales y wish
+- You can borrow my car provided that you ___ careful. (be) :: are :: provided (that) = solo si: Present Simple. :: Condicionales y wish
+- I'll go to the party ___ you come with me. (as long as / unless) :: as long as :: as long as = siempre que, con la condición de que. :: Condicionales y wish
+- If you ___ see Tom, tell him to call me. (should) :: should :: if + should = si por casualidad (más formal). :: Condicionales y wish
+- ___ I known you were coming, I would have cooked something. (Had / If) :: Had :: Inversión formal: Had I known = If I had known. :: Condicionales y wish
+- If it ___ for your help, I would have failed. (not be) :: hadn't been | had not been :: If it hadn't been for... = de no haber sido por... :: Condicionales y wish
+- I wish I ___ to the party last night. It sounds fun. (go) :: had gone | 'd gone :: Lamento sobre el pasado: wish + Past Perfect. :: Condicionales y wish
+- If only I ___ a car! I hate taking the bus. (have) :: had :: If only = I wish, más enfático: + Past Simple para el presente. :: Condicionales y wish
+- I wish it ___ raining. I want to go out. (stop) :: would stop | 'd stop :: wish + would para algo que quieres que cambie y no depende de ti. :: Condicionales y wish
+- I wish I ___ swim. (can) :: could :: wish + could para habilidades. :: Condicionales y wish
+- I'd rather you ___ smoke in here. (not) :: didn't :: would rather + otra persona + Past Simple. :: Condicionales y wish
+- It's time we ___ home. It's very late. (go) :: went :: It's time + sujeto + Past Simple. :: Condicionales y wish
+- Supposing you ___ your job, what would you do? (lose) :: lost :: Supposing = imagina que: como el 2º condicional. :: Condicionales y wish
+- I would have called you if I ___ your number. (have) :: had had | 'd had :: 3er condicional: had had es correcto (Past Perfect de have). :: Condicionales y wish
+- If I ___ you, I wouldn't trust him. (be) :: were | was :: Para dar consejos: If I were you (was es informal). :: Condicionales y wish
+- If you ___ me earlier, I could have helped you. (tell) :: had told | 'd told :: 3er condicional con could have + participio. :: Condicionales y wish
+- I don't have enough money, so I can't buy a new phone. → If I ___ enough money, I could buy a new phone. :: had :: Situación presente irreal → Past Simple. :: Condicionales y wish
+- I didn't know about the strike, so I went to work. → If I ___ about the strike, I wouldn't have gone to work. :: had known | 'd known :: Pasado irreal → Past Perfect. :: Condicionales y wish
+- I'm sorry I didn't study medicine. → I wish I ___ medicine. :: had studied | 'd studied :: Lamento pasado → wish + Past Perfect. :: Condicionales y wish
+- He isn't here because he missed the plane. → If he ___ the plane, he would be here now. :: hadn't missed | had not missed :: Mixto: causa pasada → resultado presente. :: Condicionales y wish
+- It's a pity I can't speak German. → I wish I ___ German. :: could speak | spoke :: wish + could / Past Simple para el presente. :: Condicionales y wish
+- My neighbour keeps playing loud music. → I wish my neighbour ___ playing loud music. :: would stop | 'd stop :: Queja sobre la conducta de otra persona → wish + would. :: Condicionales y wish
+- [corrige] If I will see her, I'll tell her. :: If I see her, I'll tell her. | If I see her, I will tell her. :: Nunca will después de if: If I see her... :: Condicionales y wish
+- [corrige] If I would have known, I would have helped you. :: If I had known, I would have helped you. | If I'd known, I would have helped you. | If I had known, I'd have helped you. :: Después de if va Past Perfect, no would have. :: Condicionales y wish
+- [corrige] I wish I would have more free time. :: I wish I had more free time. :: wish + Past Simple para el presente; wish + would solo para conductas de otros. :: Condicionales y wish
+- [corrige] Unless you don't study, you'll fail. :: Unless you study, you'll fail. | Unless you study, you will fail. | If you don't study, you'll fail. :: unless ya es negativo: no añadas don't. :: Condicionales y wish
+- [corrige] If I would be rich, I would travel more. :: If I were rich, I would travel more. | If I was rich, I would travel more. | If I were rich, I'd travel more. :: Después de if va Past Simple (were), no would. :: Condicionales y wish
+- [corrige] Take a jacket in case it will be cold. :: Take a jacket in case it is cold. | Take a jacket in case it's cold. | Take a jacket in case it gets cold. :: in case + Present Simple, nunca will. :: Condicionales y wish
+- [corrige] It's time we go home. :: It's time we went home. | It is time we went home. :: It's time + sujeto + Past Simple. :: Condicionales y wish
+- [orden] if / I / you / were / wouldn't / I / go :: If I were you, I wouldn't go. | I wouldn't go if I were you. :: Consejo: If I were you, I wouldn't... :: Condicionales y wish
+- [orden] had / I / known / I / would / have / come :: Had I known, I would have come. | I would have come had I known. :: Inversión formal: Had I known = If I had known. :: Condicionales y wish
+- [orden] wish / I / had / I / more time :: I wish I had more time. :: wish + Past Simple para el presente. :: Condicionales y wish
+- [orden] unless / it / rains / we / will / go :: We will go unless it rains. | Unless it rains, we will go. :: unless + Present Simple; will en la otra parte. :: Condicionales y wish
