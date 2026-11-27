@@ -1015,7 +1015,7 @@ async function lookup(w){
     const res={ph:e.phonetic||(phs.find(p=>p.text)||{}).text||'',audio:audio.startsWith('//')?'https:'+audio:audio,defs:defs.slice(0,6),
       syn:[...new Set((e.meanings||[]).flatMap(m=>m.synonyms||[]))].slice(0,6)};
     dict[w]=res;const ks=Object.keys(dict);if(ks.length>400)delete dict[ks[0]];LS.set('dict',dict);return res}catch(e){return null}}
-const APP_VERSION='2026-11-28.10';
+const APP_VERSION='2026-11-28.11';
 let tato=LS.get('tato',{});
 async function tatoeba(w){const k=key(w);if(!k)return [];if(tato[k])return tato[k];
   try{const r=await fetch('https://api.tatoeba.org/unstable/sentences?lang=eng&q='+encodeURIComponent(k)+'&trans:lang=spa&sort=relevance&limit=12');if(!r.ok)return [];
@@ -1588,7 +1588,7 @@ function showP(){if(!PS)return;if(PS.kind==='say')return sayShow();if(PS.i>=PS.q
   if(!st)h+='<div class="field"><textarea id="p-ans" autocapitalize="sentences" spellcheck="false" placeholder="'+(PS.kind==='rev'?'Tu traducción en inglés':'Escribe la frase')+'"></textarea><button class="mic" type="button" data-pact="mic" aria-label="Dictar">'+MIC+'</button></div>'+
     '<button class="pri big" type="button" data-pact="check" style="margin-top:10px">Comprobar</button><button class="ghost big" type="button" data-pact="reveal">No lo sé · Mostrar</button>';
   else{const target=PS.kind==='rev'?(st.best||tEn(it)):it;
-    h+='<div class="gres '+(st.ok?'ok':'ko')+' flip"><b>'+(st.ok?'✓ '+(st.r>=0.99?'Perfecto':'Muy bien'):(st.given?'✗ '+(st.r>=0.6?'Casi':'Diferente'):'Respuesta'))+(st.given?' · '+Math.round(st.r*100)+'% de coincidencia':'')+'</b>'+
+    h+='<div class="gres '+(st.ok?'ok':'ko')+' flip"><b>'+(st.ok?'✓ '+(st.mine?'Lo das por bueno':st.r>=0.99?'Perfecto':'Muy bien'):(st.given?'✗ '+(st.r>=0.6?'Casi':'Diferente'):'Respuesta'))+(st.given&&!st.mine?' · '+Math.round(st.r*100)+'% de coincidencia':'')+'</b>'+
       (st.given?'Escribiste: <i>'+esc(st.given)+'</i>':'')+'</div>'+
       '<p class="ex diff" style="margin-top:10px">'+(PS.kind==='dict'&&st.given?diffHTML(target,st.given):esc(target))+'</p>'+
       (PS.kind==='rev'?'<p class="note">'+esc(tEs(it))+'</p>':'')+
@@ -1615,7 +1615,7 @@ $('#pbox').addEventListener('click',async ev=>{const b=ev.target.closest('button
     const v=voices().find(v=>v.name===cfg.voice)||voices().find(v=>v.lang.replace('_','-')==='en-GB')||voices()[0];if(v)u.voice=v;u.rate=a==='slow'?0.7:0.95;synth.speak(u);return}
   if(a==='mic'){b.classList.add('rec');try{const alts=await listen('en-GB');const t=$('#p-ans');t.value=(t.value?t.value+' ':'')+alts[0]}catch(e){toast(e.message)}b.classList.remove('rec');return}
   if(a==='check')return pCheck(false);if(a==='reveal')return pCheck(true);
-  if(a==='mine'&&PS.state){PS.state.ok=true;PS.state.r=1;return showP()}
+  if(a==='mine'&&PS.state){PS.state.ok=true;PS.state.mine=true;return showP()}
   if(a==='cont')return pAdvance(PS.state&&PS.state.ok?2:0);
   if(b.dataset.pg!=null)return pAdvance(+b.dataset.pg)});
 $('#p-stop').onclick=()=>{DAY=null;const n=PS?PS.done:0;PS=null;location.hash='repasar';if(n)toast('Práctica terminada: '+n)};
