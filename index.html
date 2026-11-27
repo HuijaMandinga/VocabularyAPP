@@ -114,6 +114,8 @@ button:disabled{opacity:.5}
 .md .tw{overflow-x:auto;margin:10px 0}.md table{border-collapse:collapse;font-size:14px;min-width:100%}.md th,.md td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}.md th{background:var(--pri-soft)}
 .md hr{border:0;border-top:1px solid var(--line);margin:18px 0}.md img{max-width:100%;border-radius:8px;display:block;margin:8px 0}.md mark{background:#ffe68a;color:#111;border-radius:3px;padding:0 2px}
 .md a.wl{color:var(--pri);text-decoration:none;border-bottom:1px dashed var(--pri)}.md .tag{color:var(--pri);font-size:.9em}.md .fm{font-size:13px;color:var(--mute);margin:12px 0 0}
+.say-step{font:600 13px/1.3 Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px}.say-step:first-child{margin-top:2px}
+.ref .bad{background:var(--pri-soft);border-radius:4px;padding:0 2px;font-weight:600}
 .btnlink{display:inline-flex;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:10px;color:var(--pri);text-decoration:none;font-weight:600;font-size:14px;background:var(--card)}.btnlink[hidden]{display:none}
 .ntop{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.ntop a,.ntop button{flex:0 0 auto}
 nav a{font-size:10.5px}
@@ -257,6 +259,7 @@ nav{box-shadow:0 -6px 18px -12px rgba(20,30,90,.35)}
     <button class="ghost big" id="practice" type="button">Practicar todas (sin programar)</button>
     <label style="margin-top:22px">Más práctica</label>
     <button class="pri big" id="p-day" type="button">Repaso del día (palabras + gramática + traducciones)</button>
+    <button class="big" id="p-say" type="button" style="margin-top:8px">Dilo en inglés · tus propias frases</button>
     <div class="quickadd" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px">
       <button class="big" id="p-rev" type="button">Traducción inversa</button>
       <button class="big" id="p-dict" type="button">Dictado</button>
@@ -1004,7 +1007,7 @@ async function lookup(w){
     const res={ph:e.phonetic||(phs.find(p=>p.text)||{}).text||'',audio:audio.startsWith('//')?'https:'+audio:audio,defs:defs.slice(0,6),
       syn:[...new Set((e.meanings||[]).flatMap(m=>m.synonyms||[]))].slice(0,6)};
     dict[w]=res;const ks=Object.keys(dict);if(ks.length>400)delete dict[ks[0]];LS.set('dict',dict);return res}catch(e){return null}}
-const APP_VERSION='2026-11-28.4';
+const APP_VERSION='2026-11-28.5';
 let tato=LS.get('tato',{});
 async function tatoeba(w){const k=key(w);if(!k)return [];if(tato[k])return tato[k];
   try{const r=await fetch('https://api.tatoeba.org/unstable/sentences?lang=eng&q='+encodeURIComponent(k)+'&trans:lang=spa&sort=relevance&limit=12');if(!r.ok)return [];
@@ -1496,7 +1499,7 @@ function dictItems(){const m=new Map();const add=t=>{t=String(t||'').trim();if(t
   for(const e of words())add(e.ex);for(const t of D.trans||[])add(tEn(t));for(const g of D.gram||[])if(!/–/.test(g.q))add(gFill(g,g.a[0]));return [...m.values()]}
 function startDict(){const L=dictItems();if(!L.length){toast('Aún no hay frases para dictar: añade frases de ejemplo o traducciones');return}
   PS={kind:'dict',q:shuffle(L).slice(0,10),i:0,total:0,state:null,practice:true,done:0,keep:true};PS.total=PS.q.length;location.hash='practica';setTimeout(()=>{PS&&(PS.keep=false)},300);showP();setTimeout(()=>speak(PS.q[0]),400)}
-function showP(){if(!PS)return;if(PS.i>=PS.q.length)return endP();const it=PS.q[PS.i];
+function showP(){if(!PS)return;if(PS.kind==='say')return sayShow();if(PS.i>=PS.q.length)return endP();const it=PS.q[PS.i];
   $('#pbar').style.width=Math.round(PS.done/PS.total*100)+'%';$('#title').textContent=PS.kind==='rev'?'Traducción inversa':'Dictado';let h='';
   if(PS.kind==='rev'){h='<div class="card flip" style="min-height:0"><div class="kind">Traduce al inglés</div><div class="prompt">'+esc(tEs(it))+'</div>'}
   else h='<div class="card flip" style="min-height:0"><div class="kind">Dictado · escribe lo que oyes</div><div class="row" style="margin:6px 0 8px"><button type="button" data-pact="play">'+SPK+'Escuchar</button><button type="button" data-pact="slow">Más lento</button></div>';
@@ -1532,6 +1535,49 @@ $('#pbox').addEventListener('click',async ev=>{const b=ev.target.closest('button
   if(b.dataset.pg!=null)return pAdvance(+b.dataset.pg)});
 $('#p-stop').onclick=()=>{DAY=null;const n=PS?PS.done:0;PS=null;location.hash='repasar';if(n)toast('Práctica terminada: '+n)};
 $('#p-rev').onclick=()=>startRev(false);
+/* ---------- Dilo en inglés: frase propia en español → tu traducción → corrección ---------- */
+const IDEAS=['Siento llegar tarde, había muchísimo tráfico.','¿Te importaría bajar un poco la música?','Llevo dos años estudiando inglés por mi cuenta.','Si hubiera sabido que venías, habría preparado algo de cena.','Me han dicho que el restaurante cerró el mes pasado.','No me apetece nada salir esta noche.','¿Podrías recordarme a qué hora empieza la reunión?','Tendría que haberte llamado antes de venir.','Estoy deseando que lleguen las vacaciones.','Ya no trabajo allí; lo dejé en marzo.','¿Cuánto tiempo hace que vives aquí?','Te agradecería que me avisaras con antelación.','No estoy seguro de haberlo entendido bien.','Ojalá tuviera más tiempo para leer.','Ayer me arreglaron el coche en el taller.','Por mucho que lo intento, no me acuerdo de su nombre.','Deberías haberme dicho que no te encontrabas bien.','Acabo de terminar el informe que me pediste.','¿Te apetece tomar algo después del trabajo?','Me he dejado el móvil en casa.','Cuando era pequeño solía pasar los veranos en el pueblo.','Para cuando llegues, ya habremos cenado.','No hace falta que vengas si estás cansado.','Me cuesta acostumbrarme a levantarme tan temprano.','¿Me puedes echar una mano con la mudanza el sábado?','Estaba a punto de llamarte.','Prefiero que lo hablemos en persona.','Me han vuelto a subir el alquiler.','Hace siglos que no nos vemos.','Si no te importa, me quedo un rato más.','Me están pintando la casa, así que está todo patas arriba.','Dudo que lleguemos a tiempo.','Lo que más me gusta de mi trabajo es que nunca es aburrido.','No sabía que hablabas alemán.','¿Has visto mis gafas? No las encuentro por ningún lado.'];
+function startSay(){PS={kind:'say',q:[1],i:0,total:1,done:0,keep:true,say:{es:'',en:'',res:null}};location.hash='practica';setTimeout(()=>{PS&&(PS.keep=false)},300);sayShow()}
+function applyLT(text,matches){let out=text;for(const m of matches.slice().sort((a,b)=>b.offset-a.offset)){const r=(m.replacements||[])[0];if(r&&r.value!=null)out=out.slice(0,m.offset)+r.value+out.slice(m.offset+m.length)}return out}
+function sayShow(){const s=PS.say;$('#title').textContent='Dilo en inglés';$('#pbar').style.width=(s.res&&!s.res.loading?100:0)+'%';let h='<div class="card flip" style="min-height:0">';
+  if(!s.res||s.res.loading){
+    h+='<div class="say-step">1 · Lo que quieres decir, en español</div><div class="field"><textarea id="s-es" autocapitalize="sentences" placeholder="Ej.: Me cuesta concentrarme cuando hay ruido">'+esc(s.es)+'</textarea><button class="mic" type="button" data-sact="mices" aria-label="Dictar en español">'+MIC+'</button></div>'+
+      '<button class="ghost sm" type="button" data-sact="idea" style="margin-top:6px">💡 Dame una idea</button>'+
+      '<div class="say-step">2 · Tradúcelo tú al inglés</div><div class="field"><textarea id="s-en" autocapitalize="sentences" spellcheck="false" placeholder="Your translation…">'+esc(s.en)+'</textarea><button class="mic" type="button" data-sact="micen" aria-label="Dictar en inglés">'+MIC+'</button></div>'+
+      (s.res&&s.res.loading?'<p class="note" style="margin-top:10px">Corrigiendo…</p>':'<button class="pri big" type="button" data-sact="check" style="margin-top:10px">Corregir</button><button class="ghost big" type="button" data-sact="reveal">No sé decirlo · Ver una traducción</button>')}
+  else{const r=s.res;
+    h+='<div class="kind">Lo que querías decir</div><div class="prompt" style="font-size:18px">'+esc(s.es)+'</div>';
+    if(s.en){h+='<div class="say-step">Tu versión</div><p class="ex" style="font-size:17px;margin:0">'+esc(s.en)+'</p>';
+      h+='<div class="say-step">Corrector de gramática y ortografía</div>'+(r.ltErr?'<p class="note">'+esc(r.ltErr)+'</p>':ltHTML(s.en,r.lt||[],''))}
+    if(r.ref){h+='<div class="say-step">Traducción automática de referencia</div><p class="ex ref" style="font-size:17px;margin:0">'+(s.en?diffHTML(r.ref,s.en):esc(r.ref))+'</p>';
+      if(s.en)h+='<p class="note" style="margin:4px 0 0">Parecido con tu versión: '+Math.round(similarity(r.ref,s.en)*100)+'%. Resaltado, lo que la referencia dice distinto. Si tu frase es correcta y dice lo mismo, también vale: hay muchas formas de decirlo.</p>'}
+    else if(r.refErr)h+='<p class="note">'+esc(r.refErr)+'</p>';
+    h+='<div class="say-step">Tu frase final (puedes editarla)</div><textarea id="s-final" autocapitalize="sentences" spellcheck="false">'+esc(r.final||'')+'</textarea>'+
+      '<div class="tools"><button type="button" data-sact="say">'+SPK+'Escuchar</button>'+(r.ref&&s.en?'<button type="button" data-sact="useref">Usar la referencia</button>':'')+'<a href="'+esc(gtUrl(s.es,'es-en'))+'" target="_blank" rel="noopener">Google Traductor</a></div>'+
+      '<button class="pri big" type="button" data-sact="save" style="margin-top:10px"'+(r.saved?' disabled':'')+'>'+(r.saved?'✓ Guardada en tus frases':'Guardar en mis frases')+'</button>'+
+      '<p class="note" style="margin:6px 0 0">Las frases guardadas van a tu historial de traducciones y aparecen en <b>Traducción inversa</b> y en el repaso del día.</p>'}
+  h+='</div>';if(s.res&&!s.res.loading)h+='<button class="big" type="button" data-sact="next" style="margin-top:12px">Otra frase</button>';
+  $('#pbox').innerHTML=h;
+  if(!s.res){const a=$('#s-es'),b=$('#s-en');a.oninput=()=>s.es=a.value;b.oninput=()=>s.en=b.value}}
+async function sayCheck(reveal){const s=PS.say;s.es=$('#s-es').value.trim();s.en=reveal?'':$('#s-en').value.trim();
+  if(!s.es){toast('Escribe primero lo que quieres decir en español');return}if(!reveal&&!s.en){toast('Escribe tu traducción o pulsa "No sé decirlo"');return}
+  if(s.es.length>450){toast('Máximo unos 450 caracteres');return}
+  s.res={loading:true};sayShow();const me=PS;
+  const [tr,lt]=await Promise.allSettled([translate(s.es,'es-en'),s.en?ltCheck(s.en):Promise.resolve([])]);if(PS!==me)return;
+  const r={};if(tr.status==='fulfilled')r.ref=tr.value.main;else r.refErr=tr.reason.message;
+  if(lt.status==='fulfilled')r.lt=lt.value;else r.ltErr=lt.reason.message;
+  r.final=s.en?(r.lt&&r.lt.length?applyLT(s.en,r.lt):s.en):(r.ref||'');s.res=r;
+  if(s.en)logAct('t',!(r.lt&&r.lt.length)&&(!r.ref||similarity(r.ref,s.en)>=0.6));sayShow();window.scrollTo(0,0)}
+$('#pbox').addEventListener('click',async ev=>{const b=ev.target.closest('[data-sact]');if(!b||!PS||PS.kind!=='say')return;const s=PS.say,a=b.dataset.sact;
+  if(a==='idea'){const pool=IDEAS.filter(x=>x!==s.es);s.es=pool[Math.floor(Math.random()*pool.length)];const t=$('#s-es');t.value=s.es;$('#s-en').value='';s.en='';return}
+  if(a==='mices'||a==='micen'){b.classList.add('rec');try{const alts=await listen(a==='mices'?'es-ES':'en-GB');const t=$(a==='mices'?'#s-es':'#s-en');t.value=(t.value?t.value+' ':'')+alts[0];if(a==='mices')s.es=t.value;else s.en=t.value}catch(e){toast(e.message)}b.classList.remove('rec');return}
+  if(a==='check')return sayCheck(false);if(a==='reveal')return sayCheck(true);
+  if(a==='say')return speak(($('#s-final')||{}).value||'');
+  if(a==='useref'){$('#s-final').value=s.res.ref;return}
+  if(a==='save'){const fin=($('#s-final').value||'').trim();if(!fin){toast('La frase final está vacía');return}
+    const t={src:s.es,tr:fin,dir:'es-en',d:TODAY()};transLocal({op:'add',k:tKey(t),t});s.res.final=fin;s.res.saved=true;PS.done=1;sayShow();toast('Guardada. La practicarás en Traducción inversa');return}
+  if(a==='next'){PS.say={es:'',en:'',res:null};sayShow();window.scrollTo(0,0);setTimeout(()=>{if(!coarse)$('#s-es').focus()},50)}});
+$('#p-say').onclick=startSay;
 $('#p-dict').onclick=()=>startDict();
 function dayNext(){if(!DAY)return;
   if(DAY.stage===0){location.hash='repasar';$('#r-src').value='';$('#r-tag').value='';const {rev,nw}=dueList('','');if(rev.length+nw.length){toast('1/3 · Palabras');return startSession(false)}DAY.stage++}
