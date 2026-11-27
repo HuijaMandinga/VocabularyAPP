@@ -35,7 +35,7 @@ h2{font:600 18px/1.2 Inter,sans-serif;margin:22px 0 10px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--mute)}.dot.ok{background:var(--g3)}.dot.err{background:var(--g0)}.dot.busy{background:var(--g1)}
 .view{display:none}.view.on{display:block}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav a{flex:1;max-width:120px;text-align:center;padding:10px 2px 12px;color:var(--mute);text-decoration:none;font-size:12px;font-weight:500}
+nav a{flex:1;max-width:110px;text-align:center;padding:10px 1px 12px;color:var(--mute);text-decoration:none;font-size:11px;font-weight:500}
 nav a svg{display:block;margin:0 auto 3px;width:24px;height:24px}
 nav a.on{color:var(--pri)}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 14px}
@@ -132,7 +132,11 @@ body.kb .card .field{margin-top:6px!important}
 .gres.ok{background:color-mix(in srgb,var(--g3) 14%,transparent)}.gres.ko{background:color-mix(in srgb,var(--g0) 12%,transparent)}
 .gres b{display:block;font-size:16px;margin-bottom:4px}
 .grades .rec{outline:3px solid var(--ink);outline-offset:2px}
-.quickadd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.quickadd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tdir{display:flex;gap:8px;align-items:center}.tdir button{flex:1}.tdir #t-swap{flex:0 0 52px;font-size:20px}
+.tres{font:500 22px/1.4 Literata,Georgia,serif;margin:4px 0 6px}
+.talt{color:var(--mute);font-size:14px;margin:2px 0}
+.titem .o{font-weight:600}.titem .t{color:var(--mute)}.titem .d{font-size:12px;color:var(--mute)}
 .quickadd button{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--pri-soft);border-color:transparent;color:var(--pri);min-height:58px}
 #fab{position:fixed;right:max(16px,calc(50vw - 264px));bottom:calc(78px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;padding:0;background:var(--pri);border:0;color:var(--on-pri);display:grid;place-items:center;box-shadow:0 8px 22px -8px rgba(30,40,140,.6);z-index:6}
 #fab[hidden]{display:none}
@@ -211,6 +215,7 @@ nav{box-shadow:0 -6px 18px -12px rgba(20,30,90,.35)}
     <label style="margin-top:22px">Añadir palabra nueva</label>
     <div class="quickadd">
       <button class="big" id="qa-write" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Escribir</button>
+      <button class="big" id="qa-tr" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h9M8.5 3v2M6 5c.5 4 3 7 6 8M11 5c-.5 3-3 6-6 8"/><path d="M13 21l4-10 4 10M14.5 17h5"/></svg>Traducir</button>
       <button class="big" id="qa-speak" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Dictar</button>
     </div>
   </div>
@@ -247,6 +252,19 @@ nav{box-shadow:0 -6px 18px -12px rgba(20,30,90,.35)}
     <button class="pri big" type="submit" id="save" style="margin-top:20px">Guardar palabra</button>
     <button class="ghost big" type="button" id="cancel-edit" hidden>Cancelar edición</button>
   </form>
+</section>
+
+<!-- TRADUCIR -->
+<section class="view" id="v-traducir">
+  <div class="tdir"><button type="button" id="t-dir">Inglés → Español</button><button type="button" id="t-swap" aria-label="Cambiar dirección">⇄</button></div>
+  <div class="field" style="margin-top:10px"><textarea id="t-in" placeholder="Escribe o dicta una palabra o una frase"></textarea><button class="mic" type="button" id="t-mic" aria-label="Dictar"></button></div>
+  <button class="pri big" id="t-go" type="button">Traducir</button>
+  <div id="t-out"></div>
+  <h2>Historial</h2>
+  <input id="t-q" type="search" placeholder="Buscar en el historial…">
+  <p class="note" id="t-count"></p>
+  <div class="list" id="t-hist"></div>
+  <p class="credit">Traducción automática de MyMemory (gratis hasta unos 5.000 caracteres al día).</p>
 </section>
 
 <!-- GRAMÁTICA -->
@@ -357,6 +375,7 @@ nav{box-shadow:0 -6px 18px -12px rgba(20,30,90,.35)}
 <nav id="nav">
   <a href="#repasar" data-v="repasar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="6" width="14" height="14" rx="2.5"/><path d="M7 3h11.5A2.5 2.5 0 0 1 21 5.5V17"/></svg>Repasar</a>
   <a href="#anadir" data-v="anadir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Añadir</a>
+  <a href="#traducir" data-v="traducir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h9M8.5 3v2M6 5c.5 4 3 7 6 8M11 5c-.5 3-3 6-6 8"/><path d="M13 21l4-10 4 10M14.5 17h5"/></svg>Traducir</a>
   <a href="#gramatica" data-v="gramatica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h6M8 11h4"/></svg>Gramática</a>
   <a href="#palabras" data-v="palabras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>Palabras</a>
   <a href="#ajustes" data-v="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Ajustes</a>
@@ -512,12 +531,73 @@ async function sync(silent){
     const cur=await readFile(D.active);
     if(cur.text!=null)setWords(D.active,parseMd(cur.text));
     else if(D.active===P.file){await writeFile(P.file,HEADER,null);setWords(P.file,[])}
+    try{await syncTrans()}catch(e){}
     await syncProg();
     saveD();LS.set('lastSync',Date.now());setStatus('ok','Sincronizado');renderAll();if(location.hash==='#ajustes')renderCfg()
   }catch(e){
     if(e.auth){setStatus('err','Vuelve a conectar');if(!silent)toast('La sesión ha caducado: pulsa Conectar en Ajustes')}
     else{setStatus('err',e.removed?'Usuario eliminado':e.forbidden?'Sin acceso':'Error');if(!silent||e.removed)toast(e.removed?e.message:'Error: '+e.message)}
   }finally{syncing=false;if(again){again=false;sync(true)}}}
+/* ---------- traducciones ---------- */
+const transFile=()=>'Traducciones-'+P.name+'.md';
+const tKey=t=>t.dir+'|'+key(t.src);
+const tClean=x=>String(x||'').replace(/::/g,':').replace(/\s*\n\s*/g,' ').trim();
+const tLine=t=>'- '+[t.src,t.tr,t.dir,t.d].map(tClean).join(' :: ');
+function parseTrans(text){const out=[],seen=new Set();for(const l of String(text||'').split(/\r?\n/)){const m=l.match(/^\s*[-*+]\s+(.*::.*)$/);if(!m)continue;
+  const f=m[1].split('::').map(x=>x.trim());if(!f[0]||!f[1])continue;const t={src:f[0],tr:f[1],dir:f[2]==='es-en'?'es-en':'en-es',d:f[3]||''};if(!seen.has(tKey(t))){seen.add(tKey(t));out.push(t)}}return out}
+async function syncTrans(){
+  let {text,etag}=await readFile(transFile());
+  for(let i=0;i<4&&(D.transPend||[]).length;i++){const ops=D.transPend.slice();
+    let lines=(text==null?'# Traducciones de '+P.name+'\n\nGuardadas automáticamente desde la app de vocabulario. Formato: `- original :: traducción :: dirección :: fecha`\n\n## Historial\n':text).replace(/\s+$/,'').split(/\r?\n/);
+    const idx=k=>lines.findIndex(l=>{const x=parseTrans(l)[0];return x&&tKey(x)===k});
+    for(const o of ops){const i2=idx(o.k);if(o.op==='add'){if(i2<0)lines.push(tLine(o.t))}else if(o.op==='del'&&i2>=0)lines.splice(i2,1)}
+    const out=lines.join('\n')+'\n';const r=await writeFile(transFile(),out,etag);
+    if(r.conflict){({text,etag}=await readFile(transFile()));continue}
+    text=out;etag=r.etag;D.transPend=D.transPend.slice(ops.length)}
+  if(text!=null)D.trans=parseTrans(text);saveD()}
+function transLocal(op){D.trans=D.trans||[];D.transPend=D.transPend||[];
+  if(op.op==='add'){if(!D.trans.some(t=>tKey(t)===op.k))D.trans.push(op.t)}else D.trans=D.trans.filter(t=>tKey(t)!==op.k);
+  D.transPend.push(op);saveD();renderTrans();if(hasTok()&&navigator.onLine)syncTrans().catch(()=>{})}
+let tDir=LS.get('tDir','en-es'),tLast=null;
+function renderTransDir(){$('#t-dir').textContent=tDir==='en-es'?'Inglés → Español':'Español → Inglés'}
+async function translate(text,dir){const pair=dir==='en-es'?'en|es':'es|en';
+  const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair='+pair);
+  const j=await r.json().catch(()=>({}));const main=(j.responseData||{}).translatedText||'';
+  if(j.quotaFinished||/MYMEMORY WARNING/i.test(main))throw new Error('Se ha agotado la traducción gratuita de hoy. Vuelve a intentarlo mañana.');
+  if(!r.ok||!main)throw new Error('El traductor no responde ahora mismo');
+  const alts=[...new Set((j.matches||[]).filter(m=>(m.match||0)>=0.7&&m.translation).map(m=>m.translation.trim()))].filter(t=>key(t)!==key(main)).slice(0,3);
+  return {main:main.trim(),alts}}
+const tEn=t=>t.dir==='en-es'?t.src:t.tr, tEs=t=>t.dir==='en-es'?t.tr:t.src;
+function renderTOut(){const t=tLast;if(!t){$('#t-out').innerHTML='';return}const en=tEn(t),short=en.split(/\s+/).length<=4;
+  $('#t-out').innerHTML='<div class="card flip" style="margin-top:12px;min-height:0"><div class="kind">'+(t.dir==='en-es'?'Español':'English')+'</div><div class="tres">'+esc(t.tr)+'</div>'+
+    (t.alts&&t.alts.length?t.alts.map(a=>'<div class="talt">· '+esc(a)+'</div>').join(''):'')+
+    '<div class="tools"><button type="button" data-tact="say">'+SPK+'Escuchar inglés</button><button type="button" data-tact="copy">Copiar</button><button type="button" data-tact="vocab">Añadir al vocabulario</button>'+
+    (short?'<a href="'+esc(wrUrl(en))+'" target="_blank" rel="noopener">WordReference</a>':'')+'</div><p class="note" style="margin:8px 0 0">Guardada en tu historial.</p></div>'}
+function renderTrans(){if(!P)return;renderTransDir();const q=key($('#t-q').value);const L=(D.trans||[]).filter(t=>!q||key(t.src).includes(q)||key(t.tr).includes(q)).slice().reverse();
+  $('#t-count').textContent=(D.trans||[]).length?(D.trans||[]).length+' traducciones guardadas en '+transFile():'';
+  $('#t-hist').innerHTML=L.slice(0,200).map(t=>'<div class="item titem" data-k="'+esc(tKey(t))+'"><div class="o">'+esc(t.src)+'</div><div class="t">'+esc(t.tr)+'</div><div class="d">'+(t.dir==='en-es'?'EN → ES':'ES → EN')+(t.d?' · '+esc(t.d):'')+'</div>'+
+    '<div class="more"><div class="tools"><button type="button" data-hact="say">'+SPK+'</button><button type="button" data-hact="vocab">Añadir al vocabulario</button><button type="button" data-hact="del">Borrar</button></div></div></div>').join('')||'<p class="note">Aún no has traducido nada.</p>'}
+function toVocab(t){const en=tEn(t),es=tEs(t);resetForm();location.hash='anadir';
+  setTimeout(()=>{if(en.split(/\s+/).length<=5){$('#f-w').value=en.toLowerCase().replace(/[.!?]+$/,'');$('#f-tr').value=es;onWord()}else{$('#f-ex').value=en;$('#f-tr').value='';shareChips(en)}},150)}
+$('#t-dir').onclick=$('#t-swap').onclick=()=>{tDir=tDir==='en-es'?'es-en':'en-es';LS.set('tDir',tDir);renderTransDir()};
+$('#t-mic').innerHTML=MIC;
+$('#t-mic').onclick=async()=>{const b=$('#t-mic');b.classList.add('rec');try{const alts=await listen(tDir==='en-es'?'en-GB':'es-ES');$('#t-in').value=alts[0]}catch(e){toast(e.message)}b.classList.remove('rec')};
+$('#t-go').onclick=async()=>{const text=$('#t-in').value.trim();if(!text){toast('Escribe algo para traducir');return}if(text.length>450){toast('Máximo unos 450 caracteres por traducción');return}
+  const b=$('#t-go');b.disabled=true;b.textContent='Traduciendo…';
+  try{const r=await translate(text,tDir);tLast={src:text,tr:r.main,dir:tDir,d:TODAY(),alts:r.alts};renderTOut();
+    transLocal({op:'add',k:tKey(tLast),t:{src:tLast.src,tr:tLast.tr,dir:tLast.dir,d:tLast.d}})}
+  catch(e){toast(e.message)}b.disabled=false;b.textContent='Traducir'};
+$('#t-in').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#t-go').click()}});
+$('#t-out').onclick=async e=>{const b=e.target.closest('button');if(!b||!tLast)return;const a=b.dataset.tact;
+  if(a==='say')speak(tEn(tLast));else if(a==='vocab')toVocab(tLast);
+  else if(a==='copy'){try{await navigator.clipboard.writeText(tLast.tr);toast('Copiado')}catch(err){toast('No se pudo copiar')}}};
+$('#t-q').oninput=renderTrans;
+$('#t-hist').onclick=e=>{const it=e.target.closest('.item');if(!it)return;const t=(D.trans||[]).find(x=>tKey(x)===it.dataset.k);const b=e.target.closest('button');
+  if(!b){it.classList.toggle('open');return}if(!t)return;const a=b.dataset.hact;
+  if(a==='say')speak(tEn(t));else if(a==='vocab')toVocab(t);
+  else if(a==='del'){if(b.dataset.sure){transLocal({op:'del',k:tKey(t)});toast('Borrada')}else{b.dataset.sure=1;b.textContent='¿Seguro? Toca otra vez';b.style.color='var(--g0)'}}};
+$('#qa-tr').onclick=()=>{location.hash='traducir';setTimeout(()=>{if(!matchMedia('(pointer:coarse)').matches)$('#t-in').focus()},200)};
+
 async function syncProg(){
   for(let i=0;i<4;i++){
     const pr=await readFile(progName());let remote={};
@@ -539,7 +619,7 @@ async function lookup(w){
     const res={ph:e.phonetic||(phs.find(p=>p.text)||{}).text||'',audio:audio.startsWith('//')?'https:'+audio:audio,defs:defs.slice(0,6),
       syn:[...new Set((e.meanings||[]).flatMap(m=>m.synonyms||[]))].slice(0,6)};
     dict[w]=res;const ks=Object.keys(dict);if(ks.length>400)delete dict[ks[0]];LS.set('dict',dict);return res}catch(e){return null}}
-const APP_VERSION='2026-11-27.7';
+const APP_VERSION='2026-11-27.8';
 let tato=LS.get('tato',{});
 async function tatoeba(w){const k=key(w);if(!k)return [];if(tato[k])return tato[k];
   try{const r=await fetch('https://api.tatoeba.org/unstable/sentences?lang=eng&q='+encodeURIComponent(k)+'&trans:lang=spa&sort=relevance&limit=12');if(!r.ok)return [];
@@ -985,14 +1065,14 @@ function renderAll(){if(!P)return;const W=words(),srcs=[...new Set(W.map(e=>e.sr
   renderStats();renderList();renderGram();if(!editing)renderTagChips()}
 function renderHeader(){$('#who').hidden=!P;if(P)$('#who').textContent=P.name+' ▾';$('#nav').hidden=!P||!hasTok();if(!P)setStatus('','')}
 $('#who').onclick=()=>$('#switchuser').onclick();
-const TITLES={inicio:'Vocabulario',repasar:'Repasar',anadir:'Añadir palabra',gramatica:'Gramática',palabras:'Mis palabras',ajustes:'Ajustes'};
+const TITLES={inicio:'Vocabulario',repasar:'Repasar',anadir:'Añadir palabra',traducir:'Traducir',gramatica:'Gramática',palabras:'Mis palabras',ajustes:'Ajustes'};
 function route(){let v=(location.hash||'#repasar').slice(1);let name=TITLES[v]?v:'repasar';
   if(!P||(!hasTok()&&name!=='ajustes'))name='inicio';
   $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+name));
   $$('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===name));
   $('#title').textContent=TITLES[name];$('#fab').hidden=name!=='palabras';
   if(P&&hasTok()&&name!=='inicio'&&Date.now()-(LS.get('lastSync',0))>60000)sync(true);
-  if(name==='inicio')renderInicio();if(name==='ajustes')renderCfg();if(name==='palabras')renderList();if(name==='gramatica')renderGram();renderHeader();window.scrollTo(0,0)}
+  if(name==='inicio')renderInicio();if(name==='ajustes')renderCfg();if(name==='palabras')renderList();if(name==='gramatica')renderGram();if(name==='traducir')renderTrans();renderHeader();window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 /* ---------- teclado en el móvil ---------- */
 const coarse=matchMedia('(pointer:coarse)').matches;
