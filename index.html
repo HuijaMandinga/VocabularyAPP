@@ -290,16 +290,16 @@ nav{box-shadow:0 -6px 18px -12px rgba(20,30,90,.35)}
     <p class="note" id="add-target"></p>
     <div id="chipsbox" hidden><label>Toca la palabra que quieres guardar</label><div class="chips" id="sharechips"></div></div>
     <label for="f-w">Palabra o expresión (inglés)</label>
-    <div class="field"><input id="f-w" required autocapitalize="none" spellcheck="false" placeholder="p. ej. ephemeral, give up"><button class="mic" type="button" data-mic="f-w" data-lang="en-GB" aria-label="Dictar palabra"></button></div>
+    <div class="field"><input id="f-w" lang="en" required autocapitalize="none" spellcheck="false" placeholder="p. ej. ephemeral, give up"><button class="mic" type="button" data-mic="f-w" data-lang="en-GB" aria-label="Dictar palabra"></button></div>
     <div id="dupe" class="note" hidden></div>
     <div id="dictbox"></div>
     <div id="tatobox"></div>
     <label for="f-tr">Traducción</label>
-    <div class="field"><input id="f-tr" placeholder="efímero"><button class="mic" type="button" data-mic="f-tr" data-lang="es-ES" aria-label="Dictar traducción"></button></div>
+    <div class="field"><input id="f-tr" lang="es" placeholder="efímero"><button class="mic" type="button" data-mic="f-tr" data-lang="es-ES" aria-label="Dictar traducción"></button></div>
     <label for="f-def">Definición (inglés)</label>
-    <textarea id="f-def" placeholder="Toca una definición del diccionario o escríbela"></textarea>
+    <textarea id="f-def" lang="en" placeholder="Toca una definición del diccionario o escríbela"></textarea>
     <label for="f-ex">Frase donde la encontraste</label>
-    <div class="field"><textarea id="f-ex" placeholder="&quot;It was an ephemeral moment.&quot;"></textarea><button class="mic" type="button" data-mic="f-ex" data-lang="en-GB" aria-label="Dictar frase"></button></div>
+    <div class="field"><textarea id="f-ex" lang="en" placeholder="&quot;It was an ephemeral moment.&quot;"></textarea><button class="mic" type="button" data-mic="f-ex" data-lang="en-GB" aria-label="Dictar frase"></button></div>
     <label for="f-src">Fuente</label>
     <input id="f-src" list="srclist" placeholder="Novela, p. 34 · EF B2.2 File 2A">
     <datalist id="srclist"></datalist>
@@ -823,7 +823,7 @@ $('#t-ocr').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.oact==='say'&&ocrWordRes)return speak(tEn(ocrWordRes.t));
   if(b.dataset.oact==='vocab'&&ocrWordRes){const t=ocrWordRes.t,sent=ocrWordRes.sent;resetForm();location.hash='anadir';
     setTimeout(()=>{$('#f-w').value=tEn(t).toLowerCase();$('#f-tr').value=tEs(t);if(sent&&tDir==='en-es')$('#f-ex').value=sent;onWord()},150)}};
-function renderTransDir(){$('#t-dir').textContent=tDir==='en-es'?'Inglés → Español':'Español → Inglés'}
+function renderTransDir(){$('#t-dir').textContent=tDir==='en-es'?'Inglés → Español':'Español → Inglés';$('#t-in').lang=tDir==='en-es'?'en':'es'}
 async function translate(text,dir){const pair=dir==='en-es'?'en|es':'es|en';
   const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair='+pair);
   const j=await r.json().catch(()=>({}));const main=(j.responseData||{}).translatedText||'';
@@ -1030,7 +1030,7 @@ async function lookup(w){
     const res={ph:e.phonetic||(phs.find(p=>p.text)||{}).text||'',audio:audio.startsWith('//')?'https:'+audio:audio,defs:defs.slice(0,6),
       syn:[...new Set((e.meanings||[]).flatMap(m=>m.synonyms||[]))].slice(0,6)};
     dict[w]=res;const ks=Object.keys(dict);if(ks.length>400)delete dict[ks[0]];LS.set('dict',dict);return res}catch(e){return null}}
-const APP_VERSION='2026-11-28.13';
+const APP_VERSION='2026-11-28.14';
 let tato=LS.get('tato',{});
 async function tatoeba(w){const k=key(w);if(!k)return [];if(tato[k])return tato[k];
   try{const r=await fetch('https://api.tatoeba.org/unstable/sentences?lang=eng&q='+encodeURIComponent(k)+'&trans:lang=spa&sort=relevance&limit=12');if(!r.ok)return [];
@@ -1051,7 +1051,7 @@ function ltHTML(text,matches,w){let h='';
     return '<div class="lt"><mark>'+esc(bad||'…')+'</mark> '+(sug.length?'→ <span class="sug">'+esc(sug.join(' / '))+'</span>':'')+'<div class="note">'+esc(m.message)+'</div></div>'}).join('')}
 let X=null;
 function renderExtras(e){X={e,tato:[]};$('#cardextra').innerHTML='<div class="xbox"><h3>Frases reales</h3><div id="cx-tato"><p class="note">Buscando…</p></div></div>'+
-  '<div class="xbox"><h3>Escribe tu propia frase con «'+esc(e.w)+'»</h3><div class="field"><textarea id="cx-text" placeholder="Write a sentence…" autocapitalize="sentences"></textarea><button class="mic" type="button" data-xact="mic" aria-label="Dictar frase">'+MIC+'</button></div>'+
+  '<div class="xbox"><h3>Escribe tu propia frase con «'+esc(e.w)+'»</h3><div class="field"><textarea id="cx-text" lang="en" placeholder="Write a sentence…" autocapitalize="sentences"></textarea><button class="mic" type="button" data-xact="mic" aria-label="Dictar frase">'+MIC+'</button></div>'+
   '<button class="big" type="button" data-xact="check" style="margin-top:8px">Comprobar con LanguageTool</button><div id="cx-res"></div><p class="credit">Corrección automática de LanguageTool. Puede no detectar todos los errores.</p></div>';
   tatoeba(e.w).then(l=>{if(X&&X.e===e){X.tato=l;const b=$('#cx-tato');if(b)b.innerHTML=tatoHTML(l,false)}})}
 function clearExtras(){X=null;$('#cardextra').innerHTML=''}
@@ -1144,9 +1144,9 @@ function showCard(){
   if(S.modeAt!==S.i){S.mode=pickMode(e);S.modeAt=S.i}
   $('#bar').style.width=Math.round(S.done/S.total*100)+'%';
   let h=(S.hist.length?'<button class="ghost sm" type="button" data-act="prev" style="margin-bottom:8px">← Ver la anterior</button>':'')+cardHTML(e,S.mode,S.shown);
-  if(!S.shown&&(S.mode==='cloze'||S.mode==='es'))h+='<div class="field" style="margin-top:12px"><input id="c-ans" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Escribe la palabra en inglés"><button class="mic" type="button" data-act="cmic" aria-label="Dictar respuesta">'+MIC+'</button></div>'+
+  if(!S.shown&&(S.mode==='cloze'||S.mode==='es'))h+='<div class="field" style="margin-top:12px"><input id="c-ans" lang="en" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Escribe la palabra en inglés"><button class="mic" type="button" data-act="cmic" aria-label="Dictar respuesta">'+MIC+'</button></div>'+
     '<button class="pri big" type="button" data-act="ccheck" style="margin-top:10px">Comprobar</button><button class="ghost big" type="button" data-act="show">No lo sé · Mostrar respuesta</button>';
-  else if(!S.shown)h+='<div class="field" style="margin-top:12px"><input id="c-ans" autocomplete="off" autocapitalize="none" placeholder="Escribe el significado (opcional)"><button class="mic" type="button" data-act="cmices" aria-label="Dictar el significado">'+MIC+'</button></div>'+
+  else if(!S.shown)h+='<div class="field" style="margin-top:12px"><input id="c-ans" lang="es" autocomplete="off" autocapitalize="none" placeholder="Escribe el significado (opcional)"><button class="mic" type="button" data-act="cmices" aria-label="Dictar el significado">'+MIC+'</button></div>'+
     '<button class="pri big" type="button" data-act="mcheck" style="margin-top:10px">Comprobar</button><button class="ghost big" type="button" data-act="show">Mostrar respuesta</button>';
   else if(S.practice)h+='<button class="pri big" type="button" data-act="cont" style="margin-top:12px">Continuar</button><div class="grades" style="grid-template-columns:1fr 1fr"><button class="g0" type="button" data-g="0">No la sabía</button><button class="g3" type="button" data-g="3">La sabía</button></div>';
   else{const c=getC(k);const rg=S.typed?(S.typed.ok?2:0):2;h+='<button class="pri big" type="button" data-act="cont" style="margin-top:12px">Continuar <small style="font-weight:500;opacity:.85">('+(rg?'la sabía':'repetir pronto')+')</small></button><p class="note" style="margin:10px 0 0">O elige tú cuándo volver a verla:</p><div class="grades">'+[['Otra vez',0],['Difícil',1],['Bien',2],['Fácil',3]].map(([l,g])=>'<button class="g'+g+(g===rg?' rec':'')+'" type="button" data-g="'+g+'">'+l+'<small>'+fmtIvl(nextState(c,g).ivl)+'</small></button>').join('')+'</div>'}
@@ -1472,11 +1472,11 @@ function gCardHTML(g,st,live){
     else if(g.type==='orden'){const t=gTiles(g);const used=(GS&&GS.tiles)||[];
       h+='<div class="tiles">'+t.map((x,i)=>'<button type="button" data-tile="'+i+'"'+(st||used.includes(i)?' disabled':'')+'>'+esc(x)+'</button>').join('')+'</div>'}
     else h+='<p class="wrong">'+esc(g.txt)+'</p><p class="note" style="margin:0">Hay un error. Escribe la frase corregida.</p>';
-    if(!st){h+='<div class="field"><input id="g-ans" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="'+({orden:'Toca las palabras en orden',corrige:'Frase corregida',traduce:'Tu traducción'})[g.type]+'"'+(g.type==='corrige'?' value="'+esc(g.txt)+'"':'')+'><button class="mic" type="button" id="g-mic" aria-label="Dictar respuesta">'+MIC+'</button></div>'+
+    if(!st){h+='<div class="field"><input id="g-ans" lang="en" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="'+({orden:'Toca las palabras en orden',corrige:'Frase corregida',traduce:'Tu traducción'})[g.type]+'"'+(g.type==='corrige'?' value="'+esc(g.txt)+'"':'')+'><button class="mic" type="button" id="g-mic" aria-label="Dictar respuesta">'+MIC+'</button></div>'+
       (g.type==='orden'?'<button class="ghost sm" type="button" data-act="undo" style="margin-top:6px">↶ Quitar la última</button>':'')+
       '<button class="pri big" type="button" data-act="check" style="margin-top:12px">Comprobar</button><button class="ghost big" type="button" data-act="reveal">No lo sé</button>'}
     else h+='<div class="gres '+(st.ok?'ok':'ko')+(live?' flip':'')+'"><b>'+(st.ok?(st.mine?'✓ Lo das por bueno':'✓ Correcto'):(st.given?(st.r>=0.75?'≈ Casi · '+Math.round(st.r*100)+'% de coincidencia':'✗ No es correcto'):'Respuesta'))+'</b>'+
-      (st.given?'Escribiste: <i>'+esc(st.given)+'</i><br>':'')+(st.ok&&g.a.length<2?'':(g.type==='traduce'&&st.given&&!st.ok?'Más parecida: <b style="display:inline">'+diffHTML(st.best,st.given)+'</b>'+(g.a.length>1?'<br><span class="note">Otras formas: '+esc(g.a.filter(x=>x!==st.best).slice(0,3).join('  /  '))+'</span>':''):'Correcto: <b style="display:inline">'+esc(g.a.join('  /  '))+'</b>'))+
+      (st.given?'Escribiste: <i class="ref">'+(g.type==='traduce'&&!st.ok&&st.best?diffHTML(st.given,st.best):esc(st.given))+'</i><br>':'')+(st.ok&&g.a.length<2?'':(g.type==='traduce'&&st.given&&!st.ok?'Más parecida: <b class="ref" style="display:inline">'+diffHTML(st.best,st.given)+'</b>'+(diffNote(st.best,st.given)?'<br><span style="display:block;margin-top:6px">💡 '+esc(diffNote(st.best,st.given))+'</span>':'')+(g.a.length>1?'<br><span class="note">Otras formas: '+esc(g.a.filter(x=>x!==st.best).slice(0,3).join('  /  '))+'</span>':''):'Correcto: <b style="display:inline">'+esc(g.a.join('  /  '))+'</b>'))+
       (g.ex?'<p class="def" style="margin-top:8px">'+esc(g.ex)+'</p>':'')+'</div>'+
       (g.type==='traduce'&&st.given&&!st.ok&&live?'<div id="g-lt"></div><button class="ghost sm" type="button" data-act="mine" style="margin-top:8px">Mi versión también es correcta</button>':'')+
       '<div class="tools"><button type="button" data-act="say">'+SPK+'Escuchar la frase</button>'+(theoryFor(g.topic)?'<button type="button" data-act="theory">📖 Teoría</button>':'')+'</div>';
@@ -1484,7 +1484,7 @@ function gCardHTML(g,st,live){
   const parts=st?String(st.shown).split(',').map(x=>x.trim()):[];const nGaps=(g.q.match(/_{2,}/g)||[]).length;let gi=0;
   const qh=esc(g.q).replace(/_{2,}/g,()=>{const t=parts.length?(nGaps>1?parts[gi]||'':parts.join(' ')):'';gi++;return '<span class="gap">'+(t?esc(t):'&nbsp;')+'</span>'});
   let h='<div class="card'+(st?'':' flip')+'"><div class="kind">Completa la frase'+gTopicTag(g,st)+'</div><div class="gq">'+qh+'</div>';
-  if(!st){h+='<div class="field"><input id="g-ans" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Tu respuesta"><button class="mic" type="button" id="g-mic" aria-label="Dictar respuesta">'+MIC+'</button></div>'+
+  if(!st){h+='<div class="field"><input id="g-ans" lang="en" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Tu respuesta"><button class="mic" type="button" id="g-mic" aria-label="Dictar respuesta">'+MIC+'</button></div>'+
     '<button class="pri big" type="button" data-act="check" style="margin-top:12px">Comprobar</button><button class="ghost big" type="button" data-act="reveal">No lo sé</button>'}
   else{h+='<div class="gres '+(st.ok?'ok':'ko')+(live?' flip':'')+'"><b>'+(st.ok?'✓ Correcto':(st.given?'✗ No es correcto':'Respuesta'))+'</b>'+
       (st.ok?'':(st.given?'Escribiste: <i>'+esc(st.given)+'</i><br>':'')+'Correcto: <b style="display:inline">'+esc(g.a.join('  /  '))+'</b>')+
@@ -1511,7 +1511,7 @@ function gCheck(reveal){const g=gFind(GS.q[GS.i]);const given=reveal?'':($('#g-a
   const nS=x=>normWords(x).join(' ');
   if(g.type==='corrige'&&!reveal&&nS(given)===nS(g.txt)){toast('Todavía no has cambiado nada: busca el error');return}
   const ok=!reveal&&(g.type?g.a.some(a=>nS(a)===nS(given)):g.a.some(a=>normA(a)===normA(given)));const hit=ok?(g.type?g.a.find(a=>nS(a)===nS(given)):g.a.find(a=>normA(a)===normA(given))):null;GS.state={ok,given,shown:ok?(hit&&/,/.test(hit)&&!/,/.test(given)?hit:given):g.a[0]};GS.tiles=[];
-  if(g.type==='traduce'&&given&&!ok){let best=g.a[0],r=0;for(const a of g.a){const x=similarity(a,given);if(x>r){r=x;best=a}}GS.state.r=r;GS.state.best=best;
+  if(g.type==='traduce'&&given&&!ok){const ba=bestAlt(g.a,given),best=ba.best,r=ba.r;GS.state.r=r;GS.state.best=best;
     const me=GS.state;ltCheck(given).then(m=>{const b=$('#g-lt');if(b&&GS&&GS.state===me)b.innerHTML='<div class="note" style="margin-top:8px"><b>Corrector de tu frase:</b></div>'+ltHTML(given,m,'')}).catch(()=>{})}
   gShow()}
 function gFailMap(){return LS.get('gFail:'+P.id,{})||{}}
@@ -1582,6 +1582,10 @@ let PS=null;
 const rk=t=>'trans|'+tKey(t);
 const normWords=s=>String(s||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/n't\b/g,' not').replace(/'re\b/g,' are').replace(/'ve\b/g,' have').replace(/'ll\b/g,' will').replace(/'d\b/g,' would').replace(/'m\b/g,' am').replace(/[^a-z0-9'\s]/g,' ').split(/\s+/).filter(Boolean);
 function lcsTable(a,b){const m=a.length,n=b.length,T=Array.from({length:m+1},()=>new Array(n+1).fill(0));for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)T[i][j]=a[i]===b[j]?T[i+1][j+1]+1:Math.max(T[i+1][j],T[i][j+1]);return T}
+function rawSim(x,y){const A=String(x).toLowerCase().match(/[a-z0-9']+/g)||[],B=new Set(String(y).toLowerCase().match(/[a-z0-9']+/g)||[]);return A.length?A.filter(w=>B.has(w)).length/A.length:0}
+function bestAlt(alts,given){const nS=x=>normWords(x).join(' ');let best=alts[0],r=-1,t=-1;for(const a of alts){const x=nS(a)===nS(given)?1:similarity(a,given),y=rawSim(a,given);if(x>r||(x===r&&y>t)){r=x;t=y;best=a}}return {best,r}}
+function diffNote(best,given){const art=w=>!/^(the|a|an)$/.test(w);const A=normWords(best),B=normWords(given);
+  if(A.filter(art).join(' ')===B.filter(art).join(' ')&&A.join(' ')!==B.join(' '))return B.length>A.length?'Fíjate en los artículos: en inglés no se pone «the» cuando hablas en general (meetings = las reuniones en general).':'Fíjate en los artículos: aquí falta «a», «an» o «the».';return ''}
 function similarity(x,y){const a=normWords(x),b=normWords(y);if(!a.length||!b.length)return 0;return 2*lcsTable(a,b)[0][0]/(a.length+b.length)}
 function diffHTML(orig,given){const ow=orig.split(/\s+/),a=ow.map(w=>normWords(w).join(' ')),b=normWords(given);const T=lcsTable(a,b);let i=0,j=0;const ok=new Array(a.length).fill(false);
   while(i<a.length&&j<b.length){if(a[i]===b[j]){ok[i]=true;i++;j++}else if(T[i+1][j]>=T[i][j+1])i++;else j++}
@@ -1605,14 +1609,14 @@ function showP(){if(!PS)return;if(PS.kind==='say')return sayShow();if(PS.i>=PS.q
   if(PS.kind==='rev'){h='<div class="card flip" style="min-height:0"><div class="kind">Traduce al inglés'+(it.pack?' · frase del curso':'')+'</div><div class="prompt">'+esc(tEs(it))+'</div>'}
   else h='<div class="card flip" style="min-height:0"><div class="kind">Dictado · escribe lo que oyes</div><div class="row" style="margin:6px 0 8px"><button type="button" data-pact="play">'+SPK+'Escuchar</button><button type="button" data-pact="slow">Más lento</button></div>';
   const st=PS.state;
-  if(!st)h+='<div class="field"><textarea id="p-ans" autocapitalize="sentences" spellcheck="false" placeholder="'+(PS.kind==='rev'?'Tu traducción en inglés':'Escribe la frase')+'"></textarea><button class="mic" type="button" data-pact="mic" aria-label="Dictar">'+MIC+'</button></div>'+
+  if(!st)h+='<div class="field"><textarea id="p-ans" lang="en" autocapitalize="sentences" spellcheck="false" placeholder="'+(PS.kind==='rev'?'Tu traducción en inglés':'Escribe la frase')+'"></textarea><button class="mic" type="button" data-pact="mic" aria-label="Dictar">'+MIC+'</button></div>'+
     '<button class="pri big" type="button" data-pact="check" style="margin-top:10px">Comprobar</button><button class="ghost big" type="button" data-pact="reveal">No lo sé · Mostrar</button>';
   else{const target=PS.kind==='rev'?(st.best||tEn(it)):it;
     h+='<div class="gres '+(st.ok?'ok':'ko')+' flip"><b>'+(st.ok?'✓ '+(st.mine?'Lo das por bueno':st.r>=0.99?'Perfecto':'Muy bien'):(st.given?'✗ '+(st.r>=0.6?'Casi':'Diferente'):'Respuesta'))+(st.given&&!st.mine?' · '+Math.round(st.r*100)+'% de coincidencia':'')+'</b>'+
       (st.given?'Escribiste: <i>'+esc(st.given)+'</i>':'')+'</div>'+
       '<p class="ex diff" style="margin-top:10px">'+(PS.kind==='dict'&&st.given?diffHTML(target,st.given):esc(target))+'</p>'+
       (PS.kind==='rev'?'<p class="note">'+esc(tEs(it))+'</p>':'')+
-      (it.pack?'<p class="def" style="margin-top:6px">'+esc(it.ex||'')+'</p>'+(it.alts.length>1?'<p class="note" style="margin:4px 0 0">Otras formas: '+esc(it.alts.filter(a=>a!==target).slice(0,3).join('  /  '))+'</p>':'')+(st.given&&!st.ok?'<button class="ghost sm" type="button" data-pact="mine" style="margin-top:8px">Mi versión también es correcta</button>':''):'')+
+      (it.pack?(st.given&&!st.ok&&diffNote(target,st.given)?'<p style="margin:6px 0 0">💡 '+esc(diffNote(target,st.given))+'</p>':'')+'<p class="def" style="margin-top:6px">'+esc(it.ex||'')+'</p>'+(it.alts.length>1?'<p class="note" style="margin:4px 0 0">Otras formas: '+esc(it.alts.filter(a=>a!==target).slice(0,3).join('  /  '))+'</p>':'')+(st.given&&!st.ok?'<button class="ghost sm" type="button" data-pact="mine" style="margin-top:8px">Mi versión también es correcta</button>':''):'')+
       '<div id="p-lt"></div><div class="tools"><button type="button" data-pact="play">'+SPK+'Escuchar</button>'+(it.topic&&theoryFor(it.topic)?'<button type="button" data-pact="theory">📖 Teoría</button>':'')+'</div>'}
   h+='</div>';
   if(st){h+='<button class="pri big" type="button" data-pact="cont" style="margin-top:12px">Continuar</button>';
@@ -1620,7 +1624,7 @@ function showP(){if(!PS)return;if(PS.kind==='say')return sayShow();if(PS.i>=PS.q
   $('#pbox').innerHTML=h}
 function pCheck(reveal){const it=PS.q[PS.i];const given=reveal?'':(($('#p-ans')||{}).value||'').trim();if(!reveal&&!given){toast('Escribe tu respuesta o pulsa "No lo sé"');return}
   let target=PS.kind==='rev'?tEn(it):it,r=given?similarity(target,given):0;
-  if(it.alts&&given){const nS=x=>normWords(x).join(' ');for(const a of it.alts){const x=nS(a)===nS(given)?1:similarity(a,given);if(x>r){r=x;target=a}}}
+  if(it.alts&&given){const ba=bestAlt(it.alts,given);if(ba.r>=r){r=ba.r;target=ba.best}}
   const ok=!reveal&&r>=(PS.kind==='rev'?0.8:0.9);
   PS.state={ok,given,r,best:target};showP();
   if(PS.kind==='rev'&&given){ltCheck(given).then(m=>{const b=$('#p-lt');if(b&&PS&&PS.q[PS.i]===it)b.innerHTML='<div class="note" style="margin-top:6px"><b>Corrector:</b></div>'+ltHTML(given,m,'')}).catch(()=>{})}}
@@ -1647,9 +1651,9 @@ function startSay(){PS={kind:'say',q:[1],i:0,total:1,done:0,keep:true,say:{es:''
 function applyLT(text,matches){let out=text;for(const m of matches.slice().sort((a,b)=>b.offset-a.offset)){const r=(m.replacements||[])[0];if(r&&r.value!=null)out=out.slice(0,m.offset)+r.value+out.slice(m.offset+m.length)}return out}
 function sayShow(){const s=PS.say;$('#title').textContent='Dilo en inglés';$('#pbar').style.width=(s.res&&!s.res.loading?100:0)+'%';let h='<div class="card flip" style="min-height:0">';
   if(!s.res||s.res.loading){
-    h+='<div class="say-step">1 · Lo que quieres decir, en español</div><div class="field"><textarea id="s-es" autocapitalize="sentences" placeholder="Ej.: Me cuesta concentrarme cuando hay ruido">'+esc(s.es)+'</textarea><button class="mic" type="button" data-sact="mices" aria-label="Dictar en español">'+MIC+'</button></div>'+
+    h+='<div class="say-step">1 · Lo que quieres decir, en español</div><div class="field"><textarea id="s-es" lang="es" autocapitalize="sentences" placeholder="Ej.: Me cuesta concentrarme cuando hay ruido">'+esc(s.es)+'</textarea><button class="mic" type="button" data-sact="mices" aria-label="Dictar en español">'+MIC+'</button></div>'+
       '<button class="ghost sm" type="button" data-sact="idea" style="margin-top:6px">💡 Dame una idea</button>'+
-      '<div class="say-step">2 · Tradúcelo tú al inglés</div><div class="field"><textarea id="s-en" autocapitalize="sentences" spellcheck="false" placeholder="Your translation…">'+esc(s.en)+'</textarea><button class="mic" type="button" data-sact="micen" aria-label="Dictar en inglés">'+MIC+'</button></div>'+
+      '<div class="say-step">2 · Tradúcelo tú al inglés</div><div class="field"><textarea id="s-en" lang="en" autocapitalize="sentences" spellcheck="false" placeholder="Your translation…">'+esc(s.en)+'</textarea><button class="mic" type="button" data-sact="micen" aria-label="Dictar en inglés">'+MIC+'</button></div>'+
       (s.res&&s.res.loading?'<p class="note" style="margin-top:10px">Corrigiendo…</p>':'<button class="pri big" type="button" data-sact="check" style="margin-top:10px">Corregir</button><button class="ghost big" type="button" data-sact="reveal">No sé decirlo · Ver una traducción</button>')}
   else{const r=s.res;
     h+='<div class="kind">Lo que querías decir</div><div class="prompt" style="font-size:18px">'+esc(s.es)+'</div>';
@@ -1658,7 +1662,7 @@ function sayShow(){const s=PS.say;$('#title').textContent='Dilo en inglés';$('#
     if(r.ref){h+='<div class="say-step">Traducción automática de referencia</div><p class="ex ref" style="font-size:17px;margin:0">'+(s.en?diffHTML(r.ref,s.en):esc(r.ref))+'</p>';
       if(s.en)h+='<p class="note" style="margin:4px 0 0">Parecido con tu versión: '+Math.round(similarity(r.ref,s.en)*100)+'%. Resaltado, lo que la referencia dice distinto. Si tu frase es correcta y dice lo mismo, también vale: hay muchas formas de decirlo.</p>'}
     else if(r.refErr)h+='<p class="note">'+esc(r.refErr)+'</p>';
-    h+='<div class="say-step">Tu frase final (puedes editarla)</div><textarea id="s-final" autocapitalize="sentences" spellcheck="false">'+esc(r.final||'')+'</textarea>'+
+    h+='<div class="say-step">Tu frase final (puedes editarla)</div><textarea id="s-final" lang="en" autocapitalize="sentences" spellcheck="false">'+esc(r.final||'')+'</textarea>'+
       '<div class="tools"><button type="button" data-sact="say">'+SPK+'Escuchar</button>'+(r.ref&&s.en?'<button type="button" data-sact="useref">Usar la referencia</button>':'')+'<a href="'+esc(gtUrl(s.es,'es-en'))+'" target="_blank" rel="noopener">Google Traductor</a></div>'+
       '<button class="pri big" type="button" data-sact="save" style="margin-top:10px"'+(r.saved?' disabled':'')+'>'+(r.saved?'✓ Guardada en tus frases':'Guardar en mis frases')+'</button>'+
       '<p class="note" style="margin:6px 0 0">Las frases guardadas van a tu historial de traducciones y aparecen en <b>Traducción inversa</b> y en el repaso del día.</p>'}
