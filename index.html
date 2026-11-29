@@ -28,6 +28,10 @@ LAYOUT: una columna de móvil, barra de pestañas abajo.
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 main{max-width:560px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+#aibtn{min-height:0;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:18px;line-height:1}
+#ai{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}#ai[hidden]{display:none}
+#ai .sheet{background:var(--bg);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:85vh;overflow:auto}
+#ai textarea{min-height:150px;font-size:15px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 4px}
 h1{font:700 22px/1.1 Inter,sans-serif;margin:0}
 h2{font:600 18px/1.2 Inter,sans-serif;margin:22px 0 10px}
@@ -207,6 +211,7 @@ nav{box-shadow:0 -6px 18px -12px rgba(20,30,90,.35)}
 <header>
   <h1 id="title">Repasar</h1>
   <div class="hright">
+    <button class="aibtn" id="aibtn" type="button" aria-label="Preguntar a Claude o Gemini" title="Preguntar a Claude o Gemini">✨</button>
     <button class="who" id="who" type="button" hidden></button>
     <button class="status" id="status" type="button" title="Sincronizar"><span class="dot" id="dot"></span><span id="stxt"></span></button>
   </div>
@@ -491,6 +496,12 @@ nav{box-shadow:0 -6px 18px -12px rgba(20,30,90,.35)}
   <button class="ghost big" id="removeprof" type="button" style="color:var(--g0)">Quitar este usuario del dispositivo</button>
 </section>
 </main>
+<div id="ai" hidden><div class="sheet"><h2 style="margin-top:0">Preguntar a la IA</h2>
+  <p class="note" style="margin:0 0 6px">Pregunta preparada con lo que tienes en pantalla. Puedes editarla.</p>
+  <textarea id="ai-q" lang="es"></textarea>
+  <div class="two"><button class="pri big" type="button" id="ai-claude">Abrir en Claude</button><button class="big" type="button" id="ai-gemini">Abrir en Gemini</button></div>
+  <p class="note" style="margin:6px 0 0">La pregunta se copia también al portapapeles: si la app no la rellena sola, mantén pulsado el cuadro de texto y pega.</p>
+  <button class="ghost big" type="button" id="ai-close">Cerrar</button></div></div>
 
 <nav id="nav">
   <a href="#repasar" data-v="repasar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="6" width="14" height="14" rx="2.5"/><path d="M7 3h11.5A2.5 2.5 0 0 1 21 5.5V17"/></svg>Repasar</a>
@@ -957,7 +968,8 @@ function mdHTML(src){let text=String(src||'').replace(/\r/g,'');let fm='';
   return (fm?'<p class="fm">'+fm+'</p>':'')+out}
 function vaultInfo(full){if(P.role==='guest')return null;const segs=(notesPath()+'/'+full).split('/').filter(Boolean);let vi=-1;segs.forEach((s,i)=>{if(/obsidian/i.test(s)&&s.toUpperCase()!=='OBSIDIAN')vi=i});
   if(vi<0)return null;return {vault:segs[vi],file:segs.slice(vi+1).join('/')}}
-async function nShowNote(f){nView='note';$('#n-browse').hidden=true;$('#n-note').hidden=false;window.scrollTo(0,0);
+let nCur=null;
+async function nShowNote(f){nCur=f;nView='note';$('#n-browse').hidden=true;$('#n-note').hidden=false;window.scrollTo(0,0);
   const full=f.full||(NS.stack.slice(1).map(s=>s.name).concat(f.name).join('/'));const path=full.split('/').slice(0,-1).join(' › ')||NS.root.name;
   $('#n-path').innerHTML='<span>'+esc(path)+'</span>';$('#n-body').innerHTML='<p class="note">Abriendo…</p>';
   $('#n-od').href=f.webUrl||NS.root.webUrl||'#';const vi=vaultInfo(full);$('#n-obs').hidden=!vi;if(vi)$('#n-obs').href='obsidian://open?vault='+encodeURIComponent(vi.vault)+'&file='+encodeURIComponent(noExt(vi.file));
@@ -1032,7 +1044,7 @@ async function lookup(w){
     const res={ph:e.phonetic||(phs.find(p=>p.text)||{}).text||'',audio:audio.startsWith('//')?'https:'+audio:audio,defs:defs.slice(0,6),
       syn:[...new Set((e.meanings||[]).flatMap(m=>m.synonyms||[]))].slice(0,6)};
     dict[w]=res;const ks=Object.keys(dict);if(ks.length>400)delete dict[ks[0]];LS.set('dict',dict);return res}catch(e){return null}}
-const APP_VERSION='2026-11-29.1';
+const APP_VERSION='2026-11-29.2';
 let tato=LS.get('tato',{});
 async function tatoeba(w){const k=key(w);if(!k)return [];if(tato[k])return tato[k];
   try{const r=await fetch('https://api.tatoeba.org/unstable/sentences?lang=eng&q='+encodeURIComponent(k)+'&trans:lang=spa&sort=relevance&limit=12');if(!r.ok)return [];
@@ -1594,6 +1606,29 @@ function renderProgress(){if(!P||!D)return;const s=statsObj();const days=[];for(
 
 /* ---------- traducción inversa y dictado ---------- */
 let PS=null;
+/* ---------- Preguntar a Claude / Gemini con el contexto de la pantalla ---------- */
+function aiPrompt(){const v=(location.hash||'#repasar').slice(1),B='Estoy estudiando inglés, nivel B2.2. Respóndeme en español. ';
+  try{
+    if(v==='gramatica'&&GS&&GS.q[GS.i]&&GS.view==null){const g=gFind(GS.q[GS.i]);if(g){const st=GS.state,ex=g.type?(g.txt||g.q):g.q.replace(/\s*\([^)]*\)\s*$/,'');
+      return B+'Tema: '+g.topic+'.\nEjercicio: '+ex+(g.word?' (colocar «'+g.word+'»)':'')+'\n'+(st&&st.given?'Mi respuesta: '+st.given+'\n':'')+(st?'Respuesta correcta: '+g.a.join(' / ')+'\n':'')+
+      (st?'Explícame por qué es así, la regla general y dame 3 ejemplos más.':'Dame una pista sin decirme la respuesta, y explícame la regla que se practica.')}}
+    if(v==='gramatica')return B+'Explícame '+($('#g-topic').value||'la gramática de nivel B2.2')+' con ejemplos y los errores típicos de hispanohablantes, y luego ponme 5 ejercicios.';
+    if(v==='repasar'&&S&&S.q&&S.q[S.i]){const e=words().find(x=>key(x.w)===S.q[S.i]);if(e)return B+'Explícame la palabra/expresión inglesa «'+e.w+'»'+(e.tr?' (la tengo como «'+e.tr+'»)':'')+': significados, registro, collocations, preposiciones que la acompañan y 4 frases de ejemplo.'+(e.ex?'\nLa encontré en esta frase: '+e.ex:'')}
+    if(v==='practica'&&PS){const it=PS.q[PS.i],st=PS.state;
+      if(PS.kind==='say'&&PS.say){const s=PS.say;return B+'Quiero decir en inglés: «'+(s.es||'…')+'».'+(s.en?'\nMi traducción: '+s.en:'')+'\nCorrígela, explícame los errores y dame 2-3 formas naturales de decirlo.'}
+      if(PS.kind==='rev'&&it)return B+'Frase en español: «'+tEs(it)+'».\n'+(st&&st.given?'Mi traducción: '+st.given+'\n':'')+'Traducción de referencia: '+tEn(it)+'\n¿Es correcta mi versión? Explícame las diferencias y otras formas naturales de decirlo.'
+      if(PS.kind==='dict'&&it)return B+'Explícame la gramática y el vocabulario de esta frase: «'+it+'»'}
+    if(v==='traducir'){const t=($('#t-in').value||'').trim()||(tLast&&tLast.src)||'';if(t)return B+'Tradúceme y explícame esto ('+(tDir==='en-es'?'del inglés al español':'del español al inglés')+'): «'+t+'». Indica expresiones, phrasal verbs o matices que convenga aprender.'}
+    if(v==='anadir'){const w=($('#f-w').value||'').trim();if(w)return B+'Explícame «'+w+'»: significados, ejemplos, collocations y cómo se pronuncia.'}
+    if(v==='apuntes'&&nView==='note'&&nCur)return B+'Estoy repasando mi nota «'+noExt(nCur.name)+'». Explícame este tema de forma clara, con los errores típicos de hispanohablantes, y ponme 8 ejercicios con las soluciones al final.'
+  }catch(e){}
+  return B+'Ayúdame a practicar. Propón un ejercicio corto de gramática o vocabulario de nivel B2.2.'}
+function aiOpen(){$('#ai-q').value=aiPrompt();$('#ai').hidden=false}
+function aiGo(which){const q=$('#ai-q').value.trim();try{navigator.clipboard&&navigator.clipboard.writeText(q)}catch(e){}
+  const url=which==='claude'?'https://claude.ai/new?q='+encodeURIComponent(q):'https://gemini.google.com/app?q='+encodeURIComponent(q);
+  window.open(url,'_blank','noopener');$('#ai').hidden=true;toast(which==='gemini'?'Pregunta copiada: pégala en Gemini si no aparece':'Pregunta copiada')}
+$('#aibtn').onclick=aiOpen;$('#ai-close').onclick=()=>$('#ai').hidden=true;$('#ai').onclick=e=>{if(e.target.id==='ai')$('#ai').hidden=true};
+$('#ai-claude').onclick=()=>aiGo('claude');$('#ai-gemini').onclick=()=>aiGo('gemini');
 const rk=t=>'trans|'+tKey(t);
 const normWords=s=>String(s||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/n't\b/g,' not').replace(/'re\b/g,' are').replace(/'ve\b/g,' have').replace(/'ll\b/g,' will').replace(/'d\b/g,' would').replace(/'m\b/g,' am').replace(/[^a-z0-9'\s]/g,' ').split(/\s+/).filter(Boolean);
 function lcsTable(a,b){const m=a.length,n=b.length,T=Array.from({length:m+1},()=>new Array(n+1).fill(0));for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)T[i][j]=a[i]===b[j]?T[i+1][j+1]+1:Math.max(T[i+1][j],T[i][j+1]);return T}
