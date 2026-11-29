@@ -354,6 +354,8 @@ nav{box-shadow:0 -6px 18px -12px rgba(20,30,90,.35)}
     <button class="pri big" id="g-start" type="button" style="margin-top:18px">Empezar ejercicios</button>
     <button class="ghost big" id="g-practice" type="button">Practicar todos (sin programar)</button>
     <div class="two"><button class="big" id="g-exam" type="button">Modo examen · 20</button><button class="big" id="g-fails" type="button">Mis fallos</button></div>
+    <button class="ghost big" id="g-seed" type="button">🔀 Reiniciar orden</button>
+    <p class="note" style="margin-top:4px">«Practicar todos» y el examen empiezan por lo que nunca has visto o hace más tiempo que no ves. «Reiniciar orden» cambia la semilla: otros ejercicios nuevos cada día y olvida qué has visto (no toca tu progreso).</p>
     <p class="note" id="g-empty" hidden>Todavía no hay ejercicios. Se cargan del archivo Gramatica.md de la carpeta compartida.</p>
   </div>
   <div id="gsession" hidden>
@@ -652,7 +654,7 @@ async function sync(silent){
         text=out;etag=r.etag;D.pending=D.pending.filter(o=>!ops.includes(o));saveD();setWords(f,parseMd(text))}}
     if(!availableLists().some(l=>l.file===D.active))D.active=P.file;
     let gtxt=null;try{const gr=await readFile('Gramatica.md');gtxt=gr.text}catch(e){}
-    let pack='';for(const pf of ['ejercicios-b2.md','ejercicios-b2-extra.md','frases-traduccion.md','ejercicios-b2-3.md','condicionales-b2.md']){let t=LS.get('gpack:'+pf,'');try{const r=await fetch(pf,{cache:'no-cache'});if(r.ok){t=await r.text();LS.set('gpack:'+pf,t)}}catch(e){}pack+='\n'+t}
+    let pack='';for(const pf of ['ejercicios-b2.md','ejercicios-b2-extra.md','frases-traduccion.md','ejercicios-b2-3.md','condicionales-b2.md','ejercicios-b2-4.md']){let t=LS.get('gpack:'+pf,'');try{const r=await fetch(pf,{cache:'no-cache'});if(r.ok){t=await r.text();LS.set('gpack:'+pf,t)}}catch(e){}pack+='\n'+t}
     if(gtxt!=null||pack)D.gram=parseGram((gtxt||'')+'\n'+pack);
     const cur=await readFile(D.active);
     if(cur.text!=null)setWords(D.active,parseMd(cur.text));
@@ -1030,7 +1032,7 @@ async function lookup(w){
     const res={ph:e.phonetic||(phs.find(p=>p.text)||{}).text||'',audio:audio.startsWith('//')?'https:'+audio:audio,defs:defs.slice(0,6),
       syn:[...new Set((e.meanings||[]).flatMap(m=>m.synonyms||[]))].slice(0,6)};
     dict[w]=res;const ks=Object.keys(dict);if(ks.length>400)delete dict[ks[0]];LS.set('dict',dict);return res}catch(e){return null}}
-const APP_VERSION='2026-11-28.18';
+const APP_VERSION='2026-11-29.1';
 let tato=LS.get('tato',{});
 async function tatoeba(w){const k=key(w);if(!k)return [];if(tato[k])return tato[k];
   try{const r=await fetch('https://api.tatoeba.org/unstable/sentences?lang=eng&q='+encodeURIComponent(k)+'&trans:lang=spa&sort=relevance&limit=12');if(!r.ok)return [];
@@ -1449,7 +1451,13 @@ function gNewLeft(){const nd=LS.get('gNewDay:'+P.id,{d:'',n:0});return Math.max(
 function gCountNew(){const nd=LS.get('gNewDay:'+P.id,{d:'',n:0});LS.set('gNewDay:'+P.id,{d:TODAY(),n:(nd.d===TODAY()?nd.n:0)+1})}
 const gList=()=>{const t=$('#g-topic').value,ty=$('#g-type').value;return (D.gram||[]).filter(g=>(!t||g.topic===t)&&(!ty||(ty==='gap'?(!g.type||g.type==='inserta'):g.type===ty)))};
 /* nuevos repartidos entre temas (y tipos), empezando por un tema distinto cada día */
+/* orden: semilla (reiniciable) + historial de vistos para no repetir */
+const gSeed=()=>LS.get('gSeed:'+P.id,1);
+function gHash(str){let h=2166136261^gSeed();for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+const gSeenMap=()=>LS.get('gSeen:'+P.id,{})||{};
+function gFreshOrder(qs){const sm=gSeenMap();const r=new Map(qs.map(q=>[q,Math.random()]));return qs.slice().sort((a,b)=>(sm[a]||0)-(sm[b]||0)||r.get(a)-r.get(b))}
 function gPickNew(L,n){if(n<=0)return [];const by=new Map();for(const g of L){if(!gNew(g.q))continue;const k=g.topic+'|'+(g.type||'');if(!by.has(k))by.set(k,[]);by.get(k).push(g)}
+  for(const a of by.values())a.sort((x,y)=>gHash(x.q)-gHash(y.q));
   const keys=[...by.keys()].sort();if(!keys.length)return [];const off=Math.floor(Date.now()/864e5)%keys.length;const ord=keys.slice(off).concat(keys.slice(0,off));
   const out=[];let i=0;while(out.length<n){let added=false;for(const k of ord){const a=by.get(k);if(a.length>i){out.push(a[i]);added=true;if(out.length>=n)break}}if(!added)break;i++}return out}
 function gDue(){const t=TODAY(),L=gList();return {rev:L.filter(g=>{const c=gC(g.q);return c&&c.due&&c.due<=t&&!gMastered(g.q)}),nw:gPickNew(L,gNewLeft())}}
@@ -1461,7 +1469,7 @@ $('#g-topic').onchange=renderGram;$('#g-type').onchange=renderGram;
 const normA=s=>String(s||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[.!?;]+$/,'').replace(/[,;\/]/g,' ').replace(/\s+/g,' ').trim();
 let GS=null;
 function gStart(practice){const L=gList();let q;
-  if(practice)q=shuffle(L.map(g=>g.q));else{const {rev,nw}=gDue();q=shuffle(rev.map(g=>g.q)).concat(shuffle(nw.map(g=>g.q)))}
+  if(practice)q=gFreshOrder(L.map(g=>g.q));else{const {rev,nw}=gDue();q=shuffle(rev.map(g=>g.q)).concat(shuffle(nw.map(g=>g.q)))}
   if(!q.length){toast(practice?'No hay ejercicios con este filtro':(gNewLeft()<=0&&L.some(g=>gNew(g.q))?'Ya has hecho los '+(cfg.gramNew??15)+' ejercicios nuevos de hoy. Usa «Practicar todos» o sube el límite en Ajustes.':'Nada pendiente hoy. Prueba «Practicar todos».'));return}
   GS={q,i:0,total:q.length,practice,done:0,state:null,hist:[],view:null};$('#ghome').hidden=true;$('#gsession').hidden=false;$('#g-stop').hidden=false;gShow()}
 function gEnd(msg){GS=null;$('#gsession').hidden=true;$('#ghome').hidden=false;renderGram();if(DAY){DAY.stage++;return setTimeout(dayNext,200)}if(msg)toast(msg)}
@@ -1526,7 +1534,7 @@ function gFailList(){if(!P)return [];const m=gFailMap(),lim=Date.now()-30*864e5;
 function gStartFails(){const L=gFailList();if(!L.length){toast('No tienes fallos recientes. ¡Bien!');return}
   GS={q:shuffle(L),i:0,total:L.length,practice:true,fails:true,done:0,state:null,hist:[],view:null};$('#ghome').hidden=true;$('#gsession').hidden=false;$('#g-stop').hidden=false;gShow()}
 function gStartExam(){const L=gList();if(L.length<5){toast('Hay pocos ejercicios con este filtro');return}
-  const q=shuffle(L.map(g=>g.q)).slice(0,20);GS={q,i:0,total:q.length,practice:true,exam:true,res:[],done:0,state:null,hist:[],view:null};$('#ghome').hidden=true;$('#gsession').hidden=false;$('#g-stop').hidden=false;gShow()}
+  const q=shuffle(gFreshOrder(L.map(g=>g.q)).slice(0,20));GS={q,i:0,total:q.length,practice:true,exam:true,res:[],done:0,state:null,hist:[],view:null};$('#ghome').hidden=true;$('#gsession').hidden=false;$('#g-stop').hidden=false;gShow()}
 function gExamResult(){const R=GS.res,ok=R.filter(r=>r.ok).length,pct=Math.round(ok/R.length*100);const by={};for(const r of R){const t=by[r.topic]||(by[r.topic]={n:0,ok:0});t.n++;if(r.ok)t.ok++}
   const rows=Object.entries(by).sort((a,b)=>a[1].ok/a[1].n-b[1].ok/b[1].n).map(([t,v])=>'<tr><td>'+esc(t)+'</td><td>'+v.ok+' / '+v.n+(v.ok<v.n?' ✗':' ✓')+'</td></tr>').join('');
   const weak=Object.entries(by).filter(([t,v])=>v.ok/v.n<0.6).map(([t])=>t);
@@ -1535,7 +1543,7 @@ function gExamResult(){const R=GS.res,ok=R.filter(r=>r.ok).length,pct=Math.round
     '<table>'+rows+'</table>'+(weak.length?'<p class="note" style="margin-top:10px">Repasa sobre todo: <b>'+esc(weak.join(', '))+'</b>. Elige el tema arriba y usa «Practicar todos».</p>':'')+'</div>'+
     (R.some(r=>!r.ok)?'<button class="pri big" type="button" data-act="exfails" style="margin-top:12px">Repasar los fallos</button>':'')+'<button class="big" type="button" data-act="exhome" style="margin-top:8px">Volver</button>';
 }
-function gAdvance(x){const q=GS.q[GS.i];GS.hist.push({q,state:GS.state});{const gg=gFind(q);logAct('g',GS.state?GS.state.ok:x>0,gg&&gg.topic)}
+function gAdvance(x){const q=GS.q[GS.i];GS.hist.push({q,state:GS.state});{const sm=gSeenMap();sm[q]=Date.now();try{LS.set('gSeen:'+P.id,sm)}catch(e){}}{const gg=gFind(q);logAct('g',GS.state?GS.state.ok:x>0,gg&&gg.topic)}
   {const okk=GS.state?GS.state.ok:x>0,fm=gFailMap();if(okk&&x>0)delete fm[q];else if(!okk||x===0)fm[q]=Date.now();LS.set('gFail:'+P.id,fm);
    if(GS.exam){const gg=gFind(q);GS.res.push({q,ok:okk,topic:gg?gg.topic:''})}}
   if(!GS.practice){if(gNew(q)&&!(GS.seen||(GS.seen=new Set())).has(q)){GS.seen.add(q);gCountNew()}D.prog[gk(q)]=nextState(gC(q),x);queueProg()}
@@ -1564,7 +1572,7 @@ $('#gbox').addEventListener('click',async ev=>{const b=ev.target.closest('button
   if(a==='check')gCheck(false);else if(a==='reveal')gCheck(true);
   else if(a==='cont')gAdvance(GS.state.ok?2:0);
   else if(b.id==='g-mic'){b.classList.add('rec');try{const alts=await listen('en-GB');$('#g-ans').value=alts[0]}catch(e){toast(e.message)}b.classList.remove('rec')}});
-$('#g-start').onclick=()=>gStart(false);$('#g-exam').onclick=gStartExam;$('#g-fails').onclick=gStartFails;
+$('#g-start').onclick=()=>gStart(false);$('#g-exam').onclick=gStartExam;$('#g-seed').onclick=()=>{LS.set('gSeed:'+P.id,Math.floor(Math.random()*1e9));LS.set('gSeen:'+P.id,{});renderGram();toast('Orden reiniciado: nueva semilla')};$('#g-fails').onclick=gStartFails;
 $('#g-practice').onclick=()=>gStart(true);
 $('#g-stop').onclick=()=>{DAY=null;gEnd()};
 
