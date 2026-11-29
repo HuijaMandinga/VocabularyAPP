@@ -670,7 +670,7 @@ async function sync(silent){
         text=out;etag=r.etag;D.pending=D.pending.filter(o=>!ops.includes(o));saveD();setWords(f,parseMd(text))}}
     if(!availableLists().some(l=>l.file===D.active))D.active=P.file;
     let gtxt=null;try{const gr=await readFile('Gramatica.md');gtxt=gr.text}catch(e){}
-    let pack='';for(const pf of ['ejercicios-b2.md','ejercicios-b2-extra.md','frases-traduccion.md','ejercicios-b2-3.md','condicionales-b2.md','ejercicios-b2-4.md']){let t=LS.get('gpack:'+pf,'');try{const r=await fetch(pf,{cache:'no-cache'});if(r.ok){t=await r.text();LS.set('gpack:'+pf,t)}}catch(e){}pack+='\n'+t}
+    let pack='';for(const pf of ['ejercicios-b2.md','ejercicios-b2-extra.md','frases-traduccion.md','ejercicios-b2-3.md','condicionales-b2.md','ejercicios-b2-4.md','unidades-b2-2.md']){let t=LS.get('gpack:'+pf,'');try{const r=await fetch(pf,{cache:'no-cache'});if(r.ok){t=await r.text();LS.set('gpack:'+pf,t)}}catch(e){}pack+='\n'+t}
     if(gtxt!=null||pack)D.gram=parseGram((gtxt||'')+'\n'+pack);
     const cur=await readFile(D.active);
     if(cur.text!=null)setWords(D.active,parseMd(cur.text));
@@ -1006,7 +1006,7 @@ $('#n-list').onclick=async e=>{const b=e.target.closest('.fx');if(!b)return;cons
 $('#n-crumbs').onclick=e=>{const b=e.target.closest('[data-crumb]');if(!b)return;NS.stack=NS.stack.slice(0,+b.dataset.crumb+1);$('#n-q').value='';nRender()};
 $('#n-ref').onclick=()=>{if(!NS)return;nReset();nRender().then(()=>toast('Carpetas actualizadas')).catch(e=>toast(e.message))};
 /* teoría: tema del ejercicio → nota de Apuntes (y sección) */
-const THEORY=[[/adverb/,'Adverbios y Tiempos Verbales',['posici','adverb']],[/pasiva|passive/,'05 Passive voice and causative',[]],[/condicional|wish/,'04 Conditionals and wishes',[]],
+const THEORY=[[/adverb/,'Adverbios y Tiempos Verbales',['posici','adverb']],[/conditional|unreal/,'04 Conditionals and wishes',[]],[/perfect simple and continuous/,'01 Present tenses',['present perfect']],[/pasiva|passive/,'05 Passive voice and causative',[]],[/condicional|wish/,'04 Conditionals and wishes',[]],
   [/present perfect vs/,'01 Present tenses',['present perfect vs past']],[/for, since|perfect continuous/,'01 Present tenses',['for / since','present perfect continuous']],[/estado|stative/,'01 Present tenses',['stative']],[/present tenses|presente/,'01 Present tenses',[]],
   [/narrative|past tenses|pasado/,'02 Past tenses',['narrative','past perfect']],[/used to/,'02 Past tenses',['used to']],[/futur/,'03 Future tenses',['time clause','clausula','when']],
   [/indirecto|reported/,'06 Reported speech',[]],[/modal/,'07 Modal verbs',['deduc']],[/gerund/,'08 Gerund and infinitive',[]],[/relativ/,'09 Relative clauses',[]],[/conector|linking/,'10 Linking words',[]],
@@ -1050,7 +1050,7 @@ async function lookup(w){
     const res={ph:e.phonetic||(phs.find(p=>p.text)||{}).text||'',audio:audio.startsWith('//')?'https:'+audio:audio,defs:defs.slice(0,6),
       syn:[...new Set((e.meanings||[]).flatMap(m=>m.synonyms||[]))].slice(0,6)};
     dict[w]=res;const ks=Object.keys(dict);if(ks.length>400)delete dict[ks[0]];LS.set('dict',dict);return res}catch(e){return null}}
-const APP_VERSION='2026-11-29.3';
+const APP_VERSION='2026-11-29.4';
 let tato=LS.get('tato',{});
 async function tatoeba(w){const k=key(w);if(!k)return [];if(tato[k])return tato[k];
   try{const r=await fetch('https://api.tatoeba.org/unstable/sentences?lang=eng&q='+encodeURIComponent(k)+'&trans:lang=spa&sort=relevance&limit=12');if(!r.ok)return [];
