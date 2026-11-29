@@ -1057,7 +1057,7 @@ async function lookup(w){
     const res={ph:e.phonetic||(phs.find(p=>p.text)||{}).text||'',audio:audio.startsWith('//')?'https:'+audio:audio,defs:defs.slice(0,6),
       syn:[...new Set((e.meanings||[]).flatMap(m=>m.synonyms||[]))].slice(0,6)};
     dict[w]=res;const ks=Object.keys(dict);if(ks.length>400)delete dict[ks[0]];LS.set('dict',dict);return res}catch(e){return null}}
-const APP_VERSION='2026-11-29.5';
+const APP_VERSION='2026-11-29.6';
 let tato=LS.get('tato',{});
 async function tatoeba(w){const k=key(w);if(!k)return [];if(tato[k])return tato[k];
   try{const r=await fetch('https://api.tatoeba.org/unstable/sentences?lang=eng&q='+encodeURIComponent(k)+'&trans:lang=spa&sort=relevance&limit=12');if(!r.ok)return [];
@@ -1521,9 +1521,12 @@ function gTiles(g){const w=g.txt.split(' / ').map(x=>x.trim()).filter(Boolean);l
   const idx=w.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=h%(i+1);[idx[i],idx[j]]=[idx[j],idx[i]]}
   if(idx.every((v,i)=>v===i)&&idx.length>1)idx.push(idx.shift());return idx.map(i=>w[i])}
 /* el tema se oculta hasta responder; se puede desvelar como pista */
+function gTrBtn(g,st){if(g.type==='traduce'||(g.type==='orden'&&!st))return '';return ' <button type="button" class="ghost sm" data-act="gtr" style="margin-left:4px;padding:2px 10px;min-height:0;font-size:13px;vertical-align:1px">🌐 Traducir</button>'}
+function gTrText(g,st){if(st)return g.type?String(st.ok?st.shown:g.a[0]):gFill(g,st.ok?st.shown:g.a[0]);
+  if(g.type==='corrige'||g.type==='inserta')return g.txt;return g.q.replace(/\s*\([^)]*\)\s*$/,'').replace(/_{2,}/g,'…')}
 function gTopicTag(g,st){if(st||(GS&&GS.hintShown===g.q))return ' · '+esc(g.topic);return ' <button type="button" class="ghost sm" data-act="hint" style="margin-left:6px;padding:2px 10px;min-height:0;font-size:13px;vertical-align:1px">💡 Pista</button>'}
 function gCardHTML(g,st,live){
-  if(g.type){let h='<div class="card'+(st?'':' flip')+'"><div class="kind">'+({orden:'Ordena las palabras',corrige:'Corrige la frase',traduce:'Traduce al inglés',inserta:'Coloca la palabra'})[g.type]+gTopicTag(g,st)+'</div>';
+  if(g.type){let h='<div class="card'+(st?'':' flip')+'"><div class="kind">'+({orden:'Ordena las palabras',corrige:'Corrige la frase',traduce:'Traduce al inglés',inserta:'Coloca la palabra'})[g.type]+gTopicTag(g,st)+gTrBtn(g,st)+'</div><div id="g-tr" class="note" style="margin:4px 0 0"></div>';
     if(g.type==='traduce')h+='<div class="prompt">'+esc(g.txt)+'</div>';
     else if(g.type==='orden'){const t=gTiles(g);const used=(GS&&GS.tiles)||[];
       h+='<div class="tiles">'+t.map((x,i)=>'<button type="button" data-tile="'+i+'"'+(st||used.includes(i)?' disabled':'')+'>'+esc(x)+'</button>').join('')+'</div>'}
@@ -1540,7 +1543,7 @@ function gCardHTML(g,st,live){
     return h+'</div>'}
   const parts=st?String(st.shown).split(/[,;\/]/).map(x=>x.trim()):[];const nGaps=(g.q.match(/_{2,}/g)||[]).length;let gi=0;
   const qh=esc(g.q).replace(/(\s?)_{2,}/g,(m,sp)=>{const t=parts.length?(nGaps>1?parts[gi]||'':parts.join(' ')):'';gi++;return (t.startsWith("'")?'':sp)+'<span class="gap">'+(t?esc(t):'&nbsp;')+'</span>'});
-  let h='<div class="card'+(st?'':' flip')+'"><div class="kind">Completa la frase'+gTopicTag(g,st)+'</div><div class="gq">'+qh+'</div>';
+  let h='<div class="card'+(st?'':' flip')+'"><div class="kind">Completa la frase'+gTopicTag(g,st)+gTrBtn(g,st)+'</div><div id="g-tr" class="note" style="margin:4px 0 0"></div><div class="gq">'+qh+'</div>';
   if(!st){h+='<div class="field"><input id="g-ans" lang="en" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Tu respuesta"><button class="mic" type="button" id="g-mic" aria-label="Dictar respuesta">'+MIC+'</button></div>'+
     '<button class="pri big" type="button" data-act="check" style="margin-top:12px">Comprobar</button><button class="ghost big" type="button" data-act="reveal">No lo sé</button>'}
   else{h+='<div class="gres '+(st.ok?'ok':'ko')+(live?' flip':'')+'"><b>'+(st.ok?'✓ Correcto':(st.given?'✗ No es correcto':'Respuesta'))+'</b>'+
@@ -1598,6 +1601,9 @@ $('#gbox').addEventListener('click',async ev=>{const b=ev.target.closest('button
   const a=b.dataset.act;
   if(b.dataset.tile!=null&&GS.view==null&&!GS.state){const g=gFind(GS.q[GS.i]),t=gTiles(g);GS.tiles=GS.tiles||[];GS.tiles.push(+b.dataset.tile);b.disabled=true;
     const inp=$('#g-ans');let v=GS.tiles.map(i=>t[i]).join(' ');if(GS.tiles.length===t.length)v=v.charAt(0).toUpperCase()+v.slice(1);inp.value=v;return}
+  if(a==='gtr'){const g2=GS.view!=null?gFind(GS.hist[GS.view].q):gFind(GS.q[GS.i]),st2=GS.view!=null?GS.hist[GS.view].state:GS.state;if(!g2)return;
+    const txt=gTrText(g2,st2),box=$('#g-tr');GS.trc=GS.trc||{};if(GS.trc[txt]){box.textContent='🌐 '+GS.trc[txt];return}box.textContent='Traduciendo…';
+    try{const r=await translate(txt,'en-es');GS.trc[txt]=r.main;const b2=$('#g-tr');if(b2)b2.textContent='🌐 '+r.main}catch(err){const b2=$('#g-tr');if(b2)b2.textContent=err.message||'No se pudo traducir'}return}
   if(a==='hint'&&GS.view==null){const inp=$('#g-ans'),v=inp?inp.value:'';GS.hintShown=GS.q[GS.i];gShow();const i2=$('#g-ans');if(i2&&v)i2.value=v;return}
   if(a==='mine'&&GS.state&&GS.view==null){GS.state.ok=true;GS.state.mine=true;return gShow()}
   if(a==='exhome'){GS=null;$('#gsession').hidden=true;$('#ghome').hidden=false;renderGram();return}
