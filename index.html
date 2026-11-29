@@ -501,6 +501,11 @@ nav{box-shadow:0 -6px 18px -12px rgba(20,30,90,.35)}
   <textarea id="ai-q" lang="es"></textarea>
   <div class="two"><button class="pri big" type="button" id="ai-claude">Abrir en Claude</button><button class="big" type="button" id="ai-gemini">Abrir en Gemini</button></div>
   <p class="note" style="margin:6px 0 0">La pregunta se copia también al portapapeles: si la app no la rellena sola, mantén pulsado el cuadro de texto y pega.</p>
+  <h2>Guardar la respuesta</h2>
+  <p class="note" style="margin:0 0 6px">Copia la explicación de Claude o Gemini y pégala aquí. Se guarda en tu nota del tema y la verás en los ejercicios de ese tema (📌 Mis explicaciones).</p>
+  <label for="ai-topic">Tema</label><input id="ai-topic" list="ai-topics" autocomplete="off"><datalist id="ai-topics"></datalist>
+  <div class="field" style="margin-top:8px"><textarea id="ai-ans" placeholder="Pega aquí la explicación" style="min-height:110px"></textarea></div>
+  <div class="two"><button class="ghost big" type="button" id="ai-paste">Pegar</button><button class="pri big" type="button" id="ai-save">Guardar explicación</button></div>
   <button class="ghost big" type="button" id="ai-close">Cerrar</button></div></div>
 
 <nav id="nav">
@@ -612,7 +617,7 @@ const hasTok=()=>!!(P&&LS.get('tok:'+P.id,null));
 /* ---------- OneDrive (Microsoft Graph) ---------- */
 const G='https://graph.microsoft.com/v1.0';
 const enc=p=>p.split('/').filter(Boolean).map(encodeURIComponent).join('/');
-const metaUrl=n=>P.role!=='guest'?G+'/me/drive/root:/'+enc(P.folder+'/'+n):G+'/drives/'+P.driveId+'/items/'+P.folderId+':/'+encodeURIComponent(n);
+const metaUrl=n=>P.role!=='guest'?G+'/me/drive/root:/'+enc(P.folder+'/'+n):G+'/drives/'+P.driveId+'/items/'+P.folderId+':/'+enc(n);
 const putUrl=n=>metaUrl(n)+':/content';
 async function gfetch(url,opt={}){const at=await token();if(!at){const e=new Error('auth');e.auth=true;throw e}
   opt.headers=Object.assign({Authorization:'Bearer '+at},opt.headers||{});const r=await fetch(url,opt);
@@ -671,6 +676,7 @@ async function sync(silent){
     if(cur.text!=null)setWords(D.active,parseMd(cur.text));
     else if(D.active===P.file){await writeFile(P.file,HEADER,null);setWords(P.file,[])}
     try{await syncTrans()}catch(e){}
+    explList();
     await syncProg();
     saveD();LS.set('lastSync',Date.now());setStatus('ok','Sincronizado');renderAll();if(location.hash==='#ajustes')renderCfg()
   }catch(e){
@@ -1044,7 +1050,7 @@ async function lookup(w){
     const res={ph:e.phonetic||(phs.find(p=>p.text)||{}).text||'',audio:audio.startsWith('//')?'https:'+audio:audio,defs:defs.slice(0,6),
       syn:[...new Set((e.meanings||[]).flatMap(m=>m.synonyms||[]))].slice(0,6)};
     dict[w]=res;const ks=Object.keys(dict);if(ks.length>400)delete dict[ks[0]];LS.set('dict',dict);return res}catch(e){return null}}
-const APP_VERSION='2026-11-29.2';
+const APP_VERSION='2026-11-29.3';
 let tato=LS.get('tato',{});
 async function tatoeba(w){const k=key(w);if(!k)return [];if(tato[k])return tato[k];
   try{const r=await fetch('https://api.tatoeba.org/unstable/sentences?lang=eng&q='+encodeURIComponent(k)+'&trans:lang=spa&sort=relevance&limit=12');if(!r.ok)return [];
@@ -1505,7 +1511,7 @@ function gCardHTML(g,st,live){
       (st.given?'Escribiste: <i class="ref">'+(g.type==='traduce'&&!st.ok&&st.best?diffHTML(st.given,st.best):esc(st.given))+'</i><br>':'')+(st.ok&&g.a.length<2?'':(g.type==='traduce'&&st.given&&!st.ok?'Más parecida: <b class="ref" style="display:inline">'+diffHTML(st.best,st.given)+'</b>'+(diffNote(st.best,st.given)?'<br><span style="display:block;margin-top:6px">💡 '+esc(diffNote(st.best,st.given))+'</span>':'')+(g.a.length>1?'<br><span class="note">Otras formas: '+esc(g.a.filter(x=>x!==st.best).slice(0,3).join('  /  '))+'</span>':''):'Correcto: <b style="display:inline">'+esc(g.a.join('  /  '))+'</b>'))+
       (g.ex?'<p class="def" style="margin-top:8px">'+esc(g.ex)+'</p>':'')+'</div>'+
       (g.type==='traduce'&&st.given&&!st.ok&&live?'<div id="g-lt"></div><button class="ghost sm" type="button" data-act="mine" style="margin-top:8px">Mi versión también es correcta</button>':'')+
-      '<div class="tools"><button type="button" data-act="say">'+SPK+'Escuchar la frase</button>'+(theoryFor(g.topic)?'<button type="button" data-act="theory">📖 Teoría</button>':'')+'</div>';
+      '<div class="tools"><button type="button" data-act="say">'+SPK+'Escuchar la frase</button>'+(theoryFor(g.topic)?'<button type="button" data-act="theory">📖 Teoría</button>':'')+(explHas(g.topic)?'<button type="button" data-act="expl">📌 Mis explicaciones</button>':'')+'</div>';
     return h+'</div>'}
   const parts=st?String(st.shown).split(/[,;\/]/).map(x=>x.trim()):[];const nGaps=(g.q.match(/_{2,}/g)||[]).length;let gi=0;
   const qh=esc(g.q).replace(/(\s?)_{2,}/g,(m,sp)=>{const t=parts.length?(nGaps>1?parts[gi]||'':parts.join(' ')):'';gi++;return (t.startsWith("'")?'':sp)+'<span class="gap">'+(t?esc(t):'&nbsp;')+'</span>'});
@@ -1515,7 +1521,7 @@ function gCardHTML(g,st,live){
   else{h+='<div class="gres '+(st.ok?'ok':'ko')+(live?' flip':'')+'"><b>'+(st.ok?'✓ Correcto':(st.given?'✗ No es correcto':'Respuesta'))+'</b>'+
       (st.ok?'':(st.given?'Escribiste: <i>'+esc(st.given)+'</i><br>':'')+'Correcto: <b style="display:inline">'+esc(g.a.join('  /  '))+'</b>')+
       (g.ex?'<p class="def" style="margin-top:8px">'+esc(g.ex)+'</p>':'')+'</div>'+
-      '<div class="tools"><button type="button" data-act="say">'+SPK+'Escuchar la frase</button>'+(theoryFor(g.topic)?'<button type="button" data-act="theory">📖 Teoría</button>':'')+'</div>'}
+      '<div class="tools"><button type="button" data-act="say">'+SPK+'Escuchar la frase</button>'+(theoryFor(g.topic)?'<button type="button" data-act="theory">📖 Teoría</button>':'')+(explHas(g.topic)?'<button type="button" data-act="expl">📌 Mis explicaciones</button>':'')+'</div>'}
   return h+'</div>'}
 const gFind=q=>(D.gram||[]).find(x=>x.q===q);
 function gShow(){
@@ -1578,6 +1584,7 @@ $('#gbox').addEventListener('click',async ev=>{const b=ev.target.closest('button
   if(a==='back2cur'){GS.view=null;return gShow()}
   const g=GS.view!=null?gFind(GS.hist[GS.view].q):gFind(GS.q[GS.i]);
   if(a==='theory')return openTheory(g.topic,'gramatica');
+  if(a==='expl')return openExpl(g.topic,'gramatica');
   if(a==='say')return speak(gFill(g,g.a[0]));
   if(GS.view!=null)return;
   if(b.dataset.g!=null)return gAdvance(+b.dataset.g);
@@ -1623,7 +1630,32 @@ function aiPrompt(){const v=(location.hash||'#repasar').slice(1),B='Estoy estudi
     if(v==='apuntes'&&nView==='note'&&nCur)return B+'Estoy repasando mi nota «'+noExt(nCur.name)+'». Explícame este tema de forma clara, con los errores típicos de hispanohablantes, y ponme 8 ejercicios con las soluciones al final.'
   }catch(e){}
   return B+'Ayúdame a practicar. Propón un ejercicio corto de gramática o vocabulario de nivel B2.2.'}
-function aiOpen(){$('#ai-q').value=aiPrompt();$('#ai').hidden=false}
+function aiTopic(){const v=(location.hash||'').slice(1);
+  if(v==='gramatica'&&GS&&GS.q[GS.i]){const g=gFind(GS.q[GS.i]);if(g)return g.topic}if(v==='gramatica')return $('#g-topic').value||'';
+  if(v==='practica'&&PS&&PS.q&&PS.q[PS.i]&&PS.q[PS.i].topic)return PS.q[PS.i].topic;if(v==='apuntes'&&nView==='note'&&nCur)return noExt(nCur.name);return ''}
+function aiCtx(){const v=(location.hash||'').slice(1);try{if(v==='gramatica'&&GS&&GS.q[GS.i]){const g=gFind(GS.q[GS.i]);return (g.txt||g.q.replace(/\s*\([^)]*\)\s*$/,'')).slice(0,90)}
+  if(v==='practica'&&PS&&PS.kind==='rev'&&PS.q[PS.i])return tEs(PS.q[PS.i]).slice(0,90);if(v==='practica'&&PS&&PS.kind==='say'&&PS.say)return (PS.say.es||'').slice(0,90)}catch(e){}return ''}
+function aiOpen(){$('#ai-q').value=aiPrompt();const t=aiTopic();if(t||!$('#ai-topic').value)$('#ai-topic').value=t;aiCtxSaved=aiCtx();
+  $('#ai-topics').innerHTML=[...new Set((D.gram||[]).map(g=>g.topic))].sort().map(t=>'<option value="'+esc(t)+'">').join('');$('#ai').hidden=false}
+let aiCtxSaved='';
+/* explicaciones guardadas por tema (archivos en Explicaciones/ junto a tus datos) */
+const explFile=t=>'Explicaciones/'+String(t).replace(/[\\/:*?"<>|#^\[\]]/g,'-').trim()+(P.role==='owner'?'':' - '+P.name)+'.md';
+const explHas=t=>!!t&&(LS.get('explList:'+P.id,[])||[]).includes(explFile(t).split('/')[1]);
+async function explList(){try{const r=await gfetch(metaUrl('Explicaciones')+':/children?$select=name&$top=500');if(r.status===404){LS.set('explList:'+P.id,[]);return}if(!r.ok)return;const j=await r.json();LS.set('explList:'+P.id,(j.value||[]).map(x=>x.name))}catch(e){}}
+async function explSave(topic,ctx,text){const n=explFile(topic);
+  for(let i=0;i<4;i++){const cur=await readFile(n);let body=cur.text||('---\ntags: [ingles, explicaciones]\n---\n# Explicaciones · '+topic+'\n');
+    body=body.replace(/\s*$/,'')+'\n\n## '+TODAY()+(ctx?' · '+ctx.replace(/\n/g,' '):'')+'\n\n'+text.trim()+'\n';
+    const res=await writeFile(n,body,cur.etag);if(!res.conflict){const L=LS.get('explList:'+P.id,[])||[];const fn=n.split('/')[1];if(!L.includes(fn))L.push(fn);LS.set('explList:'+P.id,L);return}}
+  throw new Error('No se pudo guardar (conflicto)')}
+async function openExpl(topic,ret){nRet=ret;nView='note';location.hash='apuntes';$('#n-browse').hidden=true;$('#n-note').hidden=false;$('#n-back').textContent=ret?'← Volver al ejercicio':'← Volver';
+  $('#n-obs').hidden=true;$('#n-od').removeAttribute('href');$('#n-path').innerHTML='<span>Mis explicaciones</span>';$('#n-body').innerHTML='<p class="note">Abriendo…</p>';window.scrollTo(0,0);
+  try{const r=await readFile(explFile(topic));$('#n-body').innerHTML=r.text?mdHTML(r.text):'<p class="note">Todavía no hay explicaciones guardadas de «'+esc(topic)+'».</p>'}
+  catch(e){$('#n-body').innerHTML='<p class="note">'+esc(e.auth?'Vuelve a conectar con Microsoft en Ajustes.':e.message)+'</p>'}}
+$('#ai-paste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t)$('#ai-ans').value=t;else toast('El portapapeles está vacío')}catch(e){toast('Mantén pulsado el cuadro y elige «Pegar»')}};
+$('#ai-save').onclick=async()=>{const topic=$('#ai-topic').value.trim(),text=$('#ai-ans').value.trim();if(!topic){toast('Indica el tema');return}if(!text){toast('Pega primero la explicación');return}
+  if(!hasTok()){toast('Conecta con Microsoft para guardar');return}const b=$('#ai-save');b.disabled=true;b.textContent='Guardando…';
+  try{await explSave(topic,aiCtxSaved,text);$('#ai-ans').value='';toast('Explicación guardada en «'+topic+'»');$('#ai').hidden=true;if(GS)gShow()}catch(e){toast(e.auth?'Vuelve a conectar con Microsoft':e.message)}
+  b.disabled=false;b.textContent='Guardar explicación'};
 function aiGo(which){const q=$('#ai-q').value.trim();try{navigator.clipboard&&navigator.clipboard.writeText(q)}catch(e){}
   const url=which==='claude'?'https://claude.ai/new?q='+encodeURIComponent(q):'https://gemini.google.com/app?q='+encodeURIComponent(q);
   window.open(url,'_blank','noopener');$('#ai').hidden=true;toast(which==='gemini'?'Pregunta copiada: pégala en Gemini si no aparece':'Pregunta copiada')}
@@ -1667,7 +1699,7 @@ function showP(){if(!PS)return;if(PS.kind==='say')return sayShow();if(PS.i>=PS.q
       '<p class="ex diff" style="margin-top:10px">'+(PS.kind==='dict'&&st.given?diffHTML(target,st.given):esc(target))+'</p>'+
       (PS.kind==='rev'?'<p class="note">'+esc(tEs(it))+'</p>':'')+
       (it.pack?(st.given&&!st.ok&&diffNote(target,st.given)?'<p style="margin:6px 0 0">💡 '+esc(diffNote(target,st.given))+'</p>':'')+'<p class="def" style="margin-top:6px">'+esc(it.ex||'')+'</p>'+(it.alts.length>1?'<p class="note" style="margin:4px 0 0">Otras formas: '+esc(it.alts.filter(a=>a!==target).slice(0,3).join('  /  '))+'</p>':'')+(st.given&&!st.ok?'<button class="ghost sm" type="button" data-pact="mine" style="margin-top:8px">Mi versión también es correcta</button>':''):'')+
-      '<div id="p-lt"></div><div class="tools"><button type="button" data-pact="play">'+SPK+'Escuchar</button>'+(it.topic&&theoryFor(it.topic)?'<button type="button" data-pact="theory">📖 Teoría</button>':'')+'</div>'}
+      '<div id="p-lt"></div><div class="tools"><button type="button" data-pact="play">'+SPK+'Escuchar</button>'+(it.topic&&theoryFor(it.topic)?'<button type="button" data-pact="theory">📖 Teoría</button>':'')+(it.topic&&explHas(it.topic)?'<button type="button" data-pact="expl">📌 Mis explicaciones</button>':'')+'</div>'}
   h+='</div>';
   if(st){h+='<button class="pri big" type="button" data-pact="cont" style="margin-top:12px">Continuar</button>';
     if(PS.kind==='rev'&&!PS.practice){const c=D.prog[rk(it)],rg=st.ok?2:0;h+='<p class="note" style="margin:10px 0 0">O elige tú cuándo volver a verla:</p><div class="grades">'+[['Otra vez',0],['Difícil',1],['Bien',2],['Fácil',3]].map(([l,x])=>'<button class="g'+x+(x===rg?' rec':'')+'" type="button" data-pg="'+x+'">'+l+'<small>'+fmtIvl(nextState(c,x).ivl)+'</small></button>').join('')+'</div>'}}
@@ -1689,6 +1721,7 @@ $('#pbox').addEventListener('click',async ev=>{const b=ev.target.closest('button
     const v=voices().find(v=>v.name===cfg.voice)||voices().find(v=>v.lang.replace('_','-')==='en-GB')||voices()[0];if(v)u.voice=v;u.rate=a==='slow'?0.7:0.95;synth.speak(u);return}
   if(a==='mic'){b.classList.add('rec');try{const alts=await listen('en-GB');const t=$('#p-ans');t.value=(t.value?t.value+' ':'')+alts[0]}catch(e){toast(e.message)}b.classList.remove('rec');return}
   if(a==='theory')return openTheory(it.topic,'practica');
+  if(a==='expl')return openExpl(it.topic,'practica');
   if(a==='check')return pCheck(false);if(a==='reveal')return pCheck(true);
   if(a==='mine'&&PS.state){PS.state.ok=true;PS.state.mine=true;return showP()}
   if(a==='cont')return pAdvance(PS.state&&PS.state.ok?2:0);
