@@ -209,7 +209,7 @@ nav{box-shadow:0 -6px 18px -12px rgba(20,30,90,.35)}
 #cam-auto.on{background:#1f7a3f;color:#fff;border-color:#1f7a3f}
 .crop{position:relative;overflow:hidden;border-radius:8px;margin:10px auto;max-width:100%;width:fit-content;touch-action:none;user-select:none}.crop img{display:block;max-width:100%;max-height:60vh;border-radius:8px}
 .ocrimg{max-width:100%;max-height:220px;border-radius:12px;display:block;margin:10px auto;border:1px solid var(--line)}
-.seedn{opacity:.6;font-size:.85em;font-variant-numeric:tabular-nums}
+.seedn{font-variant-numeric:tabular-nums;letter-spacing:.02em}.seedinfo{text-align:center;margin:4px 0 0}
 </style>
 <script>try{var _c=JSON.parse(localStorage.getItem('cfg')||'{}');if(_c.theme==='light'||_c.theme==='dark')document.documentElement.setAttribute('data-theme',_c.theme)}catch(e){}</script>
 </head>
@@ -271,7 +271,7 @@ nav{box-shadow:0 -6px 18px -12px rgba(20,30,90,.35)}
     </select>
     <button class="pri big" id="start" type="button" style="margin-top:18px">Empezar repaso</button>
     <button class="ghost big" id="practice" type="button">Practicar todas (sin programar)</button>
-    <button class="ghost big" id="v-seed" type="button">🔀 Reiniciar orden</button>
+    <button class="ghost big" id="v-seed" type="button">🔀 Reiniciar orden</button><p class="note seedinfo" id="v-seedinfo"></p>
     <label style="margin-top:22px">Más práctica</label>
     <button class="pri big" id="p-day" type="button">Repaso del día (palabras + gramática + traducciones)</button>
     <button class="big" id="p-say" type="button" style="margin-top:8px">Dilo en inglés · tus propias frases</button>
@@ -366,7 +366,7 @@ nav{box-shadow:0 -6px 18px -12px rgba(20,30,90,.35)}
     <button class="pri big" id="g-start" type="button" style="margin-top:18px">Empezar ejercicios</button>
     <button class="ghost big" id="g-practice" type="button">Practicar todos (sin programar)</button>
     <div class="two"><button class="big" id="g-exam" type="button">Modo examen · 20</button><button class="big" id="g-fails" type="button">Mis fallos</button></div>
-    <button class="ghost big" id="g-seed" type="button">🔀 Reiniciar orden</button>
+    <button class="ghost big" id="g-seed" type="button">🔀 Reiniciar orden</button><p class="note seedinfo" id="g-seedinfo"></p>
     <button class="ghost big" id="g-theory" type="button" hidden>📖 Estudiar la teoría</button>
     <p class="note" style="margin-top:4px">«Practicar todos» y el examen empiezan por lo que nunca has visto o hace más tiempo que no ves. «Reiniciar orden» cambia la semilla: otros ejercicios nuevos cada día y olvida qué has visto (no toca tu progreso).</p>
     <p class="note" id="g-empty" hidden>Todavía no hay ejercicios. Se cargan del archivo Gramatica.md de la carpeta compartida.</p>
@@ -1518,7 +1518,7 @@ const gList=()=>{const ts=mval('g-topic'),ty=$('#g-type').value;return (D.gram||
 const gSeed=()=>LS.get('gSeed:'+P.id,1);
 const vSeed=()=>LS.get('vSeed:'+P.id,1);
 const newSeed=()=>1+Math.floor(Math.random()*99999);
-function seedLbl(){if(!P)return;const g=$('#g-seed'),v=$('#v-seed');if(g)g.innerHTML='🔀 Reiniciar orden <span class="seedn">· semilla '+gSeed()+'</span>';if(v)v.innerHTML='🔀 Reiniciar orden <span class="seedn">· semilla '+vSeed()+'</span>'}
+function seedLbl(){if(!P)return;const gi=$('#g-seedinfo'),vi=$('#v-seedinfo');if(gi)gi.innerHTML='Semilla de orden: <b class="seedn">'+gSeed()+'</b>';if(vi)vi.innerHTML='Semilla de orden: <b class="seedn">'+vSeed()+'</b> · palabras y traducción inversa'}
 function sHash(seed,str){let h=2166136261^seed;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function seenOrder(keys,mapKey){const sm=LS.get(mapKey,{})||{};const r=new Map(keys.map(k=>[k,Math.random()]));return keys.slice().sort((a,b)=>(sm[a]||0)-(sm[b]||0)||r.get(a)-r.get(b))}
 function markSeen(mapKey,k){const sm=LS.get(mapKey,{})||{};sm[k]=Date.now();try{LS.set(mapKey,sm)}catch(e){}}
@@ -1527,7 +1527,9 @@ const gSeenMap=()=>LS.get('gSeen:'+P.id,{})||{};
 function gFreshOrder(qs){const sm=gSeenMap();const r=new Map(qs.map(q=>[q,Math.random()]));return qs.slice().sort((a,b)=>(sm[a]||0)-(sm[b]||0)||r.get(a)-r.get(b))}
 function gPickNew(L,n){if(n<=0)return [];const by=new Map();for(const g of L){if(!gNew(g.q))continue;const k=g.topic+'|'+(g.type||'');if(!by.has(k))by.set(k,[]);by.get(k).push(g)}
   for(const a of by.values())a.sort((x,y)=>gHash(x.q)-gHash(y.q));
-  const keys=[...by.keys()].sort();if(!keys.length)return [];const off=Math.floor(Date.now()/864e5)%keys.length;const ord=keys.slice(off).concat(keys.slice(0,off));
+  const keys=[...by.keys()];if(!keys.length)return [];const sm=gSeenMap(),last=new Map();for(const g of L){const t=sm[g.q]||0,k=g.topic+'|'+(g.type||'');if(t>(last.get(k)||0))last.set(k,t)}
+  /* primero los temas que llevas más tiempo sin ver; empate: orden según semilla + día */
+  const day=Math.floor(Date.now()/864e5),ord=keys.sort((a,b)=>(last.get(a)||0)-(last.get(b)||0)||sHash(gSeed()+day,a)-sHash(gSeed()+day,b));
   const out=[];let i=0;while(out.length<n){let added=false;for(const k of ord){const a=by.get(k);if(a.length>i){out.push(a[i]);added=true;if(out.length>=n)break}}if(!added)break;i++}return out}
 function gDue(){const t=TODAY(),L=gList();return {rev:L.filter(g=>{const c=gC(g.q);return c&&c.due&&c.due<=t&&!gMastered(g.q)}),nw:gPickNew(L,gNewLeft())}}
 function renderGram(){if(!P)return;seedLbl();const G=D.gram||[];const topics=[...new Set(G.map(g=>g.topic))];
