@@ -1016,11 +1016,15 @@ $('#n-list').onclick=async e=>{const b=e.target.closest('.fx');if(!b)return;cons
 $('#n-crumbs').onclick=e=>{const b=e.target.closest('[data-crumb]');if(!b)return;NS.stack=NS.stack.slice(0,+b.dataset.crumb+1);$('#n-q').value='';nRender()};
 $('#n-ref').onclick=()=>{if(!NS)return;nReset();nRender().then(()=>toast('Carpetas actualizadas')).catch(e=>toast(e.message))};
 /* teoría: tema del ejercicio → nota de Apuntes (y sección) */
-const THEORY=[[/adverb/,'Adverbios y Tiempos Verbales',['posici','adverb']],[/conditional|unreal/,'04 Conditionals and wishes',[]],[/perfect simple and continuous/,'01 Present tenses',['present perfect']],[/pasiva|passive/,'05 Passive voice and causative',[]],[/condicional|wish/,'04 Conditionals and wishes',[]],
+const THEORY=[[/articul/,'11 Articles',[]],[/cuantific|incontable|quantif/,'12 Quantifiers and uncountable nouns',[]],[/question|pregunta|auxiliar/,'13 Questions and auxiliary verbs',[]],
+  [/comparativ/,'15 Comparatives and superlatives',[]],[/formacion de palabras|word formation|word building/,'16 Word formation',[]],[/collocation/,'17 Collocations make do have take',[]],
+  [/phrasal/,'18 Phrasal verbs',[]],[/errores tipicos|expresiones utiles|false friend/,'19 Common mistakes and false friends',[]],[/pronoun|possessive/,'20 Pronouns and possessives',[]],
+  [/obligation|can, could|able to/,'07 Modal verbs',[]],[/verb patterns/,'08 Gerund and infinitive',[]],[/have something done/,'05 Passive voice and causative',[]],[/past simple, past continuous/,'02 Past tenses',[]],
+  [/adverb/,'Adverbios y Tiempos Verbales',['posici','adverb']],[/adjetiv|adjective|senses/,'14 Adjectives',[]],[/conditional|unreal/,'04 Conditionals and wishes',[]],[/perfect simple and continuous/,'01 Present tenses',['present perfect']],[/pasiva|passive/,'05 Passive voice and causative',[]],[/condicional|wish/,'04 Conditionals and wishes',[]],
   [/present perfect vs/,'01 Present tenses',['present perfect vs past']],[/for, since|perfect continuous/,'01 Present tenses',['for / since','present perfect continuous']],[/estado|stative/,'01 Present tenses',['stative']],[/present tenses|presente/,'01 Present tenses',[]],
   [/narrative|past tenses|pasado/,'02 Past tenses',['narrative','past perfect']],[/used to/,'02 Past tenses',['used to']],[/futur/,'03 Future tenses',['time clause','clausula','when']],
   [/indirecto|reported/,'06 Reported speech',[]],[/modal/,'07 Modal verbs',['deduc']],[/gerund/,'08 Gerund and infinitive',[]],[/relativ/,'09 Relative clauses',[]],[/conector|linking/,'10 Linking words',[]],
-  [/irregular/,'Verbos irregulares en inglés por patrón',[]],[/preposi/,'Prepositions - Resumen B2.2',[]]];
+  [/irregular/,'Verbos irregulares en inglés por patrón',[]],[/preposi/,'Prepositions - Resumen B2.2',[]],[/present perfect/,'01 Present tenses',['present perfect']]];
 function theoryFor(topic){if(!P||P.role==='guest'||!topic)return null;const t=deAcc(topic);for(const [re,note,anc] of THEORY)if(re.test(t))return {note,anc};return null}
 let nRet=null;
 /* temas de ejercicios relacionados con una nota de Apuntes */
@@ -1071,7 +1075,7 @@ async function lookup(w){
     const res={ph:e.phonetic||(phs.find(p=>p.text)||{}).text||'',audio:audio.startsWith('//')?'https:'+audio:audio,defs:defs.slice(0,6),
       syn:[...new Set((e.meanings||[]).flatMap(m=>m.synonyms||[]))].slice(0,6)};
     dict[w]=res;const ks=Object.keys(dict);if(ks.length>400)delete dict[ks[0]];LS.set('dict',dict);return res}catch(e){return null}}
-const APP_VERSION='2026-12-06.1';
+const APP_VERSION='2026-12-06.2';
 let tato=LS.get('tato',{});
 async function tatoeba(w){const k=key(w);if(!k)return [];if(tato[k])return tato[k];
   try{const r=await fetch('https://api.tatoeba.org/unstable/sentences?lang=eng&q='+encodeURIComponent(k)+'&trans:lang=spa&sort=relevance&limit=12');if(!r.ok)return [];
