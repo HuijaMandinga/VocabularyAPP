@@ -364,11 +364,12 @@ nav{box-shadow:0 -6px 18px -12px rgba(20,30,90,.35)}
     <label for="g-type">Tipo de ejercicio</label>
     <select id="g-type"><option value="">Todos los tipos</option><option value="gap">Completar huecos</option><option value="traduce">Traducir del español</option><option value="orden">Ordenar palabras</option><option value="corrige">Corregir la frase</option></select>
     <button class="pri big" id="g-start" type="button" style="margin-top:18px">Empezar ejercicios</button>
+    <button class="big" id="g-fresh" type="button">✨ Empezar secuencia nueva</button>
     <button class="ghost big" id="g-practice" type="button">Practicar todos (sin programar)</button>
     <div class="two"><button class="big" id="g-exam" type="button">Modo examen · 20</button><button class="big" id="g-fails" type="button">Mis fallos</button></div>
     <button class="ghost big" id="g-seed" type="button">🔀 Reiniciar orden</button><p class="note seedinfo" id="g-seedinfo"></p>
     <button class="ghost big" id="g-theory" type="button" hidden>📖 Estudiar la teoría</button>
-    <p class="note" style="margin-top:4px">«Practicar todos» y el examen empiezan por lo que nunca has visto o hace más tiempo que no ves. «Reiniciar orden» cambia la semilla: otros ejercicios nuevos cada día y olvida qué has visto (no toca tu progreso).</p>
+    <p class="note" style="margin-top:4px">«Practicar todos» y el examen empiezan por lo que nunca has visto o hace más tiempo que no ves. «Secuencia nueva» cambia la semilla y te pone solo ejercicios que nunca has hecho, sin repasos. «Reiniciar orden» cambia la semilla: otros ejercicios nuevos cada día y olvida qué has visto (no toca tu progreso).</p>
     <p class="note" id="g-empty" hidden>Todavía no hay ejercicios. Se cargan del archivo Gramatica.md de la carpeta compartida.</p>
   </div>
   <div id="gsession" hidden>
@@ -1077,7 +1078,7 @@ async function lookup(w){
     const res={ph:e.phonetic||(phs.find(p=>p.text)||{}).text||'',audio:audio.startsWith('//')?'https:'+audio:audio,defs:defs.slice(0,6),
       syn:[...new Set((e.meanings||[]).flatMap(m=>m.synonyms||[]))].slice(0,6)};
     dict[w]=res;const ks=Object.keys(dict);if(ks.length>400)delete dict[ks[0]];LS.set('dict',dict);return res}catch(e){return null}}
-const APP_VERSION='2026-12-07.3';
+const APP_VERSION='2026-12-07.4';
 let tato=LS.get('tato',{});
 async function tatoeba(w){const k=key(w);if(!k)return [];if(tato[k])return tato[k];
   try{const r=await fetch('https://api.tatoeba.org/unstable/sentences?lang=eng&q='+encodeURIComponent(k)+'&trans:lang=spa&sort=relevance&limit=12');if(!r.ok)return [];
@@ -1540,9 +1541,18 @@ $('#g-topic').onchange=renderGram;$('#g-type').onchange=renderGram;
 const normA=s=>String(s||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[.!?;]+$/,'').replace(/[,;\/]/g,' ').replace(/\s+/g,' ').trim();
 let GS=null;
 function gStart(practice){const L=gList();let q;
-  if(practice)q=gFreshOrder(L.map(g=>g.q));else{const {rev,nw}=gDue();q=shuffle(rev.map(g=>g.q)).concat(shuffle(nw.map(g=>g.q)))}
+  if(practice)q=gFreshOrder(L.map(g=>g.q));else{const {rev,nw}=gDue();q=gMix(shuffle(rev.map(g=>g.q)),shuffle(nw.map(g=>g.q)))}
   if(!q.length){toast(practice?'No hay ejercicios con este filtro':(gNewLeft()<=0&&L.some(g=>gNew(g.q))?'Ya has hecho los '+(cfg.gramNew??15)+' ejercicios nuevos de hoy. Usa «Practicar todos» o sube el límite en Ajustes.':'Nada pendiente hoy. Prueba «Practicar todos».'));return}
   GS={q,i:0,total:q.length,practice,done:0,state:null,hist:[],view:null};$('#ghome').hidden=true;$('#gsession').hidden=false;$('#g-stop').hidden=false;gShow()}
+/* intercala repasos y nuevos repartidos a lo largo de la sesión */
+function gMix(a,b){if(!a.length||!b.length)return a.concat(b);const out=[],n=a.length+b.length;let i=0,j=0;
+  for(let k=0;k<n;k++){if(j<b.length&&(i>=a.length||(j+1)/b.length<=(i+1)/a.length))out.push(b[j++]);else out.push(a[i++])}return out}
+/* secuencia nueva: semilla nueva y solo ejercicios nunca hechos, sin repasos */
+function gStartFresh(){LS.set('gSeed:'+P.id,newSeed());LS.set('gSeen:'+P.id,{});seedLbl();const L=gList();
+  let q=gPickNew(L,Math.max(cfg.gramNew||15,15)).map(g=>g.q);q=shuffle(q);
+  if(!q.length){q=gFreshOrder(L.map(g=>g.q)).slice(0,20);if(!q.length){toast('No hay ejercicios con este filtro');return}toast('Ya has hecho todos los de este filtro: secuencia de práctica · semilla '+gSeed())}
+  else toast('Secuencia nueva · semilla '+gSeed());
+  GS={q,i:0,total:q.length,practice:false,done:0,state:null,hist:[],view:null};$('#ghome').hidden=true;$('#gsession').hidden=false;$('#g-stop').hidden=false;gShow()}
 function gEnd(msg){GS=null;$('#gsession').hidden=true;$('#ghome').hidden=false;renderGram();if(DAY){DAY.stage++;return setTimeout(dayNext,200)}if(msg)toast(msg)}
 function gFill(g,ans){if(g.type)return String(ans);const parts=String(ans).split(/[,;\/]/).map(x=>x.trim());let i=0;return g.q.replace(/\(([^)]*)\)\s*$/,'').replace(/(\s?)_{2,}/g,(m,sp)=>{const t=parts[Math.min(i++,parts.length-1)];return (t.startsWith("'")?'':sp)+t})}
 function gTiles(g){const w=g.txt.split(' / ').map(x=>x.trim()).filter(Boolean);let h=0;for(const ch of g.q)h=(h*31+ch.charCodeAt(0))>>>0;
@@ -1650,7 +1660,7 @@ $('#gbox').addEventListener('click',async ev=>{const b=ev.target.closest('button
   if(a==='check')gCheck(false);else if(a==='reveal')gCheck(true);
   else if(a==='cont')gAdvance(GS.state.ok?2:0);
   else if(b.id==='g-mic'){b.classList.add('rec');try{const alts=await listen('en-GB');$('#g-ans').value=alts[0]}catch(e){toast(e.message)}b.classList.remove('rec')}});
-$('#g-start').onclick=()=>gStart(false);$('#g-exam').onclick=gStartExam;$('#v-seed').onclick=()=>{LS.set('vSeed:'+P.id,newSeed());LS.set('vSeen:'+P.id,{});LS.set('rSeen:'+P.id,{});renderStats();seedLbl();toast('Nueva semilla '+vSeed()+' (palabras y traducción inversa)')};$('#g-seed').onclick=()=>{LS.set('gSeed:'+P.id,newSeed());LS.set('gSeen:'+P.id,{});renderGram();seedLbl();toast('Nueva semilla '+gSeed())};$('#g-fails').onclick=gStartFails;
+$('#g-start').onclick=()=>gStart(false);$('#g-fresh').onclick=gStartFresh;$('#g-exam').onclick=gStartExam;$('#v-seed').onclick=()=>{LS.set('vSeed:'+P.id,newSeed());LS.set('vSeen:'+P.id,{});LS.set('rSeen:'+P.id,{});renderStats();seedLbl();toast('Nueva semilla '+vSeed()+' (palabras y traducción inversa)')};$('#g-seed').onclick=()=>{LS.set('gSeed:'+P.id,newSeed());LS.set('gSeen:'+P.id,{});renderGram();seedLbl();toast('Nueva semilla '+gSeed())};$('#g-fails').onclick=gStartFails;
 $('#g-practice').onclick=()=>gStart(true);
 $('#g-stop').onclick=()=>{DAY=null;gEnd()};
 
