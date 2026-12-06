@@ -1,7 +1,7 @@
 {
   "name": "Vocabulario",
   "short_name": "Vocabulario",
-  "description": "Tarjetas de vocabulario de inglés sincronizadas con OneDrive",
+  "description": "Herramienta personal de estudio",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
