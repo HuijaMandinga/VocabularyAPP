@@ -36,6 +36,9 @@ main{max-width:560px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-i
 .mpbtn{width:100%;text-align:left;min-height:48px;padding:10px 36px 10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;color:var(--ink);font:inherit;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ai{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}#ai[hidden]{display:none}
 #ai .sheet{background:var(--bg);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:85vh;overflow:auto}
+.tst{display:grid;grid-template-columns:1fr 46px;gap:2px 10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.tst .tb{grid-column:1/3;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.tst .tb i{display:block;height:100%;border-radius:3px}.tst b{text-align:right;font-variant-numeric:tabular-nums}
+#dsh{position:fixed;inset:0;z-index:71;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}#dsh[hidden]{display:none}#dsh .sheet{background:var(--bg);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:85vh;overflow:auto}
+.oup{display:flex;align-items:center;gap:12px;background:#002147;color:#fff;border-radius:12px;padding:8px 14px;margin:0 0 14px;text-decoration:none;font-weight:600;font-size:14px}.oup img{height:34px;width:auto;flex:none}
 #ai textarea{min-height:150px;font-size:15px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 4px}
 h1{font:700 22px/1.1 Inter,sans-serif;margin:0}
@@ -353,6 +356,7 @@ nav{box-shadow:0 -6px 18px -12px rgba(20,30,90,.35)}
 <!-- GRAMÁTICA -->
 <section class="view" id="v-gramatica">
   <div id="ghome">
+    <a class="oup" href="https://www.oxfordlearnersbookshelf.com/" target="_blank" rel="noopener"><img src="oup-logo.png" alt="Oxford University Press" width="126" height="40"><span>Mi libro · Oxford Learner's Bookshelf ↗</span></a>
     <div class="stats">
       <div class="stat main"><b id="g-due">0</b><span>para hoy</span></div>
       <div class="stat"><b id="g-new">0</b><span>nuevos</span></div>
@@ -369,6 +373,8 @@ nav{box-shadow:0 -6px 18px -12px rgba(20,30,90,.35)}
     <button class="big" id="g-fresh" type="button">✨ Empezar secuencia nueva</button>
     <button class="ghost big" id="g-practice" type="button">Practicar todos (sin programar)</button>
     <div class="two"><button class="big" id="g-exam" type="button">Modo examen · 20</button><button class="big" id="g-fails" type="button">Mis fallos</button></div>
+    <div class="two"><button class="big" id="g-weak" type="button">🎯 Puntos débiles</button><button class="big" id="g-dict" type="button">🎧 Dictado</button></div>
+    <details class="xbox" id="g-tstats" style="margin:10px 0"><summary style="cursor:pointer;font-weight:600">📊 Aciertos por tema</summary><div id="g-tlist"></div></details>
     <button class="ghost big" id="g-seed" type="button">🔀 Reiniciar orden</button><p class="note seedinfo" id="g-seedinfo"></p>
     <button class="ghost big" id="g-theory" type="button" hidden>📖 Estudiar la teoría</button>
     <p class="note" style="margin-top:4px">«Practicar todos» y el examen empiezan por lo que nunca has visto o hace más tiempo que no ves. «Secuencia nueva» cambia la semilla y te pone solo ejercicios que nunca has hecho, sin repasos. «Reiniciar orden» cambia la semilla: otros ejercicios nuevos cada día y olvida qué has visto (no toca tu progreso).</p>
@@ -510,6 +516,7 @@ nav{box-shadow:0 -6px 18px -12px rgba(20,30,90,.35)}
 <div id="mp" hidden><div class="sheet"><h2 id="mp-t" style="margin:0 0 4px"></h2><p class="note" style="margin:0">Marca uno o varios; se mezclan en la misma sesión. Sin marcar = todos.</p>
   <div class="two"><button class="ghost sm" type="button" id="mp-all">Marcar todos</button><button class="ghost sm" type="button" id="mp-none">Quitar todos</button></div>
   <div id="mp-list"></div><button class="pri big" type="button" id="mp-ok">Listo</button></div></div>
+<div id="dsh" hidden><div class="sheet"><h2 style="margin:0 0 4px">Dictado</h2><p class="note" style="margin:0">Elige de dónde salen las frases. Primero salen las que nunca has oído o hace más tiempo que no oyes.</p><div id="dsh-list"></div><button class="ghost big" type="button" id="dsh-x" style="margin-top:12px">Cerrar</button></div></div>
 <div id="ai" hidden><div class="sheet"><h2 style="margin-top:0">Preguntar a la IA</h2>
   <p class="note" style="margin:0 0 6px">Pregunta preparada con lo que tienes en pantalla. Puedes editarla.</p>
   <textarea id="ai-q" lang="es"></textarea>
@@ -1021,7 +1028,7 @@ $('#n-list').onclick=async e=>{const b=e.target.closest('.fx');if(!b)return;cons
 $('#n-crumbs').onclick=e=>{const b=e.target.closest('[data-crumb]');if(!b)return;NS.stack=NS.stack.slice(0,+b.dataset.crumb+1);$('#n-q').value='';nRender()};
 $('#n-ref').onclick=()=>{if(!NS)return;nReset();nRender().then(()=>toast('Carpetas actualizadas')).catch(e=>toast(e.message))};
 /* teoría: tema del ejercicio → nota de Apuntes (y sección) */
-const THEORY=[[/articul/,'11 Articles',[]],[/cuantific|incontable|quantif/,'12 Quantifiers and uncountable nouns',[]],[/question|pregunta|auxiliar/,'13 Questions and auxiliary verbs',[]],
+const THEORY=[[/^c1\b.*inversion/,'21 C1 structures',['inversion']],[/^c1\b.*cleft\ sentences/,'21 C1 structures',['cleft sentences']],[/^c1\b.*participle\ clauses/,'21 C1 structures',['participle clauses']],[/^c1\b.*subjunctive\ and\ formal\ structures/,'21 C1 structures',['subjunctive and formal structures']],[/^c1\b.*ellipsis\ and\ substitution/,'21 C1 structures',['ellipsis and substitution']],[/^c1\b.*future\ in\ the\ past/,'21 C1 structures',['future in the past']],[/^c1\b.*advanced\ modals/,'21 C1 structures',['advanced modals']],[/^c1\b.*advanced\ linking/,'21 C1 structures',['advanced linking']],[/^c1\b.*collocations\ and\ idioms/,'21 C1 structures',['collocations and idioms']],[/^c1\b.*unreal\ past\ and\ preferences/,'21 C1 structures',['unreal past and preferences']],[/^c1\b.*emphasis/,'21 C1 structures',['emphasis']],[/^c1\b.*noun\ clauses\ and\ \-ever\ words/,'21 C1 structures',['noun clauses and -ever words']],[/^c1\b.*advanced\ passive\ and\ reporting/,'21 C1 structures',['advanced passive and reporting']],[/^c1\b.*likelihood\ and\ certainty/,'21 C1 structures',['likelihood and certainty']],[/^c1\b.*phrasal\ verbs/,'21 C1 structures',['phrasal verbs']],[/^c1\b.*formal\ prepositional\ phrases/,'21 C1 structures',['formal prepositional phrases']],[/^c1\b.*perfect\ and\ continuous\ infinitives/,'21 C1 structures',['perfect and continuous infinitives']],[/^c1\b.*hedging\ and\ distancing/,'21 C1 structures',['hedging and distancing']],[/^c1\b.*nominalisation/,'21 C1 structures',['nominalisation']],[/^c1\b.*advanced\ word\ formation/,'21 C1 structures',['advanced word formation']],[/^c1\b.*discourse\ markers/,'21 C1 structures',['discourse markers']],[/^c1\b.*advanced\ gerunds\ and\ infinitives/,'21 C1 structures',['advanced gerunds and infinitives']],[/^c1\b.*mixed\ conditionals\ \(advanced\)/,'21 C1 structures',['mixed conditionals (advanced)']],[/^c1\b/,'21 C1 structures',[]],[/articul/,'11 Articles',[]],[/cuantific|incontable|quantif/,'12 Quantifiers and uncountable nouns',[]],[/question|pregunta|auxiliar/,'13 Questions and auxiliary verbs',[]],
   [/comparativ/,'15 Comparatives and superlatives',[]],[/formacion de palabras|word formation|word building/,'16 Word formation',[]],[/collocation/,'17 Collocations make do have take',[]],
   [/phrasal/,'18 Phrasal verbs',[]],[/errores tipicos|expresiones utiles|false friend/,'19 Common mistakes and false friends',[]],[/pronoun|possessive/,'20 Pronouns and possessives',[]],
   [/obligation|can, could|able to/,'07 Modal verbs',[]],[/verb patterns/,'08 Gerund and infinitive',[]],[/have something done/,'05 Passive voice and causative',[]],[/past simple, past continuous/,'02 Past tenses',[]],
@@ -1080,7 +1087,7 @@ async function lookup(w){
     const res={ph:e.phonetic||(phs.find(p=>p.text)||{}).text||'',audio:audio.startsWith('//')?'https:'+audio:audio,defs:defs.slice(0,6),
       syn:[...new Set((e.meanings||[]).flatMap(m=>m.synonyms||[]))].slice(0,6)};
     dict[w]=res;const ks=Object.keys(dict);if(ks.length>400)delete dict[ks[0]];LS.set('dict',dict);return res}catch(e){return null}}
-const APP_VERSION='2026-12-07.5';
+const APP_VERSION='2026-12-07.7';
 let tato=LS.get('tato',{});
 async function tatoeba(w){const k=key(w);if(!k)return [];if(tato[k])return tato[k];
   try{const r=await fetch('https://api.tatoeba.org/unstable/sentences?lang=eng&q='+encodeURIComponent(k)+'&trans:lang=spa&sort=relevance&limit=12');if(!r.ok)return [];
@@ -1539,7 +1546,7 @@ function gDue(){const t=TODAY(),L=gList();return {rev:L.filter(g=>{const c=gC(g.
 function renderGram(){if(!P)return;seedLbl();const G=D.gram||[];const lv=$('#g-level').value;const topics=[...new Set(G.filter(g=>!lv||gLvl(g.topic)===lv).map(g=>g.topic))];
   const sel=$('#g-topic');sel.innerHTML='<option value="">Todos los temas</option>'+topics.map(t=>'<option>'+esc(t)+'</option>').join('');mpLabel('g-topic');
   const {rev,nw}=gDue(),L=gList();$('#g-due').textContent=rev.length+nw.length;$('#g-new').textContent=L.filter(g=>gNew(g.q)).length;
-  $('#g-total').textContent=L.length;{const t1=mval('g-topic').find(t=>theoryFor(t));const b=$('#g-theory');b.hidden=!t1;if(t1){b.textContent='📖 Estudiar la teoría · '+theoryFor(t1).note;b.onclick=()=>openTheory(t1,'gramatica')}}$('#g-fails').textContent='Mis fallos'+(gFailList().length?' ('+gFailList().length+')':'');$('#g-m').textContent=L.filter(g=>gMastered(g.q)).length;$('#g-empty').hidden=G.length>0}
+  $('#g-total').textContent=L.length;{const t1=mval('g-topic').find(t=>theoryFor(t));const b=$('#g-theory');b.hidden=!t1;if(t1){b.textContent='📖 Estudiar la teoría · '+theoryFor(t1).note;b.onclick=()=>openTheory(t1,'gramatica')}}$('#g-fails').textContent='Mis fallos'+(gFailList().length?' ('+gFailList().length+')':'');$('#g-m').textContent=L.filter(g=>gMastered(g.q)).length;$('#g-empty').hidden=G.length>0;renderTopicStats()}
 $('#g-level').value=LS.get('gLevel','');$('#g-level').onchange=()=>{LS.set('gLevel',$('#g-level').value);const lv=$('#g-level').value;if(lv)mpSet('g-topic',mval('g-topic').filter(t=>gLvl(t)===lv));renderGram()};$('#g-topic').onchange=renderGram;$('#g-type').onchange=renderGram;
 const normA=s=>String(s||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[.!?;]+$/,'').replace(/[,;\/]/g,' ').replace(/\s+/g,' ').trim();
 let GS=null;
@@ -1556,6 +1563,20 @@ function gStartFresh(){LS.set('gSeed:'+P.id,newSeed());LS.set('gSeen:'+P.id,{});
   if(!q.length){q=gFreshOrder(L.map(g=>g.q)).slice(0,20);if(!q.length){toast('No hay ejercicios con este filtro');return}toast('Ya has hecho todos los de este filtro: secuencia de práctica · semilla '+gSeed())}
   else toast('Secuencia nueva · semilla '+gSeed());
   GS={q,i:0,total:q.length,practice:false,done:0,state:null,hist:[],view:null};$('#ghome').hidden=true;$('#gsession').hidden=false;$('#g-stop').hidden=false;gShow()}
+
+/* ---------- temas débiles ---------- */
+function gTopicStats(){const s=statsObj(),lv=$('#g-level').value,have=new Set((D.gram||[]).map(g=>g.topic));
+  return Object.entries(s.topics||{}).filter(([t,v])=>have.has(t)&&(!lv||gLvl(t)===lv)&&v.ok+v.ko>=3).map(([t,v])=>({t,n:v.ok+v.ko,p:v.ok/(v.ok+v.ko)})).sort((a,b)=>a.p-b.p||b.n-a.n)}
+function gWeakTopics(){return gTopicStats().filter(x=>x.p<0.85).slice(0,5).map(x=>x.t)}
+function renderTopicStats(){const box=$('#g-tlist');if(!box)return;const T=gTopicStats();
+  box.innerHTML=T.length?'<p class="note" style="margin:6px 0">Ordenados de peor a mejor. Cuentan los temas con 3 intentos o más'+($('#g-level').value?' del nivel elegido':'')+'.</p>'+T.map(x=>{const c=x.p<0.6?'#d9534f':x.p<0.85?'#e0a020':'#3a9d5d';return '<div class="tst"><span>'+esc(x.t)+' <span class="note">· '+x.n+'</span></span><b>'+Math.round(x.p*100)+'%</b><div class="tb"><i style="width:'+Math.round(x.p*100)+'%;background:'+c+'"></i></div></div>'}).join('')
+    :'<p class="note" style="margin:6px 0 0">Aún no hay datos suficientes. Aparecerán cuando hagas al menos 3 ejercicios de un tema.</p>'}
+function gStartWeak(){const W=gWeakTopics();if(!W.length){toast(gTopicStats().length?'Vas por encima del 85 % en todos los temas. ¡Bien!':'Aún no hay datos: haz algunos ejercicios primero');return}
+  const ty=$('#g-type').value,fm=gFailMap();const L=(D.gram||[]).filter(g=>W.includes(g.topic)&&(!ty||(ty==='gap'?(!g.type||g.type==='inserta'):g.type===ty)));
+  const fails=L.filter(g=>fm[g.q]).map(g=>g.q),rest=gFreshOrder(L.filter(g=>!fm[g.q]).map(g=>g.q));
+  const q=shuffle(shuffle(fails).slice(0,8).concat(rest.slice(0,20)).slice(0,20));if(!q.length){toast('No hay ejercicios con este filtro');return}
+  toast('Puntos débiles: '+W.slice(0,3).join(', ')+(W.length>3?'…':''));
+  GS={q,i:0,total:q.length,practice:true,done:0,state:null,hist:[],view:null};$('#ghome').hidden=true;$('#gsession').hidden=false;$('#g-stop').hidden=false;gShow()}
 function gEnd(msg){GS=null;$('#gsession').hidden=true;$('#ghome').hidden=false;renderGram();if(DAY){DAY.stage++;return setTimeout(dayNext,200)}if(msg)toast(msg)}
 function gFill(g,ans){if(g.type)return String(ans);const parts=String(ans).split(/[,;\/]/).map(x=>x.trim());let i=0;return g.q.replace(/\(([^)]*)\)\s*$/,'').replace(/(\s?)_{2,}/g,(m,sp)=>{const t=parts[Math.min(i++,parts.length-1)];return (t.startsWith("'")?'':sp)+t})}
 function gTiles(g){const w=g.txt.split(' / ').map(x=>x.trim()).filter(Boolean);let h=0;for(const ch of g.q)h=(h*31+ch.charCodeAt(0))>>>0;
@@ -1663,7 +1684,7 @@ $('#gbox').addEventListener('click',async ev=>{const b=ev.target.closest('button
   if(a==='check')gCheck(false);else if(a==='reveal')gCheck(true);
   else if(a==='cont')gAdvance(GS.state.ok?2:0);
   else if(b.id==='g-mic'){b.classList.add('rec');try{const alts=await listen('en-GB');$('#g-ans').value=alts[0]}catch(e){toast(e.message)}b.classList.remove('rec')}});
-$('#g-start').onclick=()=>gStart(false);$('#g-fresh').onclick=gStartFresh;$('#g-exam').onclick=gStartExam;$('#v-seed').onclick=()=>{LS.set('vSeed:'+P.id,newSeed());LS.set('vSeen:'+P.id,{});LS.set('rSeen:'+P.id,{});renderStats();seedLbl();toast('Nueva semilla '+vSeed()+' (palabras y traducción inversa)')};$('#g-seed').onclick=()=>{LS.set('gSeed:'+P.id,newSeed());LS.set('gSeen:'+P.id,{});renderGram();seedLbl();toast('Nueva semilla '+gSeed())};$('#g-fails').onclick=gStartFails;
+$('#g-start').onclick=()=>gStart(false);$('#g-weak').onclick=gStartWeak;$('#g-dict').onclick=()=>{const lv=$('#g-level').value;startDict(lv||'gram',true)};$('#g-fresh').onclick=gStartFresh;$('#g-exam').onclick=gStartExam;$('#v-seed').onclick=()=>{LS.set('vSeed:'+P.id,newSeed());LS.set('vSeen:'+P.id,{});LS.set('rSeen:'+P.id,{});renderStats();seedLbl();toast('Nueva semilla '+vSeed()+' (palabras y traducción inversa)')};$('#g-seed').onclick=()=>{LS.set('gSeed:'+P.id,newSeed());LS.set('gSeen:'+P.id,{});renderGram();seedLbl();toast('Nueva semilla '+gSeed())};$('#g-fails').onclick=gStartFails;
 $('#g-practice').onclick=()=>gStart(true);
 $('#g-stop').onclick=()=>{DAY=null;gEnd()};
 
@@ -1754,10 +1775,14 @@ function startRev(onlyDue){const t0=TODAY();const L=(D.trans||[]).filter(t=>tEn(
   const pdue=PL.filter(isDue),pnw=shuffle(PL.filter(t=>!D.prog[rk(t)])).slice(0,Math.min(packNewLeft(),Math.max(0,10-nw.length)));
   let q=shuffle(due.concat(pdue)).concat(nw,pnw),practice=false;if(!q.length){if(onlyDue)return false;const all=L.concat(PL),byK=new Map(all.map(t=>[rk(t),t]));q=seenOrder([...byK.keys()],'rSeen:'+P.id).slice(0,10).map(k=>byK.get(k));practice=true}
   PS={kind:'rev',q,i:0,total:q.length,state:null,practice,done:0,keep:true};location.hash='practica';setTimeout(()=>{PS&&(PS.keep=false)},300);showP();return true}
-function dictItems(){const m=new Map();const add=t=>{t=String(t||'').trim();if(t.split(/\s+/).length>=4&&t.length<160)m.set(key(t),t)};
-  for(const e of words())add(e.ex);for(const t of D.trans||[])add(tEn(t));for(const g of D.gram||[])if(!/–/.test(g.q))add(gFill(g,g.a[0]));return [...m.values()]}
-function startDict(){const L=dictItems();if(!L.length){toast('Aún no hay frases para dictar: añade frases de ejemplo o traducciones');return}
-  PS={kind:'dict',q:shuffle(L).slice(0,10),i:0,total:0,state:null,practice:true,done:0,keep:true};PS.total=PS.q.length;location.hash='practica';setTimeout(()=>{PS&&(PS.keep=false)},300);showP();setTimeout(()=>speak(PS.q[0]),400)}
+function dictItems(src){const m=new Map();const add=t=>{t=String(t||'').trim();if(t.split(/\s+/).length>=4&&t.length<160)m.set(key(t),t)};
+  if(!src||src==='mine'){for(const e of words())add(e.ex);for(const t of D.trans||[])add(tEn(t))}
+  if(src!=='mine')for(const g of D.gram||[])if(!/–/.test(g.q)&&(!src||src==='all'||src==='gram'||gLvl(g.topic)===src))add(gFill(g,g.a[0]));return [...m.values()]}
+function startDict(src,fromGram){src=src||LS.get('dSrc','all');const L=dictItems(src==='all'?'':src);if(!L.length){toast('No hay frases para dictar con esta opción');return}
+  const byK=new Map(L.map(t=>[key(t),t]));const q=seenOrder([...byK.keys()],'dSeen:'+P.id).slice(0,10).map(k=>byK.get(k));
+  PS={kind:'dict',q,i:0,total:0,state:null,practice:true,done:0,keep:true,ret:fromGram?'gramatica':''};PS.total=PS.q.length;location.hash='practica';setTimeout(()=>{PS&&(PS.keep=false)},300);showP();setTimeout(()=>speak(PS.q[0]),400)}
+function dictSheet(){const sh=$('#dsh'),cur=LS.get('dSrc','all');const n=k=>dictItems(k==='all'?'':k).length;
+  $('#dsh-list').innerHTML=[['all','Todo mezclado'],['mine','Mis frases y palabras'],['B2','Frases de gramática B2'],['C1','Frases de gramática C1']].map(([k,l])=>'<button class="big'+(k===cur?' pri':'')+'" type="button" data-ds="'+k+'" style="margin-top:8px">'+l+' <span class="note">· '+n(k)+'</span></button>').join('');sh.hidden=false}
 function showP(){if(!PS)return;if(PS.kind==='say')return sayShow();if(PS.i>=PS.q.length)return endP();const it=PS.q[PS.i];
   $('#pbar').style.width=Math.round(PS.done/PS.total*100)+'%';$('#title').textContent=PS.kind==='rev'?'Traducción inversa':'Dictado';let h='';
   if(PS.kind==='rev'){h='<div class="card flip" style="min-height:0"><div class="kind">Traduce al inglés'+(it.pack?' · frase del curso':'')+'</div><div class="prompt">'+esc(tEs(it))+'</div>'}
@@ -1782,12 +1807,12 @@ function pCheck(reveal){const it=PS.q[PS.i];const given=reveal?'':(($('#p-ans')|
   const ok=!reveal&&r>=(PS.kind==='rev'?0.8:0.9);
   PS.state={ok,given,r,best:target};showP();
   if(PS.kind==='rev'&&given){ltCheck(given).then(m=>{const b=$('#p-lt');if(b&&PS&&PS.q[PS.i]===it)b.innerHTML='<div class="note" style="margin-top:6px"><b>Corrector:</b></div>'+ltHTML(given,m,'')}).catch(()=>{})}}
-function pAdvance(x){const it=PS.q[PS.i];if(PS.kind==='rev'&&it)markSeen('rSeen:'+P.id,rk(it));logAct(PS.kind==='rev'?'t':'d',PS.state?PS.state.ok:x>0);
+function pAdvance(x){const it=PS.q[PS.i];if(PS.kind==='rev'&&it)markSeen('rSeen:'+P.id,rk(it));if(PS.kind==='dict'&&it)markSeen('dSeen:'+P.id,key(it));logAct(PS.kind==='rev'?'t':'d',PS.state?PS.state.ok:x>0);
   if(PS.kind==='rev'&&!PS.practice){if(it.pack&&!D.prog[rk(it)]){const nd=LS.get('rPackNew:'+P.id,{d:'',n:0});LS.set('rPackNew:'+P.id,{d:TODAY(),n:(nd.d===TODAY()?nd.n:0)+1})}D.prog[rk(it)]=nextState(D.prog[rk(it)],x);queueProg()}
   if(x===0&&PS.kind==='rev'){PS.q.splice(Math.min(PS.q.length,PS.i+4),0,it);PS.total++}
   PS.done++;PS.i++;PS.state=null;showP();window.scrollTo(0,0);if(PS&&PS.kind==='dict'&&PS.i<PS.q.length)setTimeout(()=>speak(PS.q[PS.i]),300)}
-function endP(){const k=PS?PS.kind:'';const n=PS?PS.done:0;PS=null;$('#pbox').innerHTML='';
-  if(DAY&&k==='rev'){DAY.stage++;return dayNext()}location.hash='repasar';toast((k==='dict'?'Dictado':'Traducción inversa')+' terminado: '+n)}
+function endP(){const k=PS?PS.kind:'';const n=PS?PS.done:0;const ret=PS&&PS.ret;PS=null;$('#pbox').innerHTML='';
+  if(DAY&&k==='rev'){DAY.stage++;return dayNext()}location.hash=ret||'repasar';toast((k==='dict'?'Dictado':'Traducción inversa')+' terminado: '+n)}
 $('#pbox').addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b||!PS)return;const it=PS.q[PS.i];const a=b.dataset.pact;
   if(a==='play'||a==='slow'){const txt=PS.kind==='rev'?tEn(it):it;if(!synth)return toast('Este navegador no tiene voz');synth.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='en-GB';
     const v=voices().find(v=>v.name===cfg.voice)||voices().find(v=>v.lang.replace('_','-')==='en-GB')||voices()[0];if(v)u.voice=v;u.rate=a==='slow'?0.7:0.95;synth.speak(u);return}
@@ -1843,7 +1868,7 @@ $('#pbox').addEventListener('click',async ev=>{const b=ev.target.closest('[data-
     const t={src:s.es,tr:fin,dir:'es-en',d:TODAY()};transLocal({op:'add',k:tKey(t),t});s.res.final=fin;s.res.saved=true;PS.done=1;sayShow();toast('Guardada. La practicarás en Traducción inversa');return}
   if(a==='next'){PS.say={es:'',en:'',res:null};sayShow();window.scrollTo(0,0);setTimeout(()=>{if(!coarse)$('#s-es').focus()},50)}});
 $('#p-say').onclick=startSay;
-$('#p-dict').onclick=()=>startDict();
+$('#p-dict').onclick=dictSheet;$('#dsh').onclick=e=>{const b=e.target.closest('[data-ds]');if(b){LS.set('dSrc',b.dataset.ds);$('#dsh').hidden=true;startDict(b.dataset.ds)}else if(e.target.id==='dsh'||e.target.id==='dsh-x')$('#dsh').hidden=true};
 function dayNext(){if(!DAY)return;
   if(DAY.stage===0){location.hash='repasar';const {rev,nw}=dueList([],[]);if(rev.length+nw.length){toast('1/3 · Palabras');return startSession(false)}DAY.stage++}
   if(DAY.stage===1){location.hash='gramatica';const keepT=mval('g-topic'),keepY=$('#g-type').value;MP['g-topic']=new Set();$('#g-type').value='';const {rev,nw}=gDue();if(rev.length+nw.length){toast('2/3 · Gramática');gStart(false)}MP['g-topic']=new Set(keepT);$('#g-type').value=keepY;renderGram();if(rev.length+nw.length)return;DAY.stage++}
