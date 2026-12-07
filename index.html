@@ -469,7 +469,9 @@ nav{box-shadow:0 -6px 18px -12px rgba(20,30,90,.35)}
   </div>
 
   <h2>Apariencia</h2>
-  <label for="c-theme">Tema</label>
+  <label for="c-lang" data-noi18n>Idioma de la interfaz · Interface language</label>
+  <select id="c-lang" data-noi18n><option value="es">Español</option><option value="en">English</option></select>
+  <label for="c-theme">Modo de color</label>
   <select id="c-theme">
     <option value="auto">Automático (como el sistema)</option>
     <option value="light">Claro</option>
@@ -543,6 +545,7 @@ nav{box-shadow:0 -6px 18px -12px rgba(20,30,90,.35)}
 
 <div id="cam" hidden><div id="cam-stage"><video id="cam-v" playsinline muted autoplay></video><div id="cam-ov"></div></div>
 <div id="cam-bar"><p id="cam-st"></p><div class="cam-btns"><button type="button" id="cam-close">Cerrar</button><button type="button" id="cam-auto">En directo</button><button type="button" class="pri" id="cam-shot">Capturar zona</button></div></div></div>
+<script src="i18n.js"></script>
 <script>
 {
 /* ---------- utilidades ---------- */
@@ -1052,7 +1055,7 @@ function startFromNote(exam){const v=$$('#n-ex input').filter(c=>c.checked).map(
   mpSet('g-topic',v);$('#g-type').value='';nRet=null;$('#n-back').textContent='← Volver';location.hash='gramatica';renderGram();exam?gStartExam():gStart(true)}
 async function openTheory(topic,ret){const th=theoryFor(topic);if(!th)return;nRet=ret;nView='note';location.hash='apuntes';
   $('#n-browse').hidden=true;$('#n-note').hidden=false;$('#n-body').innerHTML='';$('#n-back').textContent='← Volver al ejercicio';
-  try{await nInit();await nWiki(th.note);const w=$('#n-wait');if(w&&/no está/.test(w.textContent))w.textContent='No encuentro la nota «'+th.note+'» en tu carpeta de apuntes.';
+  try{await nInit();await nWiki(th.note);const w=$('#n-wait');if(w&&/no está|is not in/.test(w.textContent))w.textContent='No encuentro la nota «'+th.note+'» en tu carpeta de apuntes.';
     if(th.anc.length){const hs=[...$('#n-body').querySelectorAll('h1,h2,h3,h4')];const h=hs.find(x=>th.anc.some(a=>deAcc(x.textContent).includes(a)));if(h)setTimeout(()=>h.scrollIntoView({behavior:'smooth',block:'start'}),80)}}
   catch(e){$('#n-body').innerHTML='<p class="note">'+esc(e.auth?'Vuelve a conectar con Microsoft en Ajustes.':e.message)+'</p>'}}
 $('#n-back').onclick=()=>{nView='browse';if(nRet){const r=nRet;nRet=null;$('#n-back').textContent='← Volver';location.hash=r;return}nOpen()};
@@ -1087,7 +1090,7 @@ async function lookup(w){
     const res={ph:e.phonetic||(phs.find(p=>p.text)||{}).text||'',audio:audio.startsWith('//')?'https:'+audio:audio,defs:defs.slice(0,6),
       syn:[...new Set((e.meanings||[]).flatMap(m=>m.synonyms||[]))].slice(0,6)};
     dict[w]=res;const ks=Object.keys(dict);if(ks.length>400)delete dict[ks[0]];LS.set('dict',dict);return res}catch(e){return null}}
-const APP_VERSION='2026-12-07.8';
+const APP_VERSION='2026-12-07.9';
 let tato=LS.get('tato',{});
 async function tatoeba(w){const k=key(w);if(!k)return [];if(tato[k])return tato[k];
   try{const r=await fetch('https://api.tatoeba.org/unstable/sentences?lang=eng&q='+encodeURIComponent(k)+'&trans:lang=spa&sort=relevance&limit=12');if(!r.ok)return [];
@@ -1544,7 +1547,7 @@ function gPickNew(L,n){if(n<=0)return [];const by=new Map();for(const g of L){if
   const out=[];let i=0;while(out.length<n){let added=false;for(const k of ord){const a=by.get(k);if(a.length>i){out.push(a[i]);added=true;if(out.length>=n)break}}if(!added)break;i++}return out}
 function gDue(){const t=TODAY(),L=gList();return {rev:L.filter(g=>{const c=gC(g.q);return c&&c.due&&c.due<=t&&!gMastered(g.q)}),nw:gPickNew(L,gNewLeft())}}
 function renderGram(){if(!P)return;seedLbl();const G=D.gram||[];const lv=$('#g-level').value;const topics=[...new Set(G.filter(g=>!lv||gLvl(g.topic)===lv).map(g=>g.topic))];
-  const sel=$('#g-topic');sel.innerHTML='<option value="">Todos los temas</option>'+topics.map(t=>'<option>'+esc(t)+'</option>').join('');mpLabel('g-topic');
+  const sel=$('#g-topic');sel.innerHTML='<option value="">Todos los temas</option>'+topics.map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join('');mpLabel('g-topic');
   const {rev,nw}=gDue(),L=gList();$('#g-due').textContent=rev.length+nw.length;$('#g-new').textContent=L.filter(g=>gNew(g.q)).length;
   $('#g-total').textContent=L.length;{const t1=mval('g-topic').find(t=>theoryFor(t));const b=$('#g-theory');b.hidden=!t1;if(t1){b.textContent='📖 Estudiar la teoría · '+theoryFor(t1).note;b.onclick=()=>openTheory(t1,'gramatica')}}$('#g-fails').textContent='Mis fallos'+(gFailList().length?' ('+gFailList().length+')':'');$('#g-m').textContent=L.filter(g=>gMastered(g.q)).length;$('#g-empty').hidden=G.length>0;renderTopicStats()}
 $('#g-level').value=LS.get('gLevel','');$('#g-level').onchange=()=>{LS.set('gLevel',$('#g-level').value);const lv=$('#g-level').value;if(lv)mpSet('g-topic',mval('g-topic').filter(t=>gLvl(t)===lv));renderGram()};$('#g-topic').onchange=renderGram;$('#g-type').onchange=renderGram;
@@ -1684,7 +1687,7 @@ $('#gbox').addEventListener('click',async ev=>{const b=ev.target.closest('button
   if(a==='check')gCheck(false);else if(a==='reveal')gCheck(true);
   else if(a==='cont')gAdvance(GS.state.ok?2:0);
   else if(b.id==='g-mic'){b.classList.add('rec');try{const alts=await listen('en-GB');$('#g-ans').value=alts[0]}catch(e){toast(e.message)}b.classList.remove('rec')}});
-$('#g-start').onclick=()=>gStart(false);$('#g-weak').onclick=gStartWeak;$('#g-dict').onclick=()=>{const lv=$('#g-level').value;startDict(lv||'gram',true)};$('#g-fresh').onclick=gStartFresh;$('#g-exam').onclick=gStartExam;$('#v-seed').onclick=()=>{LS.set('vSeed:'+P.id,newSeed());LS.set('vSeen:'+P.id,{});LS.set('rSeen:'+P.id,{});renderStats();seedLbl();toast('Nueva semilla '+vSeed()+' (palabras y traducción inversa)')};$('#g-seed').onclick=()=>{LS.set('gSeed:'+P.id,newSeed());LS.set('gSeen:'+P.id,{});renderGram();seedLbl();toast('Nueva semilla '+gSeed())};$('#g-fails').onclick=gStartFails;
+$('#c-lang').value=window.UI_LANG?UI_LANG.get():'es';$('#c-lang').onchange=()=>{if(window.UI_LANG){UI_LANG.set($('#c-lang').value);toast($('#c-lang').value==='en'?'Interface in English':'Interfaz en castellano')}};$('#g-start').onclick=()=>gStart(false);$('#g-weak').onclick=gStartWeak;$('#g-dict').onclick=()=>{const lv=$('#g-level').value;startDict(lv||'gram',true)};$('#g-fresh').onclick=gStartFresh;$('#g-exam').onclick=gStartExam;$('#v-seed').onclick=()=>{LS.set('vSeed:'+P.id,newSeed());LS.set('vSeen:'+P.id,{});LS.set('rSeen:'+P.id,{});renderStats();seedLbl();toast('Nueva semilla '+vSeed()+' (palabras y traducción inversa)')};$('#g-seed').onclick=()=>{LS.set('gSeed:'+P.id,newSeed());LS.set('gSeen:'+P.id,{});renderGram();seedLbl();toast('Nueva semilla '+gSeed())};$('#g-fails').onclick=gStartFails;
 $('#g-practice').onclick=()=>gStart(true);
 $('#g-stop').onclick=()=>{DAY=null;gEnd()};
 
