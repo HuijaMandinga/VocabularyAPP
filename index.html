@@ -359,6 +359,8 @@ nav{box-shadow:0 -6px 18px -12px rgba(20,30,90,.35)}
       <div class="stat"><b id="g-total">0</b><span>ejercicios</span></div>
       <div class="stat"><b id="g-m">0</b><span>dominados</span></div>
     </div>
+    <label for="g-level">Nivel</label>
+    <select id="g-level"><option value="">B2 y C1</option><option value="B2">Solo B2</option><option value="C1">Solo C1</option></select>
     <label for="g-topic">Tema</label>
     <select id="g-topic"></select>
     <label for="g-type">Tipo de ejercicio</label>
@@ -682,7 +684,7 @@ async function sync(silent){
         text=out;etag=r.etag;D.pending=D.pending.filter(o=>!ops.includes(o));saveD();setWords(f,parseMd(text))}}
     if(!availableLists().some(l=>l.file===D.active))D.active=P.file;
     let gtxt=null;try{const gr=await readFile('Gramatica.md');gtxt=gr.text}catch(e){}
-    let pack='';for(const pf of ['ejercicios-b2.md','ejercicios-b2-extra.md','frases-traduccion.md','ejercicios-b2-3.md','condicionales-b2.md','ejercicios-b2-4.md','unidades-b2-2.md','unidades-b2-1.md','ejercicios-c1.md','ejercicios-b2-5.md','ejercicios-c1-2.md']){let t=LS.get('gpack:'+pf,'');try{const r=await fetch(pf,{cache:'no-cache'});if(r.ok){t=await r.text();LS.set('gpack:'+pf,t)}}catch(e){}pack+='\n'+t}
+    let pack='';for(const pf of ['ejercicios-b2.md','ejercicios-b2-extra.md','frases-traduccion.md','ejercicios-b2-3.md','condicionales-b2.md','ejercicios-b2-4.md','unidades-b2-2.md','unidades-b2-1.md','ejercicios-c1.md','ejercicios-b2-5.md','ejercicios-c1-2.md','ejercicios-c1-3.md']){let t=LS.get('gpack:'+pf,'');try{const r=await fetch(pf,{cache:'no-cache'});if(r.ok){t=await r.text();LS.set('gpack:'+pf,t)}}catch(e){}pack+='\n'+t}
     if(gtxt!=null||pack)D.gram=parseGram((gtxt||'')+'\n'+pack);
     const cur=await readFile(D.active);
     if(cur.text!=null)setWords(D.active,parseMd(cur.text));
@@ -1078,7 +1080,7 @@ async function lookup(w){
     const res={ph:e.phonetic||(phs.find(p=>p.text)||{}).text||'',audio:audio.startsWith('//')?'https:'+audio:audio,defs:defs.slice(0,6),
       syn:[...new Set((e.meanings||[]).flatMap(m=>m.synonyms||[]))].slice(0,6)};
     dict[w]=res;const ks=Object.keys(dict);if(ks.length>400)delete dict[ks[0]];LS.set('dict',dict);return res}catch(e){return null}}
-const APP_VERSION='2026-12-07.4';
+const APP_VERSION='2026-12-07.5';
 let tato=LS.get('tato',{});
 async function tatoeba(w){const k=key(w);if(!k)return [];if(tato[k])return tato[k];
   try{const r=await fetch('https://api.tatoeba.org/unstable/sentences?lang=eng&q='+encodeURIComponent(k)+'&trans:lang=spa&sort=relevance&limit=12');if(!r.ok)return [];
@@ -1513,7 +1515,8 @@ const gNew=q=>{const c=gC(q);return !c||!c.reps&&!c.due};
 
 function gNewLeft(){const nd=LS.get('gNewDay:'+P.id,{d:'',n:0});return Math.max(0,(cfg.gramNew??15)-(nd.d===TODAY()?nd.n:0))}
 function gCountNew(){const nd=LS.get('gNewDay:'+P.id,{d:'',n:0});LS.set('gNewDay:'+P.id,{d:TODAY(),n:(nd.d===TODAY()?nd.n:0)+1})}
-const gList=()=>{const ts=mval('g-topic'),ty=$('#g-type').value;return (D.gram||[]).filter(g=>(!ts.length||ts.includes(g.topic))&&(!ty||(ty==='gap'?(!g.type||g.type==='inserta'):g.type===ty)))};
+const gLvl=t=>/^C1\b/.test(t||'')?'C1':'B2';
+const gList=()=>{const ts=mval('g-topic'),ty=$('#g-type').value,lv=$('#g-level').value;return (D.gram||[]).filter(g=>(!lv||gLvl(g.topic)===lv)&&(!ts.length||ts.includes(g.topic))&&(!ty||(ty==='gap'?(!g.type||g.type==='inserta'):g.type===ty)))};
 /* nuevos repartidos entre temas (y tipos), empezando por un tema distinto cada día */
 /* orden: semilla (reiniciable) + historial de vistos para no repetir */
 const gSeed=()=>LS.get('gSeed:'+P.id,1);
@@ -1533,11 +1536,11 @@ function gPickNew(L,n){if(n<=0)return [];const by=new Map();for(const g of L){if
   const day=Math.floor(Date.now()/864e5),ord=keys.sort((a,b)=>(last.get(a)||0)-(last.get(b)||0)||sHash(gSeed()+day,a)-sHash(gSeed()+day,b));
   const out=[];let i=0;while(out.length<n){let added=false;for(const k of ord){const a=by.get(k);if(a.length>i){out.push(a[i]);added=true;if(out.length>=n)break}}if(!added)break;i++}return out}
 function gDue(){const t=TODAY(),L=gList();return {rev:L.filter(g=>{const c=gC(g.q);return c&&c.due&&c.due<=t&&!gMastered(g.q)}),nw:gPickNew(L,gNewLeft())}}
-function renderGram(){if(!P)return;seedLbl();const G=D.gram||[];const topics=[...new Set(G.map(g=>g.topic))];
+function renderGram(){if(!P)return;seedLbl();const G=D.gram||[];const lv=$('#g-level').value;const topics=[...new Set(G.filter(g=>!lv||gLvl(g.topic)===lv).map(g=>g.topic))];
   const sel=$('#g-topic');sel.innerHTML='<option value="">Todos los temas</option>'+topics.map(t=>'<option>'+esc(t)+'</option>').join('');mpLabel('g-topic');
   const {rev,nw}=gDue(),L=gList();$('#g-due').textContent=rev.length+nw.length;$('#g-new').textContent=L.filter(g=>gNew(g.q)).length;
   $('#g-total').textContent=L.length;{const t1=mval('g-topic').find(t=>theoryFor(t));const b=$('#g-theory');b.hidden=!t1;if(t1){b.textContent='📖 Estudiar la teoría · '+theoryFor(t1).note;b.onclick=()=>openTheory(t1,'gramatica')}}$('#g-fails').textContent='Mis fallos'+(gFailList().length?' ('+gFailList().length+')':'');$('#g-m').textContent=L.filter(g=>gMastered(g.q)).length;$('#g-empty').hidden=G.length>0}
-$('#g-topic').onchange=renderGram;$('#g-type').onchange=renderGram;
+$('#g-level').value=LS.get('gLevel','');$('#g-level').onchange=()=>{LS.set('gLevel',$('#g-level').value);const lv=$('#g-level').value;if(lv)mpSet('g-topic',mval('g-topic').filter(t=>gLvl(t)===lv));renderGram()};$('#g-topic').onchange=renderGram;$('#g-type').onchange=renderGram;
 const normA=s=>String(s||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[.!?;]+$/,'').replace(/[,;\/]/g,' ').replace(/\s+/g,' ').trim();
 let GS=null;
 function gStart(practice){const L=gList();let q;
