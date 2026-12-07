@@ -1087,7 +1087,7 @@ async function lookup(w){
     const res={ph:e.phonetic||(phs.find(p=>p.text)||{}).text||'',audio:audio.startsWith('//')?'https:'+audio:audio,defs:defs.slice(0,6),
       syn:[...new Set((e.meanings||[]).flatMap(m=>m.synonyms||[]))].slice(0,6)};
     dict[w]=res;const ks=Object.keys(dict);if(ks.length>400)delete dict[ks[0]];LS.set('dict',dict);return res}catch(e){return null}}
-const APP_VERSION='2026-12-07.7';
+const APP_VERSION='2026-12-07.8';
 let tato=LS.get('tato',{});
 async function tatoeba(w){const k=key(w);if(!k)return [];if(tato[k])return tato[k];
   try{const r=await fetch('https://api.tatoeba.org/unstable/sentences?lang=eng&q='+encodeURIComponent(k)+'&trans:lang=spa&sort=relevance&limit=12');if(!r.ok)return [];
@@ -1225,7 +1225,7 @@ function showCard(){
     '<button class="pri big" type="button" data-act="mcheck" style="margin-top:10px">Comprobar</button><button class="ghost big" type="button" data-act="show">Mostrar respuesta</button>';
   else if(S.practice)h+='<button class="pri big" type="button" data-act="cont" style="margin-top:12px">Continuar</button><div class="grades" style="grid-template-columns:1fr 1fr"><button class="g0" type="button" data-g="0">No la sabía</button><button class="g3" type="button" data-g="3">La sabía</button></div>';
   else{const c=getC(k);const rg=S.typed?(S.typed.ok?2:0):2;h+='<button class="pri big" type="button" data-act="cont" style="margin-top:12px">Continuar <small style="font-weight:500;opacity:.85">('+(rg?'la sabía':'repetir pronto')+')</small></button><p class="note" style="margin:10px 0 0">O elige tú cuándo volver a verla:</p><div class="grades">'+[['Otra vez',0],['Difícil',1],['Bien',2],['Fácil',3]].map(([l,g])=>'<button class="g'+g+(g===rg?' rec':'')+'" type="button" data-g="'+g+'">'+l+'<small>'+fmtIvl(nextState(c,g).ivl)+'</small></button>').join('')+'</div>'}
-  $('#cardbox').innerHTML=h;const ci=$('#c-ans');if(ci){if(!matchMedia('(pointer:coarse)').matches)ci.focus();ci.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();S.mode==='en'?meanCheck():cardCheck()}}}
+  $('#cardbox').innerHTML=h;const ci=$('#c-ans');if(ci){if(!matchMedia('(pointer:coarse)').matches)ci.focus();ci.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();if(ev.repeat)return;S.mode==='en'?meanCheck():cardCheck()}}}
   if(!dict[k])lookup(e.w).then(d=>{if(d&&S&&S.q[S.i]===k&&(S.mode==='en'||S.shown))showCard()})}
 function cardCheck(){const k=S.q[S.i],e=words().find(x=>key(x.w)===k);const given=($('#c-ans')||{}).value||'';
   if(!given.trim()){toast('Escribe la palabra o pulsa "No lo sé"');return}
@@ -1627,13 +1627,13 @@ function gShow(){
   let h=(GS.hist.length?'<button class="ghost sm" type="button" data-act="prev" style="margin-bottom:8px">← Ver el anterior</button>':'')+gCardHTML(g,GS.state,true);
   if(GS.state){h+='<button class="pri big" type="button" data-act="cont" style="margin-top:12px">Continuar</button>';
     if(!GS.practice){const c=gC(g.q),r=GS.state.ok?2:0;h+='<p class="note" style="margin:10px 0 0">O elige tú cuándo volver a verlo:</p><div class="grades">'+[['Otra vez',0],['Difícil',1],['Bien',2],['Fácil',3]].map(([l,x])=>'<button class="g'+x+(x===r?' rec':'')+'" type="button" data-g="'+x+'">'+l+'<small>'+fmtIvl(nextState(c,x).ivl)+'</small></button>').join('')+'</div>'}}
-  $('#gbox').innerHTML=h;const inp=$('#g-ans');if(inp){if(!matchMedia('(pointer:coarse)').matches)inp.focus();inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();gCheck(false)}}}}
+  $('#gbox').innerHTML=h;const inp=$('#g-ans');if(inp){if(!matchMedia('(pointer:coarse)').matches)inp.focus();inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();e.stopPropagation();if(!e.repeat)gCheck(false)}}}}
 function gCheck(reveal){const g=gFind(GS.q[GS.i]);const given=reveal?'':($('#g-ans')?$('#g-ans').value.trim():'');
   if(!reveal&&!given){toast('Escribe tu respuesta o pulsa "No lo sé"');return}
   const nS=x=>normWords(x).join(' ');
   if(g.type==='corrige'&&!reveal&&nS(given)===nS(g.txt)){toast('Todavía no has cambiado nada: busca el error');return}
   if(g.type==='inserta'&&!reveal&&nS(given)===nS(g.txt)){toast('Añade «'+g.word+'» en la frase');return}
-  const ok=!reveal&&(g.type?g.a.some(a=>nS(a)===nS(given)):g.a.some(a=>normA(a)===normA(given)));const hit=ok?(g.type?g.a.find(a=>nS(a)===nS(given)):g.a.find(a=>normA(a)===normA(given))):null;GS.state={ok,given,shown:ok?(hit&&/,/.test(hit)&&!/,/.test(given)?hit:given):g.a[0]};GS.tiles=[];
+  const ok=!reveal&&(g.type?g.a.some(a=>nS(a)===nS(given)):g.a.some(a=>normA(a)===normA(given)));const hit=ok?(g.type?g.a.find(a=>nS(a)===nS(given)):g.a.find(a=>normA(a)===normA(given))):null;GS.stAt=Date.now();GS.state={ok,given,shown:ok?(hit&&/,/.test(hit)&&!/,/.test(given)?hit:given):g.a[0]};GS.tiles=[];
   if(g.type==='traduce'&&given&&!ok){const ba=bestAlt(g.a,given),best=ba.best,r=ba.r;GS.state.r=r;GS.state.best=best;
     const me=GS.state;ltCheck(given).then(m=>{const b=$('#g-lt');if(b&&GS&&GS.state===me)b.innerHTML='<div class="note" style="margin-top:8px"><b>Corrector de tu frase:</b></div>'+ltHTML(given,m,'')}).catch(()=>{})}
   gShow()}
@@ -1658,7 +1658,7 @@ function gAdvance(x){const q=GS.q[GS.i];GS.hist.push({q,state:GS.state});{const 
   if(x===0&&!GS.exam){GS.q.splice(Math.min(GS.q.length,GS.i+4),0,q);GS.total++}
   GS.done++;GS.i++;GS.state=null;GS.tiles=[];if(GS.exam&&GS.i>=GS.q.length){gExamResult();window.scrollTo(0,0);return}gShow();window.scrollTo(0,0)}
 const gGrade=x=>gAdvance(x);
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&GS&&GS.state&&GS.view==null&&$('#v-gramatica').classList.contains('on')&&document.activeElement.tagName!=='INPUT'){e.preventDefault();gAdvance(GS.state.ok?2:0)}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.repeat&&GS&&GS.state&&Date.now()-(GS.stAt||0)>400&&GS.view==null&&$('#v-gramatica').classList.contains('on')&&document.activeElement.tagName!=='INPUT'){e.preventDefault();gAdvance(GS.state.ok?2:0)}});
 $('#gbox').addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b||!GS)return;
   const a=b.dataset.act;
   if(b.dataset.tile!=null&&GS.view==null&&!GS.state){const g=gFind(GS.q[GS.i]),t=gTiles(g);GS.tiles=GS.tiles||[];GS.tiles.push(+b.dataset.tile);b.disabled=true;
