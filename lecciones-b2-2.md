@@ -155,7 +155,7 @@ Son dos palabras unidas con guion que describen el carácter. Muchas siguen el p
 
 # 2A · Present perfect simple and continuous
 @tipo: Gramática
-@practica: 2A Present perfect simple and continuous | For, since y Present Perfect Continuous | Present Perfect vs Past Simple
+@practica: 2A Present perfect simple and continuous | For, since y Present Perfect Continuous | Present Perfect vs Past Simple | Verbos · Tiempo según el contexto
 
 ## Present perfect simple: have / has + participio
 1. Experiencias sin decir cuándo, a menudo con *ever / never*: *Have you **ever** broken a bone?*
@@ -248,7 +248,7 @@ El adjetivo (o sustantivo) que dice **de qué tipo** es la cosa va pegado al sus
 
 # 3A · Narrative tenses
 @tipo: Gramática
-@practica: 3A Narrative tenses | Narrative tenses
+@practica: 3A Narrative tenses | Narrative tenses | Verbos · Tiempo según el contexto | Verbos · Formas irregulares
 
 ## Los cuatro tiempos de una historia
 1. **Past simple**: los hechos principales, uno tras otro. *We **arrived** and **checked in**.*
@@ -359,7 +359,7 @@ Al llegar: ***baggage reclaim*** (con un ***trolley***) → ***customs*** → **
 
 # 4A · Future perfect and future continuous
 @tipo: Gramática
-@practica: 4A Future perfect and future continuous | Futuro y cláusulas de tiempo
+@practica: 4A Future perfect and future continuous | Futuro y cláusulas de tiempo | Verbos · Tiempo según el contexto
 
 ## Future perfect: will have + participio
 Algo que **ya estará terminado** antes de un momento del futuro.
