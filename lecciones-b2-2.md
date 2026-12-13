@@ -398,3 +398,150 @@ Algo que **ya estará terminado** antes de un momento del futuro.
 
 ## Colocaciones del pronóstico
 ***strong*** *winds*, ***heavy*** *rain* (no ~~strong rain~~), ***thick*** *fog*, ***icy*** *roads*, ***clear*** *skies*, ***sunny*** *periods*, ***changeable*** (variable) ≠ ***settled*** (estable)
+
+# Examen · Modelo 1: cómo usarlo
+@tipo: Examen
+@practica: Examen 1A–4A · 1A Idioms and phrasal verbs | Examen 1A–4A · 1A Question formation | Examen 1A–4A · 1B Auxiliary verbs | Examen 1A–4A · 1B Compound adjectives | Examen 1A–4A · 1B The more the more | Examen 1A–4A · 2A Illnesses and injuries | Examen 1A–4A · 2A Present perfect simple and continuous | Examen 1A–4A · 2B Clothes and fashion | Examen 1A–4A · 2B Adjective order | Examen 1A–4A · 3A Air travel | Examen 1A–4A · 3A Narrative tenses | Examen 1A–4A · 3A So and such | Examen 1A–4A · 3B Adverbs and adverbial phrases | Examen 1A–4A · 3B The position of adverbs | Examen 1A–4A · 4A Weather | Examen 1A–4A · 4A Future perfect and future continuous
+
+## Qué tiene
+Un examen de práctica de las unidades 1A a 4A, generado con ChatGPT y revisado. Son tres partes:
+
+- **60 ejercicios**: huecos, corregir la frase, ordenar palabras y traducir. Están abajo, en «Practicar este tema».
+- **Reading**: un texto con seis preguntas de opción múltiple (siguiente lección).
+- **Written mediation**: un texto en castellano para resumir en un email en inglés (última lección).
+
+## Cómo hacerlo
+1. Tocá **Examen · 20** para una tanda corta, o **Practicar** con todos los temas marcados para hacer los 60.
+2. Leé el reading sin mirar las respuestas y anotá tus letras.
+3. Escribí la mediación en un papel o en el móvil, con reloj: unos 20 minutos.
+
+> [!tip] Consejo
+> En la mediación no traduzcas frase por frase. Elegí la información que le sirve a la otra persona y dejá afuera el resto.
+
+# Examen · Reading: The flight that arrived too early
+@tipo: Lectura
+@practica: Examen 1A–4A · 3A Air travel | Examen 1A–4A · 4A Weather | Examen 1A–4A · 3A Narrative tenses
+
+*Level B2.2 · Air travel and weather*
+
+When Daniel booked his flight from Buenos Aires to Madrid, his main concern was the length of the journey. He had been working on a film for nearly five months and was looking forward to a few quiet days at home before his next project began.
+
+The flight itself was unusually comfortable. Although the captain had warned passengers about possible turbulence over the Atlantic, the weather remained relatively settled throughout the night. In fact, strong winds helped the aircraft reach Madrid almost an hour ahead of schedule.
+
+However, arriving early turned out to be considerably less convenient than Daniel had expected.
+
+A thick layer of fog had gradually covered the airport during the night. Several flights had already landed, but ground staff were struggling to move aircraft between the runways and the terminal buildings. Consequently, there were no available gates.
+
+For the first forty minutes, passengers remained fairly good-tempered. Some watched films, while others checked their connecting flights. Eventually, however, the atmosphere changed. A woman sitting across the aisle discovered that her flight to Lisbon had started boarding, despite the fact that she was still inside another aircraft.
+
+By the time Daniel finally reached baggage reclaim, he had been sitting on the plane for almost thirteen hours. His suitcase, unfortunately, was nowhere to be seen.
+
+Apparently, some of the luggage had been taken to the wrong terminal.
+
+Daniel eventually arrived home three hours later than planned. That evening, he received an email from the airline congratulating him on travelling on one of its most punctual flights of the month.
+
+For the first time in his life, he wondered what airlines actually meant by punctuality.
+
+## Questions
+
+**1. Why was Daniel particularly keen to return home?**
+A. He had recently missed an important meeting.
+B. He wanted some time to rest between professional commitments.
+C. He had been unemployed for several months.
+D. He was concerned about the weather in Madrid.
+
+**2. What was unexpected about the weather during the flight?**
+A. It caused considerably more turbulence than anticipated.
+B. It forced the aircraft to change its destination.
+C. It contributed to an earlier arrival despite the initial warning.
+D. It prevented the passengers from sleeping.
+
+**3. Why couldn't the passengers leave the aircraft immediately after landing?**
+A. The airline had forgotten to arrange ground transport.
+B. The runway had been closed because of an accident.
+C. The aircraft had developed a technical problem.
+D. Poor visibility had disrupted ground operations and occupied the available gates.
+
+**4. What does the woman's experience illustrate?**
+A. An early landing doesn't necessarily guarantee a successful connection.
+B. Connecting flights are usually delayed during the winter.
+C. Passengers rarely check their departure times.
+D. The airline had already cancelled all flights to Lisbon.
+
+**5. What does *apparently* suggest in the paragraph about the luggage?**
+A. Daniel had personally witnessed the mistake.
+B. The explanation was based on information Daniel had received.
+C. The airline deliberately sent the luggage elsewhere.
+D. Daniel was certain that his suitcase had been stolen.
+
+**6. What is ironic about the email Daniel received?**
+A. The airline apologised for a delay that had never happened.
+B. The airline offered compensation despite Daniel's early arrival.
+C. The airline celebrated its punctuality although Daniel's overall journey had taken longer than expected.
+D. The airline congratulated Daniel on finding his suitcase.
+
+## Respuestas
+Bajá solo cuando hayas contestado las seis.
+
+- **1 · B.** Quería descansar entre un proyecto y el siguiente (*a few quiet days at home before his next project*).
+- **2 · C.** Habían avisado de turbulencias, pero el viento a favor hizo que llegaran casi una hora antes.
+- **3 · D.** La niebla complicó el movimiento de los aviones en tierra y no quedaban puertas libres.
+- **4 · A.** Aterrizar temprano no le sirvió para llegar a su conexión a Lisboa.
+- **5 · B.** *Apparently* presenta algo que le contaron y que él no comprobó.
+- **6 · C.** La aerolínea celebra la puntualidad del vuelo, pero él llegó a casa tres horas tarde.
+
+> [!note] Vocabulario del texto
+> *ahead of schedule* (antes de hora), *ground staff* (personal de tierra), *gate* (puerta de embarque), *across the aisle* (al otro lado del pasillo), *baggage reclaim* (recogida de equipaje), *nowhere to be seen* (ni rastro).
+
+# Examen · Mediation: Weather in Madrid
+@tipo: Mediación
+@practica: Examen 1A–4A · 4A Weather | Examen 1A–4A · 4A Future perfect and future continuous
+
+*Nivel B2.2 · De 80 a 100 palabras*
+
+## Situation
+Your British friend James is coming to Madrid next week to work on an outdoor film production. He doesn't speak Spanish and has asked you about the weather and what he should pack.
+
+Read the text below and write him an **informal email in English** with the most relevant information. Use your own words and don't translate sentence by sentence.
+
+## Texto original
+
+**Cambios bruscos de temperatura en Madrid durante la próxima semana**
+
+Después de varias semanas de temperaturas excepcionalmente suaves para esta época del año, Madrid experimentará un cambio importante en las condiciones meteorológicas.
+
+Durante el lunes y el martes se esperan máximas de aproximadamente 19 grados, con cielos generalmente despejados y una ligera brisa durante la tarde.
+
+Sin embargo, a partir del miércoles llegará un frente frío acompañado de fuertes vientos y lluvias intensas. Las temperaturas máximas descenderán hasta los 10 grados y, en algunas zonas de las afueras, las mínimas podrían situarse cerca de los cero grados.
+
+Las personas que trabajen al aire libre deberían llevar varias capas de ropa, una chaqueta impermeable con capucha y calzado adecuado para superficies mojadas. Los paraguas podrían resultar poco prácticos debido al viento.
+
+También se recomienda salir de casa con suficiente antelación, ya que las malas condiciones meteorológicas podrían provocar retrasos en el transporte público.
+
+Para el fin de semana se espera una mejoría gradual, aunque las mañanas seguirán siendo bastante frías.
+
+El Ayuntamiento ha anunciado además una campaña de mantenimiento de jardines públicos que comenzará el próximo mes.
+
+> [!warning] Antes de escribir
+> El último párrafo (los jardines) no le sirve a James: es información de relleno para ver si sabés descartarla.
+
+## Respuesta modelo (unas 100 palabras)
+
+Hi James,
+
+The weather in Madrid is going to be quite changeable next week. Monday and Tuesday should be fairly mild and sunny, with temperatures reaching around 19 degrees.
+
+However, from Wednesday onwards, there's likely to be heavy rain and strong winds. Temperatures will drop to about 10 degrees, or close to freezing outside the city.
+
+I'd recommend several layers of clothing, a hooded waterproof jacket and suitable shoes. An umbrella probably won't be much use because of the wind.
+
+Also, leave home early, as public transport delays are likely. The weather should gradually improve over the weekend.
+
+See you soon!
+Martín
+
+## Qué revisar en tu versión
+- ¿Incluiste los cuatro bloques: buen tiempo al principio, cambio desde el miércoles, qué ropa llevar y retrasos en el transporte?
+- ¿Usaste colocaciones del tema: *heavy rain*, *strong winds*, *mild*, *close to freezing*?
+- ¿Usaste algún futuro variado: *is going to be*, *is likely to*, *will drop*, *should improve*?
+- ¿Te quedaste entre 80 y 100 palabras y en tono informal?
