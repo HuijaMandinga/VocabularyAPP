@@ -59,9 +59,12 @@ Son más educadas. Empiezan con *Could you tell me…? Do you know…? Do you re
 ## La idea
 Un *idiom* es una expresión cuyo significado no sale de sumar las palabras. Para entenderlo, mirá el **contexto** y pensá si hay una imagen detrás.
 
-- ***do the trick*** = funcionar, resolver el problema. *A bit of glue will do the trick.*
+- ***do the trick*** = funcionar, resolver el problema. *If the app freezes, a quick restart usually does the trick.*
 - ***have something up your sleeve*** = tener algo preparado en secreto.
 - ***play ball*** = colaborar, aceptar las reglas.
+
+> [!note] Tarjetas
+> En **Repasar → «Tarjetas del libro»** podés sumar estas expresiones (y otras 14 útiles) a tus tarjetas de vocabulario, con la etiqueta «1A idioms».
 
 ## Phrasal verbs de la unidad
 - ***move on*** = pasar a otra cosa. *Let's move on to the next point.*
