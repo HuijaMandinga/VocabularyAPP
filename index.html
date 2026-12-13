@@ -696,7 +696,7 @@ async function sync(silent){
         text=out;etag=r.etag;D.pending=D.pending.filter(o=>!ops.includes(o));saveD();setWords(f,parseMd(text))}}
     if(!availableLists().some(l=>l.file===D.active))D.active=P.file;
     let gtxt=null;try{const gr=await readFile('Gramatica.md');gtxt=gr.text}catch(e){}
-    let pack='';for(const pf of ['ejercicios-b2.md','ejercicios-b2-extra.md','frases-traduccion.md','ejercicios-b2-3.md','condicionales-b2.md','ejercicios-b2-4.md','unidades-b2-2.md','unidades-b2-1.md','ejercicios-c1.md','ejercicios-b2-5.md','ejercicios-c1-2.md','ejercicios-c1-3.md','unidades-b2-2-b.md','vocabulario-b2-2.md','verbos-b2-2.md']){let t=LS.get('gpack:'+pf,'');try{const r=await fetch(pf,{cache:'no-cache'});if(r.ok){t=await r.text();LS.set('gpack:'+pf,t)}}catch(e){}pack+='\n'+t}
+    let pack='';for(const pf of ['ejercicios-b2.md','ejercicios-b2-extra.md','frases-traduccion.md','ejercicios-b2-3.md','condicionales-b2.md','ejercicios-b2-4.md','unidades-b2-2.md','unidades-b2-1.md','ejercicios-c1.md','ejercicios-b2-5.md','ejercicios-c1-2.md','ejercicios-c1-3.md','unidades-b2-2-b.md','vocabulario-b2-2.md','verbos-b2-2.md','examen-1A-4A-1.md']){let t=LS.get('gpack:'+pf,'');try{const r=await fetch(pf,{cache:'no-cache'});if(r.ok){t=await r.text();LS.set('gpack:'+pf,t)}}catch(e){}pack+='\n'+t}
     if(gtxt!=null||pack)D.gram=parseGram((gtxt||'')+'\n'+pack);
     const cur=await readFile(D.active);
     if(cur.text!=null)setWords(D.active,parseMd(cur.text));
@@ -1092,7 +1092,7 @@ async function lookup(w){
     const res={ph:e.phonetic||(phs.find(p=>p.text)||{}).text||'',audio:audio.startsWith('//')?'https:'+audio:audio,defs:defs.slice(0,6),
       syn:[...new Set((e.meanings||[]).flatMap(m=>m.synonyms||[]))].slice(0,6)};
     dict[w]=res;const ks=Object.keys(dict);if(ks.length>400)delete dict[ks[0]];LS.set('dict',dict);return res}catch(e){return null}}
-const APP_VERSION='2026-12-13.3';
+const APP_VERSION='2026-12-13.4';
 let tato=LS.get('tato',{});
 async function tatoeba(w){const k=key(w);if(!k)return [];if(tato[k])return tato[k];
   try{const r=await fetch('https://api.tatoeba.org/unstable/sentences?lang=eng&q='+encodeURIComponent(k)+'&trans:lang=spa&sort=relevance&limit=12');if(!r.ok)return [];
@@ -1586,22 +1586,24 @@ function gStartWeak(){const W=gWeakTopics();if(!W.length){toast(gTopicStats().le
 let LESS=null,LRET=null;
 function parseLessons(t){const out=[];String(t||'').replace(/\r/g,'').replace(/<!--[\s\S]*?-->/g,'').split(/^# /m).slice(1).forEach(ch=>{const L=ch.split('\n');const title=L.shift().trim();let tipo='',pr=[];
   while(L.length&&/^(@|\s*$)/.test(L[0])){const m=L.shift().match(/^@(\w+):\s*(.*)$/);if(!m)continue;if(m[1]==='tipo')tipo=m[2].trim();if(m[1]==='practica')pr=m[2].split('|').map(x=>x.trim()).filter(Boolean)}
-  out.push({title,unit:(title.match(/^(\d+[A-Z])/)||[])[1]||'',tipo,pr,body:L.join('\n')})});return out}
+  out.push({title,unit:(title.match(/^(\d+[A-Z])/)||[])[1]||(title.split(' · ')[0]||'').trim(),tipo,pr,body:L.join('\n')})});return out}
 async function lessonsLoad(){if(LESS)return LESS;let t=LS.get('gpack:lecciones-b2-2.md','');try{const r=await fetch('lecciones-b2-2.md',{cache:'no-cache'});if(r.ok){t=await r.text();LS.set('gpack:lecciones-b2-2.md',t)}}catch(e){}
   if(t)LESS=parseLessons(t);return LESS||[]}
 function lessonsPane(){$('#ghome').hidden=true;$('#gsession').hidden=true;const b=$('#glessons');b.hidden=false;window.scrollTo(0,0);return b}
 function lessonsClose(){LRET=null;$('#glessons').hidden=true;$('#ghome').hidden=false;renderGram()}
-const lessName=l=>l.title.replace(/^\d+[A-Z]\s*·\s*/,'');
+const lessName=l=>l.title.replace(/^[^·]*·\s*/,'');
+const lessUnit=u=>/^\d/.test(u)?'Unidad '+u:u;
+const lessIcon=t=>/vocab/i.test(t)?'🔤':/lectura/i.test(t)?'📖':/mediaci/i.test(t)?'✉️':/examen/i.test(t)?'📝':'📐';
 async function lessonsList(){const box=lessonsPane();box.innerHTML='<p class="note">Cargando lecciones…</p>';const L=await lessonsLoad();
   if(!L.length){box.innerHTML='<button class="ghost big" type="button" data-les="home">← Volver</button><p class="note">No se pudieron cargar las lecciones. Revisa la conexión.</p>';return}
-  const units=[...new Set(L.map(l=>l.unit))];
-  box.innerHTML='<button class="ghost big" type="button" data-les="home">← Volver a Gramática</button><h2 style="margin:14px 0 4px">📚 Lecciones por tema</h2><p class="note" style="margin:0 0 8px">English File B2.2, unidades '+esc(units[0]+'–'+units[units.length-1])+'. Cada lección termina con ejercicios del tema.</p>'+
-    units.map(u=>'<h3 style="margin:16px 0 6px">Unidad '+esc(u)+'</h3>'+L.map((l,i)=>l.unit!==u?'':'<button class="big" type="button" data-li="'+i+'" style="margin-top:6px;text-align:left;display:flex;gap:10px;align-items:center"><span>'+(/vocab/i.test(l.tipo)?'🔤':'📐')+'</span><span style="flex:1">'+esc(lessName(l))+'</span><span class="note" style="margin:0">'+esc(l.tipo)+'</span></button>').join('')).join('')}
+  const units=[...new Set(L.map(l=>l.unit))],codes=units.filter(u=>/^\d/.test(u));
+  box.innerHTML='<button class="ghost big" type="button" data-les="home">← Volver a Gramática</button><h2 style="margin:14px 0 4px">📚 Lecciones por tema</h2><p class="note" style="margin:0 0 8px">English File B2.2, unidades '+esc(codes[0]+'–'+codes[codes.length-1])+'. Cada lección termina con ejercicios del tema.</p>'+
+    units.map(u=>'<h3 style="margin:16px 0 6px">'+esc(lessUnit(u))+'</h3>'+L.map((l,i)=>l.unit!==u?'':'<button class="big" type="button" data-li="'+i+'" style="margin-top:6px;text-align:left;display:flex;gap:10px;align-items:center"><span>'+lessIcon(l.tipo)+'</span><span style="flex:1">'+esc(lessName(l))+'</span><span class="note" style="margin:0">'+esc(l.tipo)+'</span></button>').join('')).join('')}
 async function lessonOpen(i){const L=await lessonsLoad(),l=L[i];if(!l)return lessonsList();const box=lessonsPane();
   const cnt=new Map();for(const g of (D&&D.gram)||[])if(l.pr.includes(g.topic))cnt.set(g.topic,(cnt.get(g.topic)||0)+1);
   const T=l.pr.filter(t=>cnt.has(t));
   box.innerHTML='<button class="ghost big" type="button" data-les="list">← Todas las lecciones</button>'+
-    '<p class="note" style="margin:12px 0 0">Unidad '+esc(l.unit)+' · '+esc(l.tipo)+'</p><article class="md"><h1>'+esc(lessName(l))+'</h1>'+mdHTML(l.body)+'</article>'+
+    '<p class="note" style="margin:12px 0 0">'+esc(lessUnit(l.unit))+' · '+esc(l.tipo)+'</p><article class="md"><h1>'+esc(lessName(l))+'</h1>'+mdHTML(l.body)+'</article>'+
     (T.length?'<div class="xbox" id="les-ex" style="margin-top:16px"><h3>🏋️ Practicar este tema</h3>'+T.map(t=>'<label style="display:flex;gap:10px;align-items:center;margin:0;padding:8px 0;border-bottom:1px solid var(--line);font-weight:500;color:var(--ink)"><input type="checkbox" checked value="'+esc(t)+'" style="width:20px;height:20px;flex:none"> '+esc(t)+' <span class="note" style="margin:0 0 0 auto">'+cnt.get(t)+'</span></label>').join('')+
       '<div class="two"><button class="pri big" type="button" data-les="go">Practicar</button><button class="big" type="button" data-les="exam">Examen · 20</button></div></div>':
       '<p class="note">Los ejercicios de este tema aparecen cuando la app termina de sincronizar.</p>')+
