@@ -154,3 +154,30 @@ Frases originales que siguen los puntos y errores típicos del Pocket Book para 
 - [corrige] I wish I didn't go to Paris. :: I wish I hadn't gone to Paris. | I wish I had not gone to Paris. :: Pasado: wish + Past Perfect. :: 5B wish
 - [traduce] ¡Ojalá supiera cocinar! :: I wish I knew how to cook! | I wish I could cook! | If only I knew how to cook! :: wish + Past Simple / could. :: 5B wish
 - [traduce] A ver si me escuchas cuando te hablo. :: I wish you'd listen when I'm talking to you. | I wish you would listen to me when I'm talking. :: wish + would para una queja. :: 5B wish
+
+## 1B The..., the... + comparatives
+
+- The ___ you practise, the better you'll get. (much) :: more :: The + comparativo..., the + comparativo... :: 1B The..., the... + comparatives
+- The sooner we leave, ___ traffic there'll be. (little) :: the less :: Las dos partes llevan the. :: 1B The..., the... + comparatives
+- The older I get, the ___ I enjoy staying at home. (much) :: more :: the more = cuanto más. :: 1B The..., the... + comparatives
+- The ___ the hotel, the more expensive it is. (close to the beach) :: closer to the beach :: Comparativo de close: closer. :: 1B The..., the... + comparatives
+- "When do you need it?" "The sooner ___." (good) :: the better :: Expresión fija: the sooner the better. :: 1B The..., the... + comparatives
+- [corrige] More you study, more you learn. :: The more you study, the more you learn. :: Falta the en las dos partes. :: 1B The..., the... + comparatives
+- [corrige] The more is expensive the phone, the more it breaks. :: The more expensive the phone is, the more it breaks. | The more expensive the phone, the more it breaks. :: the + comparativo + sujeto + verbo. :: 1B The..., the... + comparatives
+- [orden] the / more / I / sleep / the / more / tired / I / feel :: The more I sleep, the more tired I feel. :: Orden afirmativo en cada parte. :: 1B The..., the... + comparatives
+- [traduce] Cuanto más leo, más palabras aprendo. :: The more I read, the more words I learn. :: the more + sustantivo. :: 1B The..., the... + comparatives
+- [traduce] Cuanto antes, mejor. :: The sooner the better. | The sooner, the better. :: Expresión fija. :: 1B The..., the... + comparatives
+
+## 3A So / such ... that
+
+- The queue was ___ long that we nearly missed the flight. (so / such) :: so :: so + adjetivo. :: 3A So / such ... that
+- It was ___ long queue that we nearly missed the flight. (so a / such a) :: such a :: such a + adjetivo + sustantivo contable. :: 3A So / such ... that
+- They were ___ friendly people that we invited them to dinner. (so / such) :: such :: such + plural, sin a. :: 3A So / such ... that
+- We had ___ bad weather that the flight was cancelled. (so / such) :: such :: weather es incontable: such sin a. :: 3A So / such ... that
+- There were ___ many people at the gate that I couldn't sit down. (so / such) :: so :: so many + plural. :: 3A So / such ... that
+- I had ___ much luggage that I had to pay extra. (so / such) :: so :: so much + incontable. :: 3A So / such ... that
+- The pilot spoke ___ quickly that nobody understood him. (so / such) :: so :: so + adverbio. :: 3A So / such ... that
+- [corrige] It was so a long journey that I slept all the way. :: It was such a long journey that I slept all the way. | The journey was so long that I slept all the way. :: such a + adjetivo + sustantivo. :: 3A So / such ... that
+- [corrige] It was such a beautiful weather that we ate outside. :: It was such beautiful weather that we ate outside. | The weather was so beautiful that we ate outside. :: weather es incontable. :: 3A So / such ... that
+- [traduce] El vuelo fue tan largo que vi cuatro películas. :: The flight was so long that I watched four films. | It was such a long flight that I watched four films. | The flight was so long that I watched four movies. :: so + adjetivo / such a + adj + sustantivo. :: 3A So / such ... that
+- [traduce] Había tanta gente que no pudimos entrar. :: There were so many people that we couldn't get in. | There were so many people that we couldn't go in. :: so many + plural. :: 3A So / such ... that
