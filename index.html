@@ -357,6 +357,7 @@ nav{box-shadow:0 -6px 18px -12px rgba(20,30,90,.35)}
 <section class="view" id="v-gramatica">
   <div id="ghome">
     <a class="oup" href="https://www.oxfordlearnersbookshelf.com/" target="_blank" rel="noopener"><img src="oup-logo.png" alt="Oxford University Press" width="126" height="40"><span>Mi libro · Oxford Learner's Bookshelf ↗</span></a>
+    <button class="big" id="g-lessons" type="button">📚 Lecciones por tema (1A–4A)</button>
     <div class="stats">
       <div class="stat main"><b id="g-due">0</b><span>para hoy</span></div>
       <div class="stat"><b id="g-new">0</b><span>nuevos</span></div>
@@ -380,6 +381,7 @@ nav{box-shadow:0 -6px 18px -12px rgba(20,30,90,.35)}
     <p class="note" style="margin-top:4px">«Practicar todos» y el examen empiezan por lo que nunca has visto o hace más tiempo que no ves. «Secuencia nueva» cambia la semilla y te pone solo ejercicios que nunca has hecho, sin repasos. «Reiniciar orden» cambia la semilla: otros ejercicios nuevos cada día y olvida qué has visto (no toca tu progreso).</p>
     <p class="note" id="g-empty" hidden>Todavía no hay ejercicios. Se cargan del archivo Gramatica.md de la carpeta compartida.</p>
   </div>
+  <div id="glessons" hidden></div>
   <div id="gsession" hidden>
     <div class="progress"><div id="gbar" style="width:0"></div></div>
     <div id="gbox"></div>
@@ -1090,7 +1092,7 @@ async function lookup(w){
     const res={ph:e.phonetic||(phs.find(p=>p.text)||{}).text||'',audio:audio.startsWith('//')?'https:'+audio:audio,defs:defs.slice(0,6),
       syn:[...new Set((e.meanings||[]).flatMap(m=>m.synonyms||[]))].slice(0,6)};
     dict[w]=res;const ks=Object.keys(dict);if(ks.length>400)delete dict[ks[0]];LS.set('dict',dict);return res}catch(e){return null}}
-const APP_VERSION='2026-12-13.1';
+const APP_VERSION='2026-12-13.2';
 let tato=LS.get('tato',{});
 async function tatoeba(w){const k=key(w);if(!k)return [];if(tato[k])return tato[k];
   try{const r=await fetch('https://api.tatoeba.org/unstable/sentences?lang=eng&q='+encodeURIComponent(k)+'&trans:lang=spa&sort=relevance&limit=12');if(!r.ok)return [];
@@ -1580,7 +1582,39 @@ function gStartWeak(){const W=gWeakTopics();if(!W.length){toast(gTopicStats().le
   const q=shuffle(shuffle(fails).slice(0,8).concat(rest.slice(0,20)).slice(0,20));if(!q.length){toast('No hay ejercicios con este filtro');return}
   toast('Puntos débiles: '+W.slice(0,3).join(', ')+(W.length>3?'…':''));
   GS={q,i:0,total:q.length,practice:true,done:0,state:null,hist:[],view:null};$('#ghome').hidden=true;$('#gsession').hidden=false;$('#g-stop').hidden=false;gShow()}
-function gEnd(msg){GS=null;$('#gsession').hidden=true;$('#ghome').hidden=false;renderGram();if(DAY){DAY.stage++;return setTimeout(dayNext,200)}if(msg)toast(msg)}
+/* ---------- lecciones por tema (lecciones-b2-2.md) ---------- */
+let LESS=null,LRET=null;
+function parseLessons(t){const out=[];String(t||'').replace(/\r/g,'').replace(/<!--[\s\S]*?-->/g,'').split(/^# /m).slice(1).forEach(ch=>{const L=ch.split('\n');const title=L.shift().trim();let tipo='',pr=[];
+  while(L.length&&/^(@|\s*$)/.test(L[0])){const m=L.shift().match(/^@(\w+):\s*(.*)$/);if(!m)continue;if(m[1]==='tipo')tipo=m[2].trim();if(m[1]==='practica')pr=m[2].split('|').map(x=>x.trim()).filter(Boolean)}
+  out.push({title,unit:(title.match(/^(\d+[A-Z])/)||[])[1]||'',tipo,pr,body:L.join('\n')})});return out}
+async function lessonsLoad(){if(LESS)return LESS;let t=LS.get('gpack:lecciones-b2-2.md','');try{const r=await fetch('lecciones-b2-2.md',{cache:'no-cache'});if(r.ok){t=await r.text();LS.set('gpack:lecciones-b2-2.md',t)}}catch(e){}
+  if(t)LESS=parseLessons(t);return LESS||[]}
+function lessonsPane(){$('#ghome').hidden=true;$('#gsession').hidden=true;const b=$('#glessons');b.hidden=false;window.scrollTo(0,0);return b}
+function lessonsClose(){LRET=null;$('#glessons').hidden=true;$('#ghome').hidden=false;renderGram()}
+const lessName=l=>l.title.replace(/^\d+[A-Z]\s*·\s*/,'');
+async function lessonsList(){const box=lessonsPane();box.innerHTML='<p class="note">Cargando lecciones…</p>';const L=await lessonsLoad();
+  if(!L.length){box.innerHTML='<button class="ghost big" type="button" data-les="home">← Volver</button><p class="note">No se pudieron cargar las lecciones. Revisa la conexión.</p>';return}
+  const units=[...new Set(L.map(l=>l.unit))];
+  box.innerHTML='<button class="ghost big" type="button" data-les="home">← Volver a Gramática</button><h2 style="margin:14px 0 4px">📚 Lecciones por tema</h2><p class="note" style="margin:0 0 8px">English File B2.2, unidades '+esc(units[0]+'–'+units[units.length-1])+'. Cada lección termina con ejercicios del tema.</p>'+
+    units.map(u=>'<h3 style="margin:16px 0 6px">Unidad '+esc(u)+'</h3>'+L.map((l,i)=>l.unit!==u?'':'<button class="big" type="button" data-li="'+i+'" style="margin-top:6px;text-align:left;display:flex;gap:10px;align-items:center"><span>'+(/vocab/i.test(l.tipo)?'🔤':'📐')+'</span><span style="flex:1">'+esc(lessName(l))+'</span><span class="note" style="margin:0">'+esc(l.tipo)+'</span></button>').join('')).join('')}
+async function lessonOpen(i){const L=await lessonsLoad(),l=L[i];if(!l)return lessonsList();const box=lessonsPane();
+  const cnt=new Map();for(const g of (D&&D.gram)||[])if(l.pr.includes(g.topic))cnt.set(g.topic,(cnt.get(g.topic)||0)+1);
+  const T=l.pr.filter(t=>cnt.has(t));
+  box.innerHTML='<button class="ghost big" type="button" data-les="list">← Todas las lecciones</button>'+
+    '<p class="note" style="margin:12px 0 0">Unidad '+esc(l.unit)+' · '+esc(l.tipo)+'</p><article class="md"><h1>'+esc(lessName(l))+'</h1>'+mdHTML(l.body)+'</article>'+
+    (T.length?'<div class="xbox" id="les-ex" style="margin-top:16px"><h3>🏋️ Practicar este tema</h3>'+T.map(t=>'<label style="display:flex;gap:10px;align-items:center;margin:0;padding:8px 0;border-bottom:1px solid var(--line);font-weight:500;color:var(--ink)"><input type="checkbox" checked value="'+esc(t)+'" style="width:20px;height:20px;flex:none"> '+esc(t)+' <span class="note" style="margin:0 0 0 auto">'+cnt.get(t)+'</span></label>').join('')+
+      '<div class="two"><button class="pri big" type="button" data-les="go">Practicar</button><button class="big" type="button" data-les="exam">Examen · 20</button></div></div>':
+      '<p class="note">Los ejercicios de este tema aparecen cuando la app termina de sincronizar.</p>')+
+    '<div class="two" style="margin-top:12px">'+(i>0?'<button class="ghost big" type="button" data-li="'+(i-1)+'">← Anterior</button>':'<span></span>')+(i<L.length-1?'<button class="ghost big" type="button" data-li="'+(i+1)+'">Siguiente →</button>':'<span></span>')+'</div>';
+  box.dataset.cur=i}
+function lessonPractice(exam){const v=$('#les-ex input').filter(c=>c.checked).map(c=>c.value);if(!v.length){toast('Marca al menos un tema');return}
+  LRET=+$('#glessons').dataset.cur;$('#glessons').hidden=true;$('#ghome').hidden=false;
+  if($('#g-level').value&&v.some(t=>gLvl(t)!==$('#g-level').value))$('#g-level').value='';
+  mpSet('g-topic',v);$('#g-type').value='';renderGram();exam?gStartExam():gStart(true);if($('#gsession').hidden)LRET=null}
+$('#g-lessons').onclick=lessonsList;
+$('#glessons').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.li!=null)return lessonOpen(+b.dataset.li);
+  const a=b.dataset.les;if(a==='home')lessonsClose();else if(a==='list')lessonsList();else if(a==='go')lessonPractice(false);else if(a==='exam')lessonPractice(true)};
+function gEnd(msg){GS=null;$('#gsession').hidden=true;$('#ghome').hidden=false;renderGram();if(LRET!=null&&!DAY){const r=LRET;LRET=null;lessonOpen(r);if(msg)toast(msg);return}if(DAY){DAY.stage++;return setTimeout(dayNext,200)}if(msg)toast(msg)}
 function gFill(g,ans){if(g.type)return String(ans);const parts=String(ans).split(/[,;\/]/).map(x=>x.trim());let i=0;return g.q.replace(/\(([^)]*)\)\s*$/,'').replace(/(\s?)_{2,}/g,(m,sp)=>{const t=parts[Math.min(i++,parts.length-1)];return (t.startsWith("'")?'':sp)+t})}
 function gTiles(g){const w=g.txt.split(' / ').map(x=>x.trim()).filter(Boolean);let h=0;for(const ch of g.q)h=(h*31+ch.charCodeAt(0))>>>0;
   const idx=w.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=h%(i+1);[idx[i],idx[j]]=[idx[j],idx[i]]}
