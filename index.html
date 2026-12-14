@@ -707,7 +707,7 @@ async function sync(silent){
         text=out;etag=r.etag;D.pending=D.pending.filter(o=>!ops.includes(o));saveD();setWords(f,parseMd(text))}}
     if(!availableLists().some(l=>l.file===D.active))D.active=P.file;
     let gtxt=null;try{const gr=await readFile('Gramatica.md');gtxt=gr.text}catch(e){}
-    let pack='';for(const pf of ['ejercicios-b2.md','ejercicios-b2-extra.md','frases-traduccion.md','ejercicios-b2-3.md','condicionales-b2.md','ejercicios-b2-4.md','unidades-b2-2.md','unidades-b2-1.md','ejercicios-c1.md','ejercicios-b2-5.md','ejercicios-c1-2.md','ejercicios-c1-3.md','unidades-b2-2-b.md','vocabulario-b2-2.md','verbos-b2-2.md','examen-1A-4A-1.md']){let t=LS.get('gpack:'+pf,'');try{const r=await fetch(pf,{cache:'no-cache'});if(r.ok){t=await r.text();LS.set('gpack:'+pf,t)}}catch(e){}pack+='\n'+t}
+    let pack='';for(const pf of ['ejercicios-b2.md','ejercicios-b2-extra.md','frases-traduccion.md','ejercicios-b2-3.md','condicionales-b2.md','ejercicios-b2-4.md','unidades-b2-2.md','unidades-b2-1.md','ejercicios-c1.md','ejercicios-b2-5.md','ejercicios-c1-2.md','ejercicios-c1-3.md','unidades-b2-2-b.md','vocabulario-b2-2.md','verbos-b2-2.md','examen-1A-4A-1.md','repaso-b1.md']){let t=LS.get('gpack:'+pf,'');try{const r=await fetch(pf,{cache:'no-cache'});if(r.ok){t=await r.text();LS.set('gpack:'+pf,t)}}catch(e){}pack+='\n'+t}
     if(gtxt!=null||pack)D.gram=parseGram((gtxt||'')+'\n'+pack);
     const cur=await readFile(D.active);
     if(cur.text!=null)setWords(D.active,parseMd(cur.text));
@@ -1103,7 +1103,7 @@ async function lookup(w){
     const res={ph:e.phonetic||(phs.find(p=>p.text)||{}).text||'',audio:audio.startsWith('//')?'https:'+audio:audio,defs:defs.slice(0,6),
       syn:[...new Set((e.meanings||[]).flatMap(m=>m.synonyms||[]))].slice(0,6)};
     dict[w]=res;const ks=Object.keys(dict);if(ks.length>400)delete dict[ks[0]];LS.set('dict',dict);return res}catch(e){return null}}
-const APP_VERSION='2026-12-13.5';
+const APP_VERSION='2026-12-13.6';
 let tato=LS.get('tato',{});
 async function tatoeba(w){const k=key(w);if(!k)return [];if(tato[k])return tato[k];
   try{const r=await fetch('https://api.tatoeba.org/unstable/sentences?lang=eng&q='+encodeURIComponent(k)+'&trans:lang=spa&sort=relevance&limit=12');if(!r.ok)return [];
@@ -1605,7 +1605,10 @@ function lessonsClose(){LRET=null;$('#glessons').hidden=true;$('#ghome').hidden=
 const BOOK_URL='https://www.oxfordlearnersbookshelf.com/';
 const BOOK={'1A':[8,220,'File 1, p. 18–25'],'1B':[12,221,'File 1, p. 18–25'],'2A':[26,222,'File 2, p. 36–43'],'2B':[30,223,'File 2, p. 36–43'],'3A':[44,224,'File 3, p. 54–61'],'3B':[48,225,'File 3, p. 54–61'],'4A':[62,226,'4A, p. 72–74']};
 const BOOK_VOC=[[/idiom|phrasal/i,'1A',0],[/compound adj/i,'1B',0],[/illness/i,'2A',1],[/clothes/i,'2B',1],[/air travel/i,'3A',1],[/adverbs and adverbial/i,'3B',1],[/weather/i,'4A',1]];
+const B1P={'1A':270,'1B':271,'2A':272,'2B':273,'3A':274,'3B':275,'4A':276,'4B':277,'5A':278,'5B':279,'6A':280,'6B':281,'7A':282,'7B':283,'8A':284,'8B':285,'9A':286,'9B':287,'10A':288};
 function bookInfo(topic,isVoc){const t=String(topic||'');if(/^B2\.1|^C1/.test(t))return null;
+  if(/^Repaso B1/.test(t)){if(/irregular/i.test(t))return {u:'B1',txt:'Appendix p. 253 (irregular verbs)'};const c=(t.match(/·\s*(\d+[AB])\b/)||[])[1];if(!c||!B1P[c])return null;
+    return {u:'B1',txt:'Entry Checker '+c+', p. '+B1P[c]+(c==='7B'?' · Appendix p. 252 (verb patterns)':'')}}
   let u=(t.match(/(?:^|·\s*)([1-4][AB])\b/)||[])[1],vb=0;const fm=t.match(/^Vocabulario File ([1-4])\b/);
   if(u||fm)for(const [re,uu,v] of BOOK_VOC)if(re.test(t)&&(u?u===uu:uu[0]===fm[1])){u=uu;vb=v;isVoc=true;break}
   if(!u||!BOOK[u])return null;const b=BOOK[u];

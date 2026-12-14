@@ -548,3 +548,92 @@ Martín
 - ¿Usaste colocaciones del tema: *heavy rain*, *strong winds*, *mild*, *close to freezing*?
 - ¿Usaste algún futuro variado: *is going to be*, *is likely to*, *will drop*, *should improve*?
 - ¿Te quedaste entre 80 y 100 palabras y en tono informal?
+
+# Repaso B1 · Lo que más fallás: futuro, condicionales y used to
+@tipo: Gramática
+@practica: Repaso B1 · 4A Future forms | Repaso B1 · 4B First and second conditionals | Repaso B1 · 3A Past tenses and used to | Repaso B1 · 2A Present tenses
+
+📘 *En el libro: Entry Checker p. 276 (futuro), p. 277 (condicionales), p. 274 (used to) y p. 272 (presentes).*
+
+## Futuro: ¿will o going to?
+- ***be going to*** = un **plan que ya tenías** antes de hablar. *We're going to paint the kitchen this weekend. We've bought the paint.*
+- ***will*** = lo decidís **en el momento**, ofrecés, prometés o das tu opinión. *The phone's ringing, I'll get it. I'll text you when I arrive. I think it'll be cold.*
+- ***Shall I / Shall we…?*** para ofrecer o sugerir. *Shall I open the window?*
+- ***was going to*** = un plan que **no se cumplió**. *I was going to call you, but I fell asleep.*
+
+> [!warning] Tu error típico
+> Te preguntan por tus planes y contestás con *will*. Si ya estaba decidido, es ***going to***: ~~I'll visit my cousins~~ → *I'm going to visit my cousins.*
+
+## Condicionales
+- **1.º (posible):** *if* + presente, *will* + infinitivo. *If it rains, we'll stay in.*
+- **2.º (imaginario):** *if* + past simple, *would* + infinitivo. *If I had a car, I'd drive to work.*
+- ***unless*** = *if… not*. *I won't go unless you come too.*
+- Después de *when, as soon as, before, until* hablando del futuro también va **presente**: *When I get home, I'll call you.*
+
+> [!warning] Tus errores típicos
+> - **Nunca *will* después de *if***: ~~If you'll come~~ → *If you come to Buenos Aires, you must stay with us.*
+> - ***If I were you***, no ~~If I was you~~. Y nunca ~~you was~~.
+> - Si arrancás con *if* + pasado, el resultado lleva ***would / could***: ~~we can have a dog~~ → *we could have a dog.*
+
+## used to
+- ***used to*** + infinitivo = **hábito o estado** del pasado que ya no pasa. *I used to play football every Sunday.*
+- Negativa y pregunta: ***didn't use to***, ***Did you use to…?*** (sin *d*).
+- **No** con algo que pasó **una vez** (*last week, when I retired*): past simple. *Where did you go last summer?*
+- **No** para decir **cuánto duró**: *I lived there for ten years*, no ~~used to live there for ten years~~.
+
+> [!tip] Verbos de estado
+> *want, know, understand, have* (= tener) **no van en continuo**: ~~I'm wanting~~ → *I want*; ~~we weren't having a cat~~ → *we didn't have a cat.* Para planes arreglados, en cambio, sí: *I'm meeting a friend tomorrow.*
+
+# Repaso B1 · Todo el Entry Checker (p. 270–288)
+@tipo: Gramática
+@practica: Repaso B1 · 1A Pronouns | Repaso B1 · 1B Adjectives | Repaso B1 · 2A Present tenses | Repaso B1 · 2B Possessives | Repaso B1 · 3A Past tenses and used to | Repaso B1 · 3B Prepositions | Repaso B1 · 4A Future forms | Repaso B1 · 4B First and second conditionals | Repaso B1 · 5A Present perfect simple | Repaso B1 · 5B Present perfect continuous | Repaso B1 · 6A Obligation and advice | Repaso B1 · 6B Ability and deduction | Repaso B1 · 7A Phrasal verbs | Repaso B1 · 7B Verb patterns | Repaso B1 · 8A Have something done | Repaso B1 · 8B The passive | Repaso B1 · 9A Reported speech | Repaso B1 · 9B Third conditional | Repaso B1 · 10A Be, do, have
+
+Una página del libro por lección. Cada ejercicio de abajo, al corregirlo, te dice en qué página está.
+
+- **p. 270 · 1A Pronouns:** con *it / them*, la persona va con *to / for*: *give it to her*, *buy them for me*.
+- **p. 271 · 1B Adjectives:** *a bit / much* + comparativo; *one / ones*; con *than* nunca superlativo.
+- **p. 272 · 2A Present tenses:** verbos de estado en simple; planes arreglados en continuous; horarios en simple.
+- **p. 273 · 2B Possessives:** *my parents' house*, *the children's room*, *a friend of mine*, *my own*.
+- **p. 274 · 3A Past tenses and used to:** ver la lección de arriba.
+- **p. 275 · 3B Prepositions:** *across, through, along*; *discuss, marry, enter* sin preposición; preposición + *-ing*.
+- **p. 276 · 4A Future forms** y **p. 277 · 4B Conditionals:** ver la lección de arriba.
+- **p. 278 · 5A Present perfect:** noticias (*Have you heard…?*), *just / yet / already*, *for / since*.
+- **p. 279 · 5B Present perfect continuous:** actividad que sigue o deja huella; nunca con verbos de estado.
+- **p. 280 · 6A Obligation:** *mustn't* = prohibido; *don't have to / needn't* = no hace falta; pasado *had to*.
+- **p. 281 · 6B Ability:** *be able to* en los tiempos que *can* no tiene; una vez concreta en pasado: *was able to*; *must / can't* para deducir.
+- **p. 282 · 7A Phrasal verbs:** con pronombre en medio (*switch it off*); *take after, look for, get on with* no se separan.
+- **p. 283 · 7B Verb patterns:** ver la lección siguiente.
+- **p. 284 · 8A Have something done:** *I had my car repaired* = lo hizo otra persona.
+- **p. 285 · 8B The passive:** *be* + participio en cualquier tiempo.
+- **p. 286 · 9A Reported speech:** un tiempo atrás; preguntas sin *do* y con *if*; *told me (not) to…*
+- **p. 287 · 9B Third conditional:** *if* + past perfect, *would have* + participio.
+- **p. 288 · 10A be, do, have:** cuándo son verbo principal y cuándo auxiliar.
+
+# Repaso B1 · Verb patterns y verbos irregulares (p. 252–253)
+@tipo: Gramática
+@practica: Repaso B1 · 7B Verb patterns | Repaso B1 · Irregular verbs | Verbos · Formas irregulares
+
+📘 *En el libro: Appendix p. 252 (verb patterns) y p. 253 (irregular verbs); Entry Checker p. 283.*
+
+## Verbo + -ing
+*avoid, can't help, can't stand, deny, enjoy, fancy, feel like, finish, imagine, involve, keep, mind, miss, postpone, practise, recommend, regret, risk, spend (time), stop, suggest, be worth* y **todos los phrasal verbs**: *give up, carry on, look forward to*.
+
+- *I can't stand waiting in queues.* · *Have you finished packing?* · *We're looking forward to seeing you.*
+
+## Verbo + to + infinitivo
+*afford, agree, appear, arrange, can't wait, choose, decide, deserve, expect, happen, hesitate, hope, learn, manage, offer, plan, pretend, promise, refuse, seem, teach, tend, threaten, want, would like* (con *help* el *to* es opcional).
+
+- *We can't afford to move.* · *She offered to drive me home.*
+
+## Infinitivo sin to
+Modales (*can, must, should, might…*), ***had better***, ***would rather***, ***let*** y ***make*** (activa).
+
+- *You'd better hurry.* · *Let me help.* · *She made me apologise.*
+
+> [!warning] Ojo
+> - *make* en **pasiva** lleva *to*: *We were made to wait outside.*
+> - *want / tell / ask / persuade* + **objeto + to**: *He wants me to stay*, nunca ~~wants that I stay~~.
+> - *suggest* nunca va con *to*: *I suggest taking the train.*
+
+## Verbos irregulares (p. 253)
+Los que más se confunden: *lie – lay – lain* (estar acostado) frente a *lay – laid – laid* (poner); *ring – rang – rung*; *swim – swam – swum*; *forget – forgot – forgotten*; *wake – woke – woken*; *wear – wore – worn*. Practicalos abajo y también en **Verbos · Formas irregulares**.
