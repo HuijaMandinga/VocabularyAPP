@@ -269,19 +269,28 @@ El adjetivo (o sustantivo) que dice **de qué tipo** es la cosa va pegado al sus
 
 # 3A · So / such… that
 @tipo: Gramática
-@practica: 3A So / such ... that | Adjetivos
+@practica: 3A So / such ... that | Examen 1A–4A · 3A So and such | Adjetivos
 
 ## La idea
-Sirven para decir que algo era tan intenso que tuvo una consecuencia.
+Sirven para decir que algo era **tan** intenso, o había **tanto**, que tuvo una consecuencia. El *that* se puede omitir.
 
-- **so + adjetivo / adverbio**: *The flight was **so long that** I watched four films.*
-- **such (a) + adjetivo + sustantivo**: *It was **such a long flight that** I watched four films.*
-- Con incontables o plurales, sin *a*: *They were **such nice people**. It was **such bad weather**.*
-- Con cantidades: ***so much*** *luggage*, ***so many*** *people*.
+- **so + adjetivo / adverbio solo**: *The flight was **so long** (that) I watched four films. The pilot spoke **so quickly** that nobody understood.*
+- **so many + plural / so much + incontable** (cantidad): ***so many** people*, ***so much** luggage*, ***so much** turbulence*.
+- **such a / an + adjetivo + sustantivo singular**: *It was **such a long flight** that I watched four films.*
+- **such + adjetivo + plural o incontable**, sin *a*: *They were **such nice people**. We had **such bad weather**.*
 
-> [!warning] Cuidado
+> [!tip] ¿such o so many con un plural?
+> ***such** nice people* habla de **cómo** eran; ***so many** people* habla de **cuántos** había. *We met such friendly people* (qué buena gente) ≠ *We met so many people* (cuánta gente).
+
+> [!tip] Dos formas de decir lo mismo
+> *It was **such a long journey**.* = *The journey was **so long**.*
+> *It was **such bad weather**.* = *The weather was **so bad**.*
+
+> [!warning] Errores típicos
 > ~~It was so a long journey.~~ → **It was such a long journey.**
-> ~~It was such a beautiful weather.~~ → **It was such beautiful weather.** (*weather* es incontable, va sin *a*)
+> ~~It was such a bad weather.~~ → **It was such bad weather.** (*weather, luggage, advice, traffic, news, turbulence* son incontables: sin *a*)
+> ~~There were so much people.~~ → **There were so many people.**
+> ~~He is a so big-headed colleague.~~ → **He is such a big-headed colleague.**
 
 # 3A · Air travel
 @tipo: Vocabulario
