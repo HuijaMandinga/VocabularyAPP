@@ -680,6 +680,7 @@ async function updateUsers(fn){for(let i=0;i<4;i++){const {u,etag}=await readUse
 const progName=()=>'progreso-'+P.name+'.json';
 
 let syncing=false,again=false;
+const offlineTxt=()=>'Sin conexión · se guarda en este dispositivo'+(D&&D.pending&&D.pending.length?' ('+D.pending.length+' sin subir)':'');
 function setStatus(cls,txt){$('#dot').className='dot '+(cls||'');$('#stxt').textContent=txt}
 async function migrateV1(){
   const old=P.migrateFrom;const r=await readUrl(G+'/me/drive/root:/'+enc(old));
@@ -690,7 +691,7 @@ async function migrateV1(){
 async function sync(silent){
   if(!P)return;
   if(!hasTok()){setStatus('',D.pending.length?D.pending.length+' sin subir':'Sin conectar');return}
-  if(!navigator.onLine){setStatus('err','Sin conexión');return}
+  if(!navigator.onLine){setStatus('err',offlineTxt());return}
   if(syncing){again=true;return}
   syncing=true;setStatus('busy','Sincronizando…');
   try{
@@ -880,7 +881,8 @@ $('#t-ocr').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.oact==='vocab'&&ocrWordRes){const t=ocrWordRes.t,sent=ocrWordRes.sent;resetForm();location.hash='anadir';
     setTimeout(()=>{$('#f-w').value=tEn(t).toLowerCase();$('#f-tr').value=tEs(t);if(sent&&tDir==='en-es')$('#f-ex').value=sent;onWord()},150)}};
 function renderTransDir(){$('#t-dir').textContent=tDir==='en-es'?'Inglés → Español':'Español → Inglés';$('#t-in').lang=tDir==='en-es'?'en':'es'}
-async function translate(text,dir){const pair=dir==='en-es'?'en|es':'es|en';
+const NONET=w=>new Error('Sin conexión: '+w+' necesita internet. El resto de la app funciona igual.');
+async function translate(text,dir){if(!navigator.onLine)throw NONET('la traducción');const pair=dir==='en-es'?'en|es':'es|en';
   const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair='+pair);
   const j=await r.json().catch(()=>({}));const main=(j.responseData||{}).translatedText||'';
   if(j.quotaFinished||/MYMEMORY WARNING/i.test(main))throw new Error('Se ha agotado la traducción gratuita de hoy. Vuelve a intentarlo mañana.');
@@ -1095,7 +1097,7 @@ let progT;function queueProg(){saveD();clearTimeout(progT);progT=setTimeout(()=>
 /* ---------- diccionario ---------- */
 let dict=LS.get('dict',{});
 async function lookup(w){
-  w=key(w);if(!w)return null;if(dict[w])return dict[w];
+  w=key(w);if(!w)return null;if(dict[w])return dict[w];if(!navigator.onLine)return null;
   try{const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w));if(!r.ok)return null;
     const j=await r.json();const e=j[0]||{};const phs=e.phonetics||[];
     const audio=(phs.find(p=>p.audio&&/-uk\.mp3$/.test(p.audio))||phs.find(p=>p.audio)||{}).audio||'';
@@ -1103,7 +1105,7 @@ async function lookup(w){
     const res={ph:e.phonetic||(phs.find(p=>p.text)||{}).text||'',audio:audio.startsWith('//')?'https:'+audio:audio,defs:defs.slice(0,6),
       syn:[...new Set((e.meanings||[]).flatMap(m=>m.synonyms||[]))].slice(0,6)};
     dict[w]=res;const ks=Object.keys(dict);if(ks.length>400)delete dict[ks[0]];LS.set('dict',dict);return res}catch(e){return null}}
-const APP_VERSION='2026-12-15.1';
+const APP_VERSION='2026-12-16.1';
 let tato=LS.get('tato',{});
 async function tatoeba(w){const k=key(w);if(!k)return [];if(tato[k])return tato[k];
   try{const r=await fetch('https://api.tatoeba.org/unstable/sentences?lang=eng&q='+encodeURIComponent(k)+'&trans:lang=spa&sort=relevance&limit=12');if(!r.ok)return [];
@@ -1115,7 +1117,7 @@ async function tatoeba(w){const k=key(w);if(!k)return [];if(tato[k])return tato[
 function tatoHTML(list,useBtn){if(!list.length)return '<p class="note">No hay frases de ejemplo para esta palabra.</p>';
   return list.map((t,i)=>'<div class="tato"><div class="en">'+esc(t.en)+'</div><div class="es">'+esc(t.es)+'</div><div class="row"><button type="button" class="sm" data-tsay="'+i+'">'+SPK+'</button>'+
     (useBtn?'<button type="button" class="sm" data-tuse="'+i+'">Usar como frase</button>':'')+'</div></div>').join('')+'<p class="credit">Frases de Tatoeba.org (CC BY 2.0 FR)</p>'}
-async function ltCheck(text){const r=await fetch('https://api.languagetool.org/v2/check',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({text,language:'en-GB'})});
+async function ltCheck(text){if(!navigator.onLine)throw NONET('el corrector');const r=await fetch('https://api.languagetool.org/v2/check',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({text,language:'en-GB'})});
   if(r.status===429)throw new Error('Demasiadas comprobaciones seguidas; espera un minuto');if(!r.ok)throw new Error('El corrector no responde ('+r.status+')');return (await r.json()).matches||[]}
 function ltHTML(text,matches,w){let h='';
   if(w&&!clozeRe(w).test(text))h+='<p class="note">⚠️ Tu frase no incluye «'+esc(w)+'».</p>';
@@ -1456,7 +1458,7 @@ $('#switchuser').onclick=()=>{SS.del('chosen');P=null;D=null;LS.del('activeProfi
 $('#removeprof').onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Los datos siguen en OneDrive. Toca otra vez';return}
   LS.del('tok:'+P.id);LS.del('data:'+P.id);profiles=profiles.filter(p=>p.id!==P.id);saveProfiles();b.dataset.sure='';b.textContent='Quitar este usuario del dispositivo';$('#switchuser').onclick()};
 $('#a-update').onclick=async()=>{toast('Buscando actualización…');
-  try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update();if(window.caches)for(const k of await caches.keys())await caches.delete(k)}catch(e){}
+  try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update();if(window.caches)for(const k of await caches.keys())await caches.delete(k);LS.del('swRefresh')}catch(e){}
   setTimeout(()=>location.reload(),600)};
 $('#copyredir').onclick=async()=>{try{await navigator.clipboard.writeText(REDIRECT);toast('Copiada')}catch(e){$('#c-redir').select();toast('Selecciónala y cópiala')}};
 $('#testvoice').onclick=()=>{cfg.voice=$('#c-voice').value;speak('This is how your English voice sounds.')};
@@ -1978,8 +1980,9 @@ document.addEventListener('focusin',e=>{if(!coarse||!isField(e.target))return;do
   const t=e.target.closest('.card')||e.target.closest('.xbox')||e.target;setTimeout(()=>t.scrollIntoView({block:'start',behavior:'smooth'}),250)});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!isField(document.activeElement))document.body.classList.remove('kb')},120));
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(document.body.classList.contains('kb')&&visualViewport.height>window.screen.height*0.8&&!isField(document.activeElement))document.body.classList.remove('kb')});
-addEventListener('online',()=>sync(true));
-document.addEventListener('visibilitychange',()=>{if(!P)return;if(document.visibilityState==='visible'&&Date.now()-(LS.get('lastSync',0))>120000)sync(true);
+addEventListener('online',()=>{toast('Conexión recuperada: sincronizando');sync(true)});
+addEventListener('offline',()=>{if(P)setStatus('err',offlineTxt())});
+document.addEventListener('visibilitychange',()=>{if(!P)return;if(document.visibilityState==='visible'&&(Date.now()-(LS.get('lastSync',0))>120000||(navigator.onLine&&D&&D.pending&&D.pending.length)))sync(true);
   if(document.visibilityState==='hidden'&&hasTok()&&navigator.onLine){clearTimeout(progT);syncProg().catch(()=>{})}});
 
 /* ---------- arranque ---------- */
@@ -2003,7 +2006,8 @@ document.addEventListener('visibilitychange',()=>{if(!P)return;if(document.visib
   else if(shared&&P&&hasTok()&&!q.get('code')){history.replaceState(null,'',REDIRECT+'#anadir');location.hash='anadir';
     if(shared.split(/\s+/).length<=3){$('#f-w').value=shared.toLowerCase().replace(/[^\w\s'’-]/g,'');onWord()}else{$('#f-ex').value=shared;shareChips(shared)}}
   route();renderHeader();if(P)sync(true);
-  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
+  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
+    navigator.serviceWorker.ready.then(r=>{if(navigator.onLine&&r.active&&LS.get('swRefresh','')!==TODAY()){r.active.postMessage('refresh');LS.set('swRefresh',TODAY())}}).catch(()=>{})}
 })();
 }
 </script>
